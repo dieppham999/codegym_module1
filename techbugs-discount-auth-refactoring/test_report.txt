@@ -1,0 +1,31 @@
+TechBugs - Báo cáo kiểm thử logic xét giảm giá
+===============================================
+
+Môi trường chạy: Node.js (node auth_refactor.js)
+Hàm kiểm thử: checkDiscount(userRole, voucherCode, orderValue)
+
+--------------------------------------------------------------------
+# | Test case                              | Input                                          | Expected                                                   | Actual                                                     | Pass
+--------------------------------------------------------------------
+1 | ADMIN đơn hàng bất kỳ                  | ("ADMIN", "ANY", 100)                           | Giảm giá 50% cho ADMIN.                                    | Giảm giá 50% cho ADMIN.                                    | PASS
+2 | VIP voucher hợp lệ, order >= 500        | ("VIP", "SALE30", 500)                          | Giảm giá 30% cho khách VIP.                                | Giảm giá 30% cho khách VIP.                                | PASS
+3 | VIP voucher hợp lệ, order < 500         | ("VIP", "SALE30", 499)                          | Đơn hàng VIP chưa đủ điều kiện (cần tối thiểu 500).        | Đơn hàng VIP chưa đủ điều kiện (cần tối thiểu 500).        | PASS
+4 | VIP voucher là số 1 (ép kiểu cũ nhận)   | ("VIP", 1, 800)                                 | Vui lòng cung cấp voucher hợp lệ.                          | Vui lòng cung cấp voucher hợp lệ.                          | PASS
+5 | VIP voucher là boolean true             | ("VIP", true, 800)                              | Vui lòng cung cấp voucher hợp lệ.                          | Vui lòng cung cấp voucher hợp lệ.                          | PASS
+6 | VIP voucher là chuỗi rỗng ""            | ("VIP", "", 800)                                | Vui lòng cung cấp voucher hợp lệ.                          | Vui lòng cung cấp voucher hợp lệ.                          | PASS
+7 | VIP voucher null                        | ("VIP", null, 800)                              | Vui lòng cung cấp voucher hợp lệ.                          | Vui lòng cung cấp voucher hợp lệ.                          | PASS
+8 | VIP voucher undefined                   | ("VIP", undefined, 800)                         | Vui lòng cung cấp voucher hợp lệ.                          | Vui lòng cung cấp voucher hợp lệ.                          | PASS
+9 | Khách thường order = 1000               | ("USER", "", 1000)                              | Giảm giá 10% cho khách hàng thường.                        | Giảm giá 10% cho khách hàng thường.                        | PASS
+10| Khách thường order = 999                | ("USER", "", 999)                               | Không có giảm giá.                                         | Không có giảm giá.                                         | PASS
+11| orderValue là NaN                       | ("VIP", "SALE30", NaN)                          | Giá trị đơn hàng không hợp lệ.                             | Giá trị đơn hàng không hợp lệ.                             | PASS
+12| Role sai chính tả "vip" (so sánh ===)   | ("vip", "SALE30", 800)                          | Không có giảm giá. (vì < 1000)                             | Không có giảm giá.                                         | PASS
+
+--------------------------------------------------------------------
+Kết luận
+--------------------------------------------------------------------
+- Việc dùng `===` cùng với hàm `isValidVoucher()` (kiểm tra kiểu string + không rỗng)
+  đã chặn được các giá trị dễ gây lỗi ép kiểu: 1, true, 0, "", null, undefined, NaN.
+- Logic được làm phẳng: mỗi nhánh (ADMIN / VIP / khác) chỉ còn 1 tầng rẽ nhánh;
+  phần so sánh ngưỡng giá đơn hàng dùng toán tử ba ngôi `? :` để rút gọn.
+- Thêm guard cho `orderValue`: tránh trường hợp NaN hoặc kiểu dữ liệu không phải number
+  khiến phép so sánh trả về kết quả không mong muốn.
