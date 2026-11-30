@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luyện tập if...else if...else - Đăng nhập</title>
+</head>
+<body>
+    <h1>Kiểm tra đăng nhập</h1>
+    <p>Mở hộp thoại và làm theo hướng dẫn.</p>
+
+    <script>
+        var username = prompt("Who's there?");
+
+        if (username === null) {
+            alert("Canceled");
+        } else if (username === "Admin") {
+            var password = prompt("Password?");
+
+            if (password === null) {
+                alert("Canceled");
+            } else if (password === "TheMaster") {
+                alert("Welcome");
+            } else {
+                alert("Wrong password");
+            }
+        } else {
+            alert("I don't know you");
+        }
+    </script>
+</body>
+</html>
