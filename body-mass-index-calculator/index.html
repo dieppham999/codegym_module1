@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Body Mass Index (BMI) Calculator</title>
+</head>
+<body>
+    <h1>Tính chỉ số BMI</h1>
+    <p>Nhập cân nặng (kg) và chiều cao (m) để nhận kết quả.</p>
+
+    <script>
+        var weight = parseFloat(prompt("Nhập cân nặng (kg):"));
+        var height = parseFloat(prompt("Nhập chiều cao (m):"));
+
+        if (isNaN(weight) || isNaN(height) || weight <= 0 || height <= 0) {
+            document.write("<h2>Dữ liệu nhập không hợp lệ.</h2>");
+        } else {
+            var bmi = weight / (height * height);
+            var category;
+
+            if (bmi < 18.5) {
+                category = "Underweight (Thiếu cân)";
+            } else if (bmi < 25.0) {
+                category = "Normal (Bình thường)";
+            } else if (bmi < 30.0) {
+                category = "Overweight (Thừa cân)";
+            } else {
+                category = "Obese (Béo phì)";
+            }
+
+            document.write("<h2>Kết quả</h2>");
+            document.write("<p>Cân nặng: " + weight + " kg</p>");
+            document.write("<p>Chiều cao: " + height + " m</p>");
+            document.write("<p>BMI = " + bmi.toFixed(2) + "</p>");
+            document.write("<p>Phân loại: <strong>" + category + "</strong></p>");
+        }
+    </script>
+</body>
+</html>
