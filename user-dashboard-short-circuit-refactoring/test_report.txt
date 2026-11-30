@@ -1,0 +1,34 @@
+User Dashboard - Báo cáo kiểm thử
+===================================
+
+Môi trường chạy: Node.js (node dashboard.js)
+Hàm kiểm thử: getUserDashboard(user)
+
+------------------------------------------------------------------------
+# | Test case                              | Input tóm tắt                                  | Expected
+------------------------------------------------------------------------
+1 | Đầy đủ, ADMIN, active                  | isLoggedIn:true, role:ADMIN, status:active,     | greeting:"Welcome, Linh", avatar:"linh.png",
+  |                                         |   profile:{name:"Linh", avatar:"linh.png"}      | statusColor:"green", canAccessAdmin:true
+2 | Thiếu profile hoàn toàn                | không có profile                                | greeting:"Welcome, Guest", avatar:"default-avatar.png",
+  |                                         |                                                 | statusColor:"green", canAccessAdmin:false
+3 | Tên rỗng ""                            | profile.name="", profile.avatar=""              | greeting:"Welcome, Guest", avatar:"default-avatar.png",
+  |                                         |                                                 | statusColor:"gray", canAccessAdmin:false
+4 | Tên chỉ khoảng trắng                   | profile.name="   "                              | greeting:"Welcome, Guest" (do trim rồi check falsy)
+5 | user là null                           | null                                            | greeting:"Welcome, Guest", avatar:"default-avatar.png",
+  |                                         |                                                 | statusColor:"gray", canAccessAdmin:false
+6 | user là undefined                      | undefined                                       | Giống TC5
+7 | role là "admin" (thường)               | role:"admin"                                    | canAccessAdmin:false (vì === "ADMIN" không khớp)
+8 | isLoggedIn false nhưng role ADMIN      | isLoggedIn:false, role:"ADMIN"                  | canAccessAdmin:false
+9 | status thiếu                           | user.status === undefined                       | statusColor:"gray"
+10| name là số 0 (falsy)                   | profile.name=0                                  | greeting:"Welcome, Guest" (0 là falsy → fallback)
+
+------------------------------------------------------------------------
+Nhận xét
+------------------------------------------------------------------------
+- Short-circuit `||` giúp gán giá trị mặc định cho name, avatar, profile và user.
+- Dùng `&& ... .trim()` để loại cả trường hợp chuỗi chỉ có khoảng trắng.
+- Quyền admin dùng `isLoggedIn === true && role === "ADMIN"` để tránh ép kiểu
+  (ví dụ isLoggedIn là chuỗi "false" cũng không lọt qua).
+- Màu trạng thái dùng ternary ngắn gọn, không lồng nhau.
+- Toàn bộ phần xử lý chính nằm trong 5 dòng biểu thức (name, avatar, canAdmin,
+  statusCol, greeting) đúng mục tiêu của đề.
