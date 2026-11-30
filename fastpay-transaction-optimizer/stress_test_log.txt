@@ -1,0 +1,52 @@
+FastPay - Stress Test Log (kết quả chạy thực tế)
+==================================================
+Môi trường: Node.js v18+ / Windows 11
+Lệnh: node transaction_optimizer.js
+Dữ liệu: buildTransactions(10000, seed=42)
+         - ~20% giao dịch "pending"
+         - USER_POOL = 100, AMOUNT_POOL = 50  (xác suất trùng cao đủ sinh duplicate)
+
+==========================================================
+1) processPending
+==========================================================
+Input nhỏ (4 đơn)       : processed=2  (tất cả pending được chuyển "processed",
+                                       vòng while dừng đúng lúc, KHÔNG infinite)
+Stress 10.000 đơn       : processed=2000, time=0.357 ms
+
+==========================================================
+2) findDuplicates - đối chiếu công thức số vòng lặp
+==========================================================
+Dataset nhỏ (5 giao dịch, có 3 cái trùng userId=1 amount=100):
+
+  Legacy    : loopCount=25  (= n^2)        duplicates=6   (đếm cả (i,j) và (j,i))
+  Optimized : loopCount=10  (= n(n-1)/2)   duplicates=3   (mỗi cặp 1 lần)
+  Map-based : loopCount=5   (= n)          duplicates=2   (số bản sao thêm)
+
+Dataset 10.000 giao dịch (seed=42):
+
+  | Thuật toán           | Số vòng so sánh (loopCount) | Thời gian (ms) | Số kết quả |
+  |----------------------|-----------------------------:|---------------:|-----------:|
+  | Legacy (n^2)         | 100.000.000                 | 221.29         | 18714      |
+  | Optimized (n(n-1)/2) | 49.995.000                  |  88.24         |  9357      |
+  | Map-based (O(n))     | 10.000                      |   1.40         |  5531      |
+
+  - loopCount của Legacy khớp đúng 10.000^2 = 100.000.000.
+  - loopCount của Optimized khớp đúng 10.000 * 9.999 / 2 = 49.995.000.
+  - Số duplicate của Legacy GẤP ĐÔI Optimized (18714 / 9357 = 2.00),
+    vì Legacy đếm mỗi cặp 2 lần theo cả hai chiều (i,j) và (j,i).
+  - Thời gian Optimized ~ 1/2 Legacy do giảm phân nửa phép so sánh.
+  - Map-based nhanh hơn ~158 lần so với Legacy; đây là lựa chọn khi n rất lớn.
+
+==========================================================
+3) Nhận xét
+==========================================================
+- Bug infinite loop trong Legacy do khi gặp status "pending" không tăng i,
+  điều kiện i < data.length luôn đúng. Phiên bản mới tăng i trong MỌI nhánh,
+  bảo đảm vòng while chắc chắn kết thúc.
+- Đổi j = 0 -> j = i + 1 giữ nguyên phạm vi kết quả nhưng loại bỏ:
+  - So sánh một phần tử với CHÍNH NÓ.
+  - Lặp lại cặp đã xét ở chiều ngược (j,i).
+  → Giảm số phép so sánh từ n^2 xuống n(n-1)/2 (vẫn O(n^2) nhưng hệ số 1/2).
+- Khi cần giảm thực sự về O(n), dùng cấu trúc Map/Set: với mỗi phần tử tạo
+  key = userId + "|" + amount, tra nhanh O(1) để xác định có bản sao.
+  Thuật toán này đổi thời gian lấy bộ nhớ làm chi phí.
