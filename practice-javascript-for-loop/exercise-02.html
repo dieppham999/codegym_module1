@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài 2 - Tính tổng từ 1 đến N</title>
+</head>
+<body>
+    <h1>Bài 2: Tính tổng S = 1 + 2 + ... + N</h1>
+
+    <script>
+        var n = parseInt(prompt("Nhập một số nguyên dương N:"));
+
+        if (isNaN(n) || n < 1) {
+            alert("Vui lòng nhập một số nguyên dương hợp lệ.");
+        } else {
+            var total = 0;
+            for (var i = 1; i <= n; i++) {
+                total += i;
+            }
+            alert("Tổng từ 1 đến " + n + " là: " + total);
+            document.write("<p>Với N = " + n + ", tổng S = 1 + 2 + ... + " + n + " = <strong>" + total + "</strong></p>");
+        }
+    </script>
+</body>
+</html>
