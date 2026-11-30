@@ -1,0 +1,106 @@
+EasyLoan - Nhật ký trao đổi với AI
+===================================
+
+Vai trò AI: Mentor & Tester - giải thích Clean Code, Guard Clauses,
+Cyclomatic Complexity; phản biện thiết kế; gợi ý edge case.
+AI KHÔNG viết hộ hàm refactor; học viên tự triển khai.
+
+---------------------------------------------------------------
+1) Arrow Anti-Pattern là gì?
+Trả lời: Mã có nhiều tầng if-else lồng nhau làm tạo hình mũi tên (arrow)
+khi nhìn vào thụt lề. Nhược điểm: phần logic chính bị đẩy sâu vào trong,
+khó đọc, khó test, dễ sinh biến tạm (result) và bỏ sót nhánh.
+
+---------------------------------------------------------------
+2) Guard Clauses / Early Return hoạt động thế nào?
+Trả lời: Ở đầu hàm, mỗi điều kiện "xấu" xử lý ngay bằng `return` (hoặc
+`throw`). Phần logic chính nằm phẳng ở cuối. Thứ tự guard thường từ các
+điều kiện rẻ, loại trừ nhanh nhất lên trước.
+
+---------------------------------------------------------------
+3) Vì sao bỏ `else` khi đã có `return`?
+Trả lời: Sau `return`, luồng không thể chạy tiếp, nên `else` dư thừa.
+Giữ `else` chỉ làm tăng thụt lề và chiều dài hàm, không thêm thông tin.
+
+---------------------------------------------------------------
+4) Cyclomatic Complexity nghĩa là gì?
+Trả lời: Số nhánh quyết định có thể chạy qua một hàm. Càng nhiều
+if/else if/switch/vòng lặp/elogical operator → complexity càng cao →
+khó test và khó maintain. Guard clauses giữ complexity thấp mà vẫn
+xử lý đủ nhánh.
+
+---------------------------------------------------------------
+5) `isActive !== true` khác gì với `!user.isActive`?
+Trả lời:
+- `!user.isActive` sẽ "true" nếu isActive là false, 0, "", null, undefined, NaN.
+- `isActive !== true` chỉ "pass" khi giá trị ĐÚNG là boolean true.
+→ An toàn hơn khi dữ liệu đầu vào có thể lẫn chuỗi "true", "yes"...
+
+---------------------------------------------------------------
+6) `hasBadDebt !== false` có cứng nhắc không?
+Trả lời: Có chủ đích. Theo nghiệp vụ, "không có nợ xấu" phải được khẳng
+định rõ ràng bằng boolean false. Thiếu dữ liệu (undefined) KHÔNG đồng
+nghĩa với an toàn → phải coi là có nợ để yêu cầu nhập lại.
+
+---------------------------------------------------------------
+7) Thứ tự kiểm tra có quan trọng không?
+Trả lời: Có. Đề yêu cầu "nếu một điều kiện thất bại, trả lý do ngay",
+nên thứ tự quyết định thông điệp cho khách hàng. Ngoài ra nên đặt check
+rẻ (tài khoản khóa) lên trước check đắt (gọi API chấm điểm).
+
+---------------------------------------------------------------
+8) Giá trị biên nào cần test?
+Trả lời:
+- age: 17 (fail), 18 (pass).
+- income: 9_999_999 (fail), 10_000_000 (pass).
+- creditScore: 600 (fail - vì "lớn hơn 600"), 601 (pass).
+- hasBadDebt: true (fail), false (pass), undefined (fail).
+
+---------------------------------------------------------------
+9) Vì sao thêm validate `typeof === "number"`?
+Trả lời: Nếu không, chuỗi "20000000" khi so với 10_000_000 sẽ bị ép kiểu
+và pass qua. Guard typeof chặn chuỗi/null/undefined; kết hợp `< MIN`
+chặn NaN (vì mọi so sánh với NaN đều false → qua bước typeof vẫn fail).
+
+---------------------------------------------------------------
+10) Có nên dùng switch(true) thay nhiều if?
+Trả lời: Không hợp lý cho bài này. 5 điều kiện độc lập trên 5 trường
+khác nhau → guard if-return rõ ràng. switch(true) phù hợp khi bạn muốn
+chọn MỘT nhánh trong N nhánh cùng dạng (như kiểm tra dấu số, phân mức).
+
+---------------------------------------------------------------
+11) Có nên gom thành một biểu thức && duy nhất?
+Trả lời: Có thể viết ngắn:
+   return isActive && age>=18 && income>=10m && credit>600 && !badDebt;
+Nhưng mất khả năng trả lý do cụ thể. Trong nghiệp vụ tài chính, biết
+"tại sao từ chối" quan trọng hơn ngắn gọn.
+
+---------------------------------------------------------------
+12) Có cần hằng số (MIN_AGE, MIN_INCOME, ...)?
+Trả lời: Có. Giúp:
+- Xoá "magic number" (18, 10_000_000, 600).
+- Thay đổi chính sách chỉ cần sửa 1 chỗ.
+- Tên hằng số kể lại ý nghĩa nghiệp vụ.
+
+---------------------------------------------------------------
+13) Refactor có đổi logic không?
+Trả lời: Không được phép. Cần đối chiếu bộ test case đã chạy với mã cũ
+trước khi refactor, chạy lại sau khi refactor → so sánh output. Trong
+bài này: 5 nhánh từ chối + 1 nhánh thành công khớp đúng với README.
+
+---------------------------------------------------------------
+14) Ưu điểm cuối cùng của phiên bản refactor?
+Trả lời:
+- Đọc hiểu từng điều kiện trong 1 dòng.
+- Thêm điều kiện mới (ví dụ "không ở nước ngoài") chỉ cần thêm 1 guard.
+- Dễ unit test từng nhánh với 1 user khác nhau.
+- Không có biến tạm, không có `else` thừa, không có lồng nhau.
+
+---------------------------------------------------------------
+15) Hướng mở rộng tiếp theo?
+Trả lời:
+- Chuyển logic sang **Strategy / Chain of Responsibility**: mỗi quy tắc
+  thành một hàm nhỏ, lặp qua danh sách để nhận lý do từ chối đầu tiên.
+- Dùng TypeScript để ép kiểu `User`.
+- Viết unit test (Jest) và tích hợp CI.
+- Thêm lớp audit log mỗi lần từ chối (user id, lý do, timestamp).
