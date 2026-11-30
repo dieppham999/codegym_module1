@@ -1,0 +1,35 @@
+FinBank - Báo cáo kiểm thử calculateTransactionFee
+===================================================
+
+Môi trường: Node.js  (node transaction_refactor.js)
+
+---------------------------------------------------------------
+STT | Test case                           | Input                       | Expected                                       | Actual                                         | Pass
+---------------------------------------------------------------
+1   | DEPOSIT 2.000.000                   | ("DEPOSIT", 2000000)         | 0                                              | 0                                              | PASS
+2   | WITHDRAW 1.000.000 (biên)           | ("WITHDRAW", 1000000)        | 1100                                           | 1100                                           | PASS
+3   | WITHDRAW 2.000.000                  | ("WITHDRAW", 2000000)        | 2200                                           | 2200                                           | PASS
+4   | WITHDRAW 6.000.000                  | ("WITHDRAW", 6000000)        | 3300                                           | 3300                                           | PASS
+5   | TRANSFER 5.000.000 (biên)           | ("TRANSFER", 5000000)        | 5000                                           | 5000                                           | PASS
+6   | TRANSFER 6.000.000                  | ("TRANSFER", 6000000)        | 7000                                           | 7000                                           | PASS
+7   | PAYMENT 500.000 (loại không hỗ trợ) | ("PAYMENT", 500000)          | "Lỗi: Loại giao dịch không được hỗ trợ!"       | "Lỗi: Loại giao dịch không được hỗ trợ!"       | PASS
+8   | WITHDRAW 1 (nhỏ nhất)               | ("WITHDRAW", 1)              | 1100                                           | 1100                                           | PASS
+9   | TRANSFER 1.000.000 (biên)           | ("TRANSFER", 1000000)        | 2000                                           | 2000                                           | PASS
+10  | DEPOSIT 0                           | ("DEPOSIT", 0)               | 0                                              | 0                                              | PASS
+11  | Chuỗi rỗng ""                       | ("", 1000000)                | "Lỗi: Loại giao dịch không được hỗ trợ!"       | "Lỗi: Loại giao dịch không được hỗ trợ!"       | PASS
+12  | Chữ thường "withdraw"               | ("withdraw", 1000000)        | "Lỗi: Loại giao dịch không được hỗ trợ!"       | "Lỗi: Loại giao dịch không được hỗ trợ!"       | PASS
+
+Tổng: 12 | PASS: 12 | FAIL: 0
+
+---------------------------------------------------------------
+Nhận xét
+---------------------------------------------------------------
+- Cấu trúc hai tầng (switch ở ngoài, if-else ở trong) phản ánh đúng ngữ nghĩa:
+  switch-case cho biến phân loại rời rạc (transactionType), if-else cho
+  biến so sánh khoảng (amount).
+- Mỗi case WITHDRAW/TRANSFER đều có `break` để tránh fall-through sang nhánh kế.
+  Case DEPOSIT dù chỉ có 1 lệnh gán vẫn giữ `break` để an toàn khi thêm case sau.
+- `default` return trực tiếp chuỗi lỗi → không cần biến `fee` khi loại không hợp lệ.
+- Switch dùng so sánh nghiêm ngặt (===) nên "withdraw" không khớp "WITHDRAW",
+  tự rơi về default (TC12) — khớp hành vi Legacy Code mong đợi.
+- Các mốc biên 1.000.000 và 5.000.000 đều đi vào bậc "≤" theo đúng bảng đề.
