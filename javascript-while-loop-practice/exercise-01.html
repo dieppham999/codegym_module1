@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài 1 - Nhập số và tính tổng (while)</title>
+</head>
+<body>
+    <h1>Bài 1: Nhập số và tính tổng</h1>
+    <p>Nhập các số lần lượt. Nhập <strong>-1</strong> để kết thúc.</p>
+
+    <script>
+        var total = 0;
+        var input = Number(prompt("Nhập một số (nhập -1 để kết thúc):"));
+
+        while (input !== -1) {
+            document.write("Vừa nhập: " + input + "<br>");
+            total += input;
+            input = Number(prompt("Nhập một số (nhập -1 để kết thúc):"));
+        }
+
+        document.write("<h2>Tổng các số đã nhập: " + total + "</h2>");
+        alert("Tổng các số đã nhập (không tính -1): " + total);
+    </script>
+</body>
+</html>
