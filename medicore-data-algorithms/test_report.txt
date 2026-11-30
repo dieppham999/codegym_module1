@@ -1,0 +1,72 @@
+MediCore - Báo cáo kiểm thử (kết quả chạy thực tế)
+====================================================
+Môi trường: Node.js (node medicore_algorithms.js)
+
+=============================================================
+1) Dữ liệu mẫu 5 bệnh nhân (P001..P005)
+=============================================================
+Ghi chú dữ liệu:
+  P001 stable  HR=78
+  P002 critical HR=112
+  P003 stable  HR=82
+  P004 critical HR=null        -> bỏ qua trong average
+  P005 stable  HR="abc"        -> bỏ qua trong average
+
+findPatientById("P003")      -> {id:P003, name:Lê C, status:stable, age:45, HR:82}         PASS
+findPatientById("P999")      -> null (ID không tồn tại)                                     PASS
+filterCriticalPatients       -> [P002, P004]                                                PASS
+calculateHospitalStats       -> total=5, critical=2, rate=40%, avgHR=90.67 (3 mẫu HR hợp lệ) PASS
+
+=============================================================
+2) Thêm 2 bệnh nhân (P006 critical, P007 stable) bằng push()
+=============================================================
+filterCriticalPatients       -> [P002, P004, P006]                                          PASS
+stats                        -> total=7, critical=3, rate=42.86%, avgHR=94 (5 mẫu HR hợp lệ) PASS
+
+Kết luận: 3 hàm KHÔNG hard-code chiều dài, duyệt theo
+          `dataArray.length` nên hoạt động đúng khi mảng
+          thay đổi kích thước động (push/splice sau đó gọi lại).
+
+=============================================================
+3) Edge cases
+=============================================================
+Mảng rỗng                    -> {total:0, critical:0, rate:0, avgHR:0, samples:0}           PASS
+                                (không NaN, không chia 0)
+Mảng có null phần tử         -> phần tử null bị bỏ qua, chỉ đếm 1 bệnh nhân hợp lệ          PASS
+Không có ca critical         -> filterCriticalPatients trả về []                            PASS
+Toàn bộ heartRate xấu        -> avgHR = 0 (không NaN); hrCount = 0                          PASS
+
+=============================================================
+4) Stress 50 bệnh nhân (buildLargePatientData(50, seed=42))
+=============================================================
+Số ca critical               -> 9/50 (~18%)                                                 PASS
+Stats                        -> total=50, critical=9, rate=18.00%, avgHR=94.97
+                                (37 mẫu HR hợp lệ, 13 mẫu bỏ qua vì null/NaN/chuỗi)
+Tìm "P0033"                  -> trả về đúng object                                          PASS
+Tổng thời gian 3 hàm         -> 0.03 ms
+
+=============================================================
+5) Stress 10.000 bệnh nhân - đo worst case tìm kiếm tuyến tính
+=============================================================
+findPatientById("P10000") (phần tử cuối)       -> P10000;      0.217 ms
+findPatientById("P99999") (không tồn tại)      -> null;         0.127 ms
+
+Kết luận hiệu năng:
+- Worst case O(n) vẫn chạy < 1 ms trên 10.000 phần tử, chấp nhận được.
+- Nếu n = 10^6 hoặc hệ real-time đòi hỏi < 1 ms khi hit, cần:
+  * Sắp xếp mảng theo id rồi dùng BINARY SEARCH -> O(log n).
+  * Hoặc dùng Map<string, Patient> indexed theo id -> O(1) trung bình.
+
+=============================================================
+Tổng kết
+=============================================================
+- 3 thuật toán được xây hoàn toàn bằng vòng lặp thuần (for / while),
+  không dùng map/filter/find/reduce.
+- find có thoát sớm ngay khi gặp (return trong vòng lặp).
+- filter khởi tạo `result = []` NGOÀI vòng lặp để tránh reset mỗi lần duyệt.
+- stats tránh NaN / chia 0 bằng cách kiểm tra `totalPatients > 0` và
+  `hrCount > 0` trước khi chia.
+- HR hợp lệ được quy định: `Number.isFinite(hr) && hr > 0` -> chặn null,
+  undefined, chuỗi, NaN, Infinity, số không dương.
+- Dữ liệu động: push thêm bệnh nhân rồi gọi lại các hàm, kết quả cập
+  nhật đúng mà không cần sửa code.
