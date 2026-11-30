@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài 1 - Chuyển if sang switch</title>
+</head>
+<body>
+    <h1>Bài 1: Chuyển <code>if</code> sang <code>switch</code></h1>
+    <p>Nhập một số và nhận thông báo tương ứng.</p>
+
+    <script>
+        // ------- Phiên bản gốc dùng if (để đối chiếu) -------
+        // let a = +prompt('a?', '');
+        // if (a == 0) { alert(0); }
+        // if (a == 1) { alert(1); }
+        // if (a == 2 || a == 3) { alert('2,3'); }
+
+        // ------- Phiên bản viết lại bằng switch...case -------
+        var a = +prompt("a?", "");
+
+        switch (a) {
+            case 0:
+                alert(0);
+                break;
+            case 1:
+                alert(1);
+                break;
+            case 2:
+            case 3:
+                alert("2,3");
+                break;
+            default:
+                // Không thuộc các trường hợp trên: không làm gì để giữ nguyên hành vi của bản if.
+                break;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài 3 - Kiểm tra dấu của một số</title>
+</head>
+<body>
+    <h1>Bài 3: Kiểm tra dấu của một số</h1>
+    <p>Chương trình sẽ hỏi một số và cho biết dấu của nó (1 / -1 / 0).</p>
+
+    <script>
+        var input = prompt("Type a number", 0);
+        var n = Number(input);
+
+        // ---------- Cách 1: dùng if...else if...else ----------
+        var signIf;
+        if (n > 0) {
+            signIf = 1;
+        } else if (n < 0) {
+            signIf = -1;
+        } else {
+            signIf = 0;
+        }
+
+        // ---------- Cách 2: dùng switch(true) ----------
+        var signSwitch;
+        switch (true) {
+            case n > 0:
+                signSwitch = 1;
+                break;
+            case n < 0:
+                signSwitch = -1;
+                break;
+            default:
+                signSwitch = 0;
+        }
+
+        alert(
+            "Số đã nhập: " + n +
+            "\nKết quả (if...else): " + signIf +
+            "\nKết quả (switch(true)): " + signSwitch
+        );
+    </script>
+</body>
+</html>

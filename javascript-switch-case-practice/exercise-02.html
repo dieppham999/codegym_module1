@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài 2 - Chuyển if sang switch (Trình duyệt)</title>
+</head>
+<body>
+    <h1>Bài 2: Chuyển <code>if</code> sang <code>switch</code></h1>
+    <p>Nhập tên trình duyệt bạn đang dùng.</p>
+
+    <script>
+        // ------- Phiên bản gốc dùng if (để đối chiếu) -------
+        // let browser = prompt('Browser?', '');
+        // if (browser == 'Edge') {
+        //     alert("You've got the Edge!");
+        // } else if (browser == 'Chrome'
+        //         || browser == 'Firefox'
+        //         || browser == 'Safari'
+        //         || browser == 'Opera') {
+        //     alert('Okay we support these browsers too');
+        // } else {
+        //     alert('We hope that this page looks ok!');
+        // }
+
+        // ------- Phiên bản viết lại bằng switch...case -------
+        var browser = prompt("Browser?", "");
+
+        switch (browser) {
+            case "Edge":
+                alert("You've got the Edge!");
+                break;
+
+            case "Chrome":
+            case "Firefox":
+            case "Safari":
+            case "Opera":
+                alert("Okay we support these browsers too");
+                break;
+
+            default:
+                alert("We hope that this page looks ok!");
+        }
+    </script>
+</body>
+</html>
