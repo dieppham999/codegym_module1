@@ -1,0 +1,47 @@
+FreshDelivery - Báo cáo kiểm thử
+=================================
+
+Môi trường: Node.js (node data_processor.js)
+
+=== 1) calculateTotal (for) ===
+TC1 - Mảng rỗng           : total=0,         counted=0,  skipped=0   -> PASS
+TC2 - 3 đơn hợp lệ (100/200/300): total=600, counted=3,  skipped=0   -> PASS
+TC3 - Có null/0/âm/thiếu/sai kiểu:
+       Input: [null, {amount:50}, {amount:0}, {amount:-10}, {}, {amount:"abc"}, {amount:200}]
+       Expected: total=250 (chỉ 50+200), counted=2, skipped=5
+       Actual  : total=250, counted=2, skipped=5                      -> PASS
+TC4 - Danh sách 50 đơn (buildSampleOrders):
+       Phân bổ: null (5 đơn), amount âm (4 đơn), thiếu amount (6 đơn),
+                status != pending (5 đơn), hợp lệ (30 đơn).
+       Expected: counted=30, skipped=20; total = Σ amount hợp lệ
+       Actual  : total=3.007.000 VNĐ, counted=30, skipped=20          -> PASS
+
+=== 2) assignDrivers (while) ===
+TC5 - 0 tài xế, 50 đơn    : assigned=0,  driversLeft=0                -> PASS (break ngay)
+TC6 - 10 tài xế, 50 đơn   : assigned=10, driversLeft=0                -> PASS (dừng đúng khi hết tài xế)
+TC7 - 100 tài xế, 50 đơn  : assigned=36, driversLeft=64               -> PASS
+       Giải thích: trong 50 đơn chỉ có 36 đơn status="pending" hợp lệ
+       (ngoại trừ các đơn null/delivered/thiếu amount được bỏ qua bằng continue).
+
+=== 3) loadOrdersWithRetry (do...while) ===
+TC8  - Fetch thành công lần 1 : ok=true,  attempts=1, orders=[{id:1}]  -> PASS
+TC9  - Fail 2 lần, OK lần 3   : ok=true,  attempts=3, orders=2 phần tử -> PASS
+TC10 - Luôn throw ("DB down") : ok=false, attempts=4, error="DB down"  -> PASS (1 lần + 3 retry)
+TC11 - Luôn trả mảng rỗng     : ok=false, attempts=4, error="Dữ liệu rỗng..." -> PASS
+
+Tổng: 11 ca thử nghiệm, PASS 11/11.
+
+Nhận xét
+---------
+- Bug infinite loop của mã cũ (dùng while nhưng quên i++) đã được khắc phục bằng vòng
+  for (let i = 0; i < orders.length; i++): biến đếm, điều kiện dừng và bước nhảy
+  tường minh trong một dòng khai báo.
+- for phù hợp "duyệt mọi phần tử của mảng cố định".
+- while phù hợp "lặp đến khi gặp điều kiện dừng động" (driversAvailable <= 0).
+- do...while phù hợp "thử ít nhất một lần, có thể retry" (gọi fetch dữ liệu).
+- Sử dụng break để dừng sớm khi hết tài xế; continue để bỏ qua đơn không hợp lệ,
+  tránh lồng nhiều if và giữ logic chính phẳng.
+- Validate bằng Array.isArray, Number.isFinite và so sánh "===": chặn dữ liệu bất
+  thường (null, chuỗi, NaN, Infinity) không làm hỏng vòng lặp.
+- Không có vòng lặp nào có khả năng vô tận: mỗi vòng đều tăng biến đếm hoặc giảm
+  biến tài nguyên (driversAvailable, attempt) trong mọi nhánh.
