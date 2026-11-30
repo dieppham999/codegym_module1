@@ -1,0 +1,104 @@
+SkyTicket - Nhật ký trao đổi với AI
+====================================
+
+AI đóng vai Mentor & Tester: giải thích Clean Code, Guard Clauses,
+Cyclomatic Complexity, De Morgan's laws; phản biện logic; gợi ý mock data.
+AI KHÔNG viết hộ hàm verifyBooking; học viên tự triển khai.
+
+---------------------------------------------------------------
+1) Arrow Anti-Pattern là gì?
+Trả lời: Mã có nhiều tầng if-else lồng nhau, nhìn ngang tạo hình mũi tên.
+Logic chính bị đẩy vào trong cùng, khó đọc, dễ bỏ sót nhánh, biến tạm
+"status" phải xuyên qua nhiều tầng.
+
+---------------------------------------------------------------
+2) Guard Clauses / Early Return là gì?
+Trả lời: Ở đầu hàm, kiểm tra các điều kiện xấu rồi return ngay. Phần
+"happy path" nằm phẳng ở cuối. Lợi ích: giảm độ sâu lồng, giảm số biến
+trung gian, mỗi điều kiện đứng độc lập dễ test.
+
+---------------------------------------------------------------
+3) De Morgan's laws dùng để làm gì trong bài này?
+Trả lời: Khi chuyển từ "if-else lồng" sang "if-return-đầu", mình cần phủ
+định điều kiện của Legacy. De Morgan giúp phủ định đúng:
+   !(A && B)  =  !A || !B
+   !(A || B)  =  !A && !B
+Ví dụ: Legacy: if (user.isLoggedIn) { ... } ⇒ Guard: if (!user.isLoggedIn) return ...
+
+---------------------------------------------------------------
+4) Cyclomatic Complexity có giảm khi làm phẳng if-else không?
+Trả lời: Số đường đi độc lập về cơ bản KHÔNG đổi (vẫn 5 nhánh từ chối +
+1 nhánh thành công). Nhưng ĐỘ SÂU LỒNG giảm rõ rệt, dễ đọc và dễ test
+riêng từng nhánh.
+
+---------------------------------------------------------------
+5) Vì sao bỏ `else` sau khi đã `return`?
+Trả lời: Sau return, dòng tiếp theo chắc chắn không chạy nếu điều kiện
+đúng, nên `else` dư thừa. Giữ `else` chỉ tăng thụt lề mà không thêm
+thông tin.
+
+---------------------------------------------------------------
+6) Vì sao dùng `isLoggedIn !== true` thay vì `!isLoggedIn`?
+Trả lời: `!isLoggedIn` sẽ true với cả false, 0, "", null, undefined, NaN.
+`!== true` chỉ "pass" khi giá trị đúng là boolean true. Trong API thực tế,
+đầu vào có thể lẫn chuỗi "true" (TC8) → strict giúp chặn ép kiểu ngầm.
+
+---------------------------------------------------------------
+7) Tại sao phải Number.isFinite thay vì chỉ so sánh `< 18`?
+Trả lời: Nếu `age` là NaN hoặc chuỗi, biểu thức `NaN < 18` là false,
+vậy sẽ LỌT qua guard — sai nghiệp vụ. Number.isFinite chặn NaN, Infinity
+và kiểu không-number. Kết hợp `< MIN_AGE` để bắt tuổi nhỏ hơn.
+
+---------------------------------------------------------------
+8) Thứ tự kiểm tra có quan trọng không?
+Trả lời: RẤT quan trọng. Đề yêu cầu "thứ tự ưu tiên thông báo lỗi".
+TC7 (nhiều lỗi) kiểm chứng: lỗi đầu tiên theo thứ tự (đăng nhập) là lỗi
+được trả về. Nếu đảo thứ tự, thông điệp sẽ sai nghiệp vụ.
+
+---------------------------------------------------------------
+9) Mock data nên thiết kế thế nào?
+Trả lời: Dùng "base happy data" rồi override trường cần thiết:
+   function mk(overrideUser, overrideFlight) { return [ {...base.user, ...overrideUser}, ... ]; }
+Nhờ đó mỗi test chỉ cần nói "cái gì khác base", đọc dễ hiểu.
+
+---------------------------------------------------------------
+10) Thêm điều kiện mới (ví dụ visa, danh sách cấm bay) thì sao?
+Trả lời: Thêm MỘT guard clause mới tại đúng vị trí mong muốn trong thứ tự
+kiểm tra. Không phải mở lại khối if lồng nào cả. Mã tự nhiên tuyến tính.
+
+---------------------------------------------------------------
+11) Có nên gom tất cả vào một biểu thức && duy nhất?
+Trả lời: Có thể viết:
+   if (isLoggedIn && valid && age>=18 && seats>0 && balance>=price) return OK;
+Nhưng khi fail sẽ không biết fail ở đâu. Trong nghiệp vụ bán vé, lý do
+từ chối quan trọng, nên guard clauses từng điều kiện là lựa chọn phù hợp.
+
+---------------------------------------------------------------
+12) Vì sao MIN_AGE tách thành hằng số?
+Trả lời: Giúp:
+- Xoá magic number "18".
+- Khi chính sách đổi (ví dụ 15 tuổi có người giám hộ), sửa một chỗ.
+- Tên hằng số kể lại ý nghĩa nghiệp vụ.
+
+---------------------------------------------------------------
+13) Nếu hàm cần trả cả mã lỗi (error code), không chỉ chuỗi?
+Trả lời: Trả về object `{ ok: false, code: "NOT_LOGGED_IN", message: ... }`
+thay vì string. UI có thể dịch i18n dựa trên code; log/metric có thể count
+theo code.
+
+---------------------------------------------------------------
+14) Dữ liệu bất thường nào nên test?
+Trả lời:
+- user=null, flight=null.
+- age = NaN, boolean là chuỗi.
+- seat = chuỗi, âm.
+- price = 0 (vé miễn phí) → nên pass hay fail? Theo nghiệp vụ hiện tại
+  balance >= 0 → vẫn qua check "đủ số dư".
+
+---------------------------------------------------------------
+15) Tổng kết refactor đạt được gì?
+Trả lời:
+- Đọc hiểu nhanh: mỗi guard clause là 1-2 dòng.
+- Thêm/sửa dễ: không đụng vào các nhánh khác.
+- Test dễ: mỗi điều kiện có 1 test đơn lẻ + 1 test tổ hợp.
+- Giữ nguyên hành vi Legacy: 12/12 test case đã xác nhận.
