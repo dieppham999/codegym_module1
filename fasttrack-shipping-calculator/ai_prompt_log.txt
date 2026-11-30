@@ -1,0 +1,102 @@
+FastTrack Shipping - Nhật ký trao đổi với AI
+=============================================
+
+Vai trò AI: giải thích khái niệm, phản biện thiết kế, gợi ý edge case.
+AI không viết hộ hàm tính cước; học viên tự triển khai.
+
+---------------------------------------------------------------
+1) Khi nào nên dùng switch-case thay vì if-else?
+Trả lời: switch-case tốt khi so sánh MỘT biến với NHIỀU GIÁ TRỊ RỜI RẠC
+(mã dịch vụ, mã trạng thái). if-else tốt khi so sánh theo KHOẢNG hoặc
+nhiều điều kiện khác nhau trên nhiều biến. Trong bài này, giá nền hợp với
+switch; phụ phí hợp với if-else.
+
+---------------------------------------------------------------
+2) switch có ép kiểu không?
+Trả lời: Không. switch dùng SO SÁNH NGHIÊM NGẶT (===). Do đó
+`case "1"` sẽ không khớp với số 1. Đây là điểm an toàn cho bài này: chuỗi
+"express" khác "EXPRESS" nên tự rơi về default.
+
+---------------------------------------------------------------
+3) Vì sao phải có break trong mỗi case?
+Trả lời: Nếu thiếu break, JS sẽ "fall-through" sang case kế tiếp, chạy cả
+code của case đó. Trong bài này mỗi case return thẳng nên không cần break,
+nhưng vẫn giữ thói quen đặt break/return để tránh lỗi về sau.
+
+---------------------------------------------------------------
+4) Ranh giới 5kg và 20kg: dùng < 5, <= 20 hay < 20?
+Trả lời: Theo đề, "Từ 5 kg đến 20 kg (bao gồm 5 và 20)" → dùng
+`else if (weight <= 20)` sau nhánh `weight < 5`. Như vậy 5 rơi vào bậc 10k,
+20 cũng ở bậc 10k, 20.0001 sẽ sang bậc 50k.
+
+---------------------------------------------------------------
+5) Vì sao dùng Number.isFinite thay cho isNaN?
+Trả lời: `isNaN("5")` trả về false (tức "5" được coi là số), dễ bị ép kiểu
+đánh lừa. `Number.isFinite(x)` chỉ true khi x là NUMBER thực và không phải
+NaN/Infinity. Kết hợp `typeof === "number"` để loại chuỗi số.
+
+---------------------------------------------------------------
+6) Tại sao kiểm tra service trước weight hay ngược lại?
+Trả lời: Có thể đổi thứ tự. Trong bài này validate weight trước (vì rẻ hơn
+và không phụ thuộc service), service sau. Quan trọng là message trả về cho
+đúng lỗi của trường nào bị sai.
+
+---------------------------------------------------------------
+7) Có nên gộp cả hai thành một switch không?
+Trả lời: Không. Service là so khớp rời rạc; weight là so sánh khoảng. Gộp
+sẽ phải dùng `switch(true)` với nhiều case là biểu thức, khó đọc hơn. Hai
+hàm riêng rõ ràng và dễ test.
+
+---------------------------------------------------------------
+8) Edge case nào cần kiểm thử?
+Trả lời:
+- Dịch vụ: hợp lệ hoa, hợp lệ thường, chuỗi rỗng, giá trị lạ.
+- Weight: 0, biên 5, biên 20, 20.0001, âm, NaN, Infinity, chuỗi số, boolean.
+
+---------------------------------------------------------------
+9) Vì sao trả về object thay vì chuỗi?
+Trả lời: Object chứa cờ `ok`, các thành phần giá, tổng và message. UI/API
+có thể dùng từng trường thay vì phải parse chuỗi; dễ mở rộng (thêm thuế,
+giảm giá).
+
+---------------------------------------------------------------
+10) Thêm dịch vụ mới (ví dụ OVERNIGHT) phức tạp không?
+Trả lời: Chỉ cần thêm một `case "OVERNIGHT": return <giá>;` trong
+`getBasePrice`, không đụng đến hàm phụ phí hoặc hàm chính. Đây là ưu điểm
+của switch-case phẳng, không lồng.
+
+---------------------------------------------------------------
+11) Vì sao in số bằng toLocaleString("vi-VN")?
+Trả lời: Để nhóm hàng nghìn bằng dấu chấm cho đúng định dạng tiền Việt
+(20.000, 130.000). Dùng số thuần `20000` cũng được, nhưng chuỗi hiển thị
+dễ đọc hơn.
+
+---------------------------------------------------------------
+12) switch có nguy hiểm gì cần lưu ý?
+Trả lời:
+- Quên break → fall-through.
+- Khai báo biến (let/const) trong case cùng tên nhau sẽ xung đột scope
+  (không có block riêng trừ khi bọc {}).
+- Dùng `case 1:` khi biến là chuỗi "1" sẽ không khớp (do ===).
+
+---------------------------------------------------------------
+13) Vì sao không nên để magic number trong code?
+Trả lời: 20000, 40000, 80000, 10000, 50000 nếu rải rác sẽ khó sửa. Tốt hơn
+là định nghĩa hằng số (BASE_PRICE, SURCHARGE_MEDIUM...) để sửa một chỗ áp
+dụng mọi nơi. Trong bài này đã gom ngay trong `switch` và `if`, dễ đọc.
+
+---------------------------------------------------------------
+14) Làm sao để refactor tiếp nếu phí tăng theo thời gian?
+Trả lời: Tách bảng giá thành object dữ liệu:
+    const BASE = { STANDARD: 20000, EXPRESS: 40000, SAME_DAY: 80000 };
+    const base = BASE[service] ?? null;
+Sau này load từ DB/config dễ dàng, không phải sửa logic.
+
+---------------------------------------------------------------
+15) Hướng mở rộng tiếp theo?
+Trả lời:
+- Cho phép giảm giá theo mã voucher, VAT 8%.
+- Tính phụ phí vùng miền (nội/ngoại thành) bằng bảng tra.
+- Dùng TypeScript để ép kiểu `service: "STANDARD" | "EXPRESS" | "SAME_DAY"`
+  và `weight: number`.
+- Viết unit test bằng Jest, tách data test khỏi mã chính.
