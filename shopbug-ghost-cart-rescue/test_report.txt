@@ -1,0 +1,109 @@
+====================================================================
+  ShopBug – Ghost Cart Rescue | Báo cáo kiểm thử
+  Ngày chạy: 2026-12-01
+====================================================================
+
+── Môi trường ──────────────────────────────────────────────────────
+  Node.js, Windows 11
+  File kiểm thử: cart_rescue.js
+
+====================================================================
+  TEST 1 – Legacy previewCheckout_legacy (minh chứng lỗi)
+====================================================================
+
+Trạng thái giỏ hàng GỐC TRƯỚC khi gọi:
+  totalPrice      : 1500
+  items           : ["Laptop","Chuột không dây"]
+  metadata.isLocked: false
+
+Kết quả trả về từ hàm:
+  totalPrice      : 1350
+  items           : ["Laptop","Chuột không dây","Quà tặng miễn phí"]
+  metadata.isLocked: true
+
+Trạng thái giỏ hàng GỐC SAU khi gọi (bị đột biến):
+  totalPrice      : 1350   ← đã thay đổi!
+  items           : ["Laptop","Chuột không dây","Quà tặng miễn phí"]   ← bị thêm quà!
+  metadata.isLocked: true  ← bị khóa!
+
+Kết quả assert:
+  [FAIL] totalPrice của giỏ gốc KHÔNG được thay đổi  → Mong đợi 1500, thực tế 1350
+  [FAIL] items của giỏ gốc KHÔNG được có quà tặng    → bị thêm phần tử
+  [FAIL] metadata.isLocked vẫn là false              → bị chuyển thành true
+
+Phân tích:
+  Dòng "let tempCart = cartData" không tạo bản sao mới.
+  tempCart và cartData cùng trỏ vào một Object trong bộ nhớ.
+  Mọi thay đổi trên tempCart đều tác động trực tiếp lên cartData (globalCart).
+
+====================================================================
+  TEST 2 – Fixed previewCheckout (deep copy với structuredClone)
+====================================================================
+
+Trạng thái globalCart TRƯỚC khi gọi:
+  totalPrice      : 1500
+  items           : ["Laptop","Chuột không dây"]
+  metadata.isLocked: false
+
+Kết quả trả về (giỏ hàng tạm):
+  totalPrice      : 1350
+  items           : ["Laptop","Chuột không dây","Quà tặng miễn phí"]
+  metadata.isLocked: true
+
+Trạng thái globalCart SAU khi gọi (không thay đổi):
+  totalPrice      : 1500
+  items           : ["Laptop","Chuột không dây"]
+  metadata.isLocked: false
+
+Kết quả assert:
+  [PASS] globalCart.totalPrice vẫn là 1500
+  [PASS] globalCart.items chỉ chứa Laptop và Chuột không dây
+  [PASS] globalCart.metadata.isLocked vẫn là false
+  [PASS] Giỏ xem trước có totalPrice giảm 10%  (1500 → 1350)
+  [PASS] Giỏ xem trước có quà tặng trong items
+  [PASS] Giỏ xem trước có metadata.isLocked = true
+
+====================================================================
+  TEST 3 – Idempotence (gọi nhiều lần liên tiếp)
+====================================================================
+
+Gọi previewCheckout 3 lần liên tiếp với discount 10%, 20%, 50%.
+
+Trạng thái globalCart sau 3 lần gọi:
+  totalPrice      : 1500
+  items           : ["Laptop","Chuột không dây"]
+  metadata.isLocked: false
+
+Kết quả assert:
+  [PASS] globalCart.totalPrice vẫn là 1500 sau 3 lần gọi
+  [PASS] globalCart.items không bị thêm quà sau 3 lần gọi
+  [PASS] globalCart.metadata.isLocked vẫn là false sau 3 lần gọi
+
+====================================================================
+  Tổng kết
+====================================================================
+
+  Tiêu chí                                               Kết quả
+  ─────────────────────────────────────────────────────  ───────
+  Hàm xem trước tính đúng giá (1500 × 0.9 = 1350)       PASS
+  Hàm xem trước thêm đúng quà vào giỏ tạm               PASS
+  globalCart.totalPrice vẫn là 1500 sau xem trước        PASS
+  globalCart.items chỉ chứa 2 mục ban đầu               PASS
+  globalCart.metadata.isLocked vẫn là false              PASS
+  Không bị đột biến sau nhiều lần gọi liên tiếp          PASS
+
+Tổng: 6/6 tiêu chí đạt – Fixed code hoàn toàn bảo vệ dữ liệu gốc.
+
+====================================================================
+  Giải thích kỹ thuật
+====================================================================
+
+Vì sao structuredClone() hoạt động đúng:
+  - Tạo một bản sao hoàn toàn độc lập (deep copy) trong bộ nhớ.
+  - Mảng items và Object metadata đều được sao chép đệ quy.
+  - Bất kỳ thay đổi nào trên tempCart đều không ảnh hưởng đến cartData.
+
+Vì sao Spread Operator ({ ...cartData }) không đủ:
+  - Chỉ sao chép nông (shallow copy): totalPrice được tách riêng,
+    nhưng items (Array) và metadata (Object) vẫn chia sẻ tham chiếu.
+  - Thay đổi tempCart.items hoặc tempCart.metadata vẫn ảnh hưởng gốc.
