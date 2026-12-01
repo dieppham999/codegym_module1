@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tìm giá trị nhỏ nhất</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f4f8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+    }
+
+    h1 { color: #2c3e50; margin-bottom: 24px; }
+
+    table {
+      border-collapse: collapse;
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+    }
+
+    th {
+      background: #3498db;
+      color: #fff;
+      padding: 10px 20px;
+      text-align: left;
+    }
+
+    td {
+      padding: 10px 20px;
+      border-bottom: 1px solid #eee;
+      color: #2c3e50;
+    }
+
+    td.min-val { font-weight: bold; color: #e74c3c; }
+
+    .custom-box {
+      background: #fff;
+      border-radius: 8px;
+      padding: 20px 28px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .custom-box label { font-size: 14px; color: #555; display: block; margin-bottom: 6px; }
+
+    .custom-box input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 2px solid #3498db;
+      border-radius: 6px;
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 10px;
+      box-sizing: border-box;
+    }
+
+    .custom-box button {
+      padding: 9px 20px;
+      background: #3498db;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .custom-box button:hover { background: #2980b9; }
+
+    #custom-result {
+      margin-top: 12px;
+      font-size: 15px;
+      color: #2c3e50;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Tìm Giá Trị Nhỏ Nhất Trong Mảng</h1>
+
+  <table id="result-table">
+    <tr>
+      <th>Mảng</th>
+      <th>Dữ liệu</th>
+      <th>Kết quả</th>
+    </tr>
+  </table>
+
+  <div class="custom-box">
+    <label>Nhập mảng số (cách nhau bởi dấu phẩy):</label>
+    <input type="text" id="custom-input" placeholder="vd: 3, -1, 7, 2">
+    <button onclick="findCustomMin()">Tìm min</button>
+    <div id="custom-result"></div>
+  </div>
+
+  <script>
+    // Hàm tìm giá trị nhỏ nhất
+    function minArray(arr) {
+      if (arr.length === 0) return -1;
+
+      var min = arr[0];
+      for (var i = 1; i < arr.length; i++) {
+        if (arr[i] < min) {
+          min = arr[i];
+        }
+      }
+      return min;
+    }
+
+    // Dữ liệu kiểm thử theo đề bài
+    var testCases = [
+      { name: 'arr1', data: [3, 5, 1, 8, -3, 7, 8] },
+      { name: 'arr2', data: [7, 12, 6, 9, 20, 56, 89] },
+      { name: 'arr3', data: [] },
+      { name: 'arr4', data: [0, 0, 0, 0, 0, 0] },
+    ];
+
+    // Render bảng kết quả
+    var table = document.getElementById('result-table');
+    for (var i = 0; i < testCases.length; i++) {
+      var tc  = testCases[i];
+      var res = minArray(tc.data);
+      var tr  = document.createElement('tr');
+      var display = tc.data.length === 0
+        ? '[] (mảng rỗng)'
+        : '[' + tc.data.join(', ') + ']';
+      var note = tc.data.length === 0 ? ' (mảng rỗng)' : '';
+      tr.innerHTML =
+        '<td>' + tc.name + '</td>' +
+        '<td>' + display + '</td>' +
+        '<td class="min-val">' + res + note + '</td>';
+      table.appendChild(tr);
+    }
+
+    // Tìm min từ input tùy chỉnh
+    function findCustomMin() {
+      var raw    = document.getElementById('custom-input').value;
+      var output = document.getElementById('custom-result');
+      var parts  = raw.split(',');
+      var nums   = [];
+
+      for (var i = 0; i < parts.length; i++) {
+        var n = parseFloat(parts[i].trim());
+        if (parts[i].trim() !== '' && !isNaN(n)) nums.push(n);
+      }
+
+      if (nums.length === 0) {
+        output.textContent = 'Mảng rỗng → kết quả: -1';
+        return;
+      }
+
+      output.textContent = 'Mảng: [' + nums.join(', ') + '] → Min = ' + minArray(nums);
+    }
+  </script>
+</body>
+</html>
