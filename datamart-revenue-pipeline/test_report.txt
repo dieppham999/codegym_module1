@@ -1,0 +1,87 @@
+DataMart Revenue Pipeline – Báo cáo kiểm thử
+Ngày chạy: 2026-12-01
+Lệnh: node datamart_pipeline.js
+
+Hàm: calculateTotalRevenue(orderList)
+Luồng: filter(status==='Delivered') → map(price+tax) → reduce(acc+value, 0)
+Không dùng for/while | Không sửa mảng gốc | Giá trị khởi tạo reduce = 0
+
+==================================================
+TEST 1 – Dữ liệu chuẩn đề bài (hỗn hợp Delivered + Cancelled)
+  Input:
+    [{ id:1, status:'Delivered', price:100, tax:10 },
+     { id:2, status:'Cancelled', price:200, tax:20 },
+     { id:3, status:'Delivered', price:300, tax:30 }]
+  Mong đợi: 440  (110 + 330)
+  Thực tế : 440 ✓
+  Immutability: orders.length vẫn là 3, orders[1].status vẫn là 'Cancelled' ✓
+
+TEST 2 – Mảng rỗng []
+  Input: []
+  Mong đợi: 0  (giá trị khởi tạo reduce bảo vệ khỏi TypeError)
+  Thực tế : 0 ✓
+
+TEST 3 – Không có đơn Delivered (chỉ Pending / Cancelled)
+  Input: [Pending 100+10, Cancelled 200+20]
+  Mong đợi: 0  (filter trả về [], reduce của [] = 0)
+  Thực tế : 0 ✓
+
+TEST 4 – Tất cả đều Delivered
+  Input: [Delivered 50+5, Delivered 150+15]
+  Mong đợi: 220  (55 + 165)
+  Thực tế : 220 ✓
+
+TEST 5 – Đơn hàng thiếu trường price (undefined)
+  Input: [Delivered tax:10 (no price), Delivered price:100 tax:10]
+  Quy tắc xử lý: typeof undefined !== 'number' → dùng 0 thay thế
+  Mong đợi: 120  (0+10 + 100+10)
+  Thực tế : 120 ✓
+
+TEST 6 – Đơn hàng thiếu trường tax (undefined)
+  Input: [Delivered price:200 (no tax)]
+  Quy tắc xử lý: typeof undefined !== 'number' → tax = 0
+  Mong đợi: 200  (200+0)
+  Thực tế : 200 ✓
+
+TEST 7 – price là chuỗi (sai kiểu)
+  Input: [Delivered price:'500' tax:50, Delivered price:100 tax:10]
+  Quy tắc xử lý: typeof '500' !== 'number' → price = 0
+  Mong đợi: 160  (0+50 + 100+10)
+  Thực tế : 160 ✓
+  Lưu ý: Không dùng Number('500') để tránh ngầm chấp nhận dữ liệu sai kiểu.
+
+TEST 8 – Giá trị âm (hợp lệ về kiểu, bất thường về nghĩa)
+  Input: [Delivered price:-100 tax:10, Delivered price:200 tax:20]
+  Quy tắc xử lý: số âm là number hợp lệ → cộng bình thường (-90 + 220 = 130)
+  Mong đợi: 130
+  Thực tế : 130 ✓
+  Lưu ý: Việc lọc giá âm là quyết định nghiệp vụ, không tự ý thêm guard.
+
+TEST 9 – Status phân biệt hoa thường
+  Input: [status:'delivered', status:'DELIVERED', status:'Delivered' price:100 tax:10]
+  Mong đợi: 110  (chỉ id=3 khớp 'Delivered')
+  Thực tế : 110 ✓
+  Lưu ý: filter dùng === (strict), 'delivered' và 'DELIVERED' bị loại.
+
+==================================================
+TỔNG KẾT
+  Tổng test: 9  |  Pass: 9 / 9
+  Kết quả chuẩn đề bài: calculateTotalRevenue(orders) = 440 ✓
+
+Trả lời câu hỏi vấn đáp:
+  1. map() vs forEach():
+     map() trả về mảng mới cùng độ dài; forEach() trả về undefined.
+     Dùng map() để biến đổi dữ liệu vì cần mảng kết quả để chain tiếp .reduce().
+
+  2. Accumulator và giá trị khởi tạo 0:
+     acc là biến tích lũy, bắt đầu từ 0 (giá trị khởi tạo).
+     Mỗi lần gọi callback: acc_mới = acc_cũ + value.
+     Nếu bỏ 0 và mảng rỗng → TypeError: Reduce of empty array with no initial value.
+     Nếu bỏ 0 và mảng 1 phần tử → callback không được gọi, trả về chính phần tử đó (number, đúng).
+
+  3. Method chaining và chi phí:
+     Ưu điểm: mỗi bước rõ ràng, dễ đọc, không cần biến trung gian.
+     Chi phí: filter() tạo mảng trung gian, map() tạo thêm mảng thứ hai → 2 lần duyệt.
+     Với 1 triệu phần tử: có thể gộp filter + map vào reduce() một lần duyệt O(n):
+       orders.reduce((acc, o) => o.status==='Delivered'
+         ? acc + o.price + o.tax : acc, 0)
