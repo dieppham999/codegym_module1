@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bàn Cờ Caro Đơn Giản</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f4f8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 30px 20px;
+    }
+
+    h1 { color: #2c3e50; margin-bottom: 20px; }
+
+    .size-controls {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 16px;
+      background: #fff;
+      padding: 12px 20px;
+      border-radius: 8px;
+      border: 1px solid #dee2e6;
+    }
+
+    .size-controls label { color: #555; font-size: 14px; }
+
+    .size-controls input {
+      width: 60px;
+      padding: 6px 8px;
+      border: 2px solid #3498db;
+      border-radius: 5px;
+      font-size: 14px;
+      text-align: center;
+      outline: none;
+    }
+
+    .size-controls button {
+      padding: 7px 16px;
+      background: #3498db;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .size-controls button:hover { background: #2980b9; }
+
+    #board-container {
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+
+    table {
+      border-collapse: collapse;
+      background: #fff;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+
+    td {
+      width: 44px;
+      height: 44px;
+      border: 1px solid #bbb;
+      text-align: center;
+      vertical-align: middle;
+      font-size: 15px;
+      font-weight: bold;
+      color: #2c3e50;
+      transition: background 0.15s;
+    }
+
+    td.zero { color: #aaa; }
+    td.nonzero { color: #e74c3c; background: #fdf3f3; }
+
+    #btn-change {
+      padding: 11px 28px;
+      background: #e67e22;
+      color: white;
+      border: none;
+      border-radius: 7px;
+      font-size: 15px;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+    }
+    #btn-change:hover { background: #ca6f1e; }
+
+    #message {
+      margin-top: 14px;
+      font-size: 14px;
+      color: #27ae60;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Bàn Cờ Caro Đơn Giản</h1>
+
+  <div class="size-controls">
+    <label>Dòng (N):</label>
+    <input type="number" id="input-n" value="5" min="1" max="20">
+    <label>Cột (M):</label>
+    <input type="number" id="input-m" value="5" min="1" max="20">
+    <button onclick="createBoard()">Tạo bàn cờ</button>
+  </div>
+
+  <div id="board-container"></div>
+
+  <button id="btn-change" onclick="changeValue()">Change Value</button>
+  <div id="message"></div>
+
+  <script>
+    var N = 5;
+    var M = 5;
+    var board = [];
+
+    // Khởi tạo mảng hai chiều, tất cả giá trị = 0
+    function initBoard(n, m) {
+      board = [];
+      for (var i = 0; i < n; i++) {
+        board[i] = [];
+        for (var j = 0; j < m; j++) {
+          board[i][j] = 0;
+        }
+      }
+    }
+
+    // Hiển thị bàn cờ bằng vòng lặp for lồng nhau
+    function renderBoard() {
+      var container = document.getElementById('board-container');
+      var html = '<table>';
+      for (var i = 0; i < N; i++) {
+        html += '<tr>';
+        for (var j = 0; j < M; j++) {
+          var val = board[i][j];
+          var cls = (val === 0) ? 'zero' : 'nonzero';
+          html += '<td class="' + cls + '">' + val + '</td>';
+        }
+        html += '</tr>';
+      }
+      html += '</table>';
+      container.innerHTML = html;
+    }
+
+    // Tạo bàn cờ mới theo N, M nhập từ giao diện
+    function createBoard() {
+      var n = parseInt(document.getElementById('input-n').value);
+      var m = parseInt(document.getElementById('input-m').value);
+      if (isNaN(n) || n < 1 || isNaN(m) || m < 1) {
+        alert('Vui lòng nhập số dòng và cột hợp lệ (≥ 1).');
+        return;
+      }
+      N = n;
+      M = m;
+      initBoard(N, M);
+      renderBoard();
+      document.getElementById('message').textContent = 'Đã tạo bàn cờ ' + N + '×' + M + '.';
+    }
+
+    // Xử lý nút Change Value
+    function changeValue() {
+      var row = parseInt(prompt('Nhập chỉ số DÒNG (0 đến ' + (N - 1) + '):'));
+      if (isNaN(row) || row < 0 || row >= N) {
+        alert('Chỉ số dòng không hợp lệ!');
+        return;
+      }
+
+      var col = parseInt(prompt('Nhập chỉ số CỘT (0 đến ' + (M - 1) + '):'));
+      if (isNaN(col) || col < 0 || col >= M) {
+        alert('Chỉ số cột không hợp lệ!');
+        return;
+      }
+
+      var val = prompt('Nhập giá trị mới cho ô [' + row + '][' + col + ']:');
+      if (val === null) return;   // người dùng bấm Cancel
+
+      board[row][col] = isNaN(Number(val)) ? val : Number(val);
+      renderBoard();
+      document.getElementById('message').textContent =
+        'Đã cập nhật ô [' + row + '][' + col + '] = ' + board[row][col];
+    }
+
+    // Khởi chạy lần đầu
+    initBoard(N, M);
+    renderBoard();
+  </script>
+</body>
+</html>
