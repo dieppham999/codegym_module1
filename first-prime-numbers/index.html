@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Số Nguyên Tố Đầu Tiên</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f0f4f8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+    }
+
+    h1 {
+      color: #2c3e50;
+      margin-bottom: 24px;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 30px;
+    }
+
+    input[type="number"] {
+      padding: 10px 14px;
+      font-size: 15px;
+      border: 2px solid #3498db;
+      border-radius: 6px;
+      width: 180px;
+      outline: none;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 15px;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #2980b9;
+    }
+
+    #result-box {
+      background-color: #ffffff;
+      border: 2px solid #dee2e6;
+      border-radius: 8px;
+      padding: 20px 30px;
+      max-width: 600px;
+      width: 100%;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      min-height: 60px;
+    }
+
+    #result-label {
+      font-weight: bold;
+      color: #2c3e50;
+      margin-bottom: 8px;
+    }
+
+    #result-text {
+      color: #1a5276;
+      font-size: 16px;
+      word-break: break-word;
+      line-height: 1.6;
+    }
+
+    .error {
+      color: #e74c3c;
+    }
+  </style>
+</head>
+<body>
+  <h1>Hiển Thị Số Nguyên Tố Đầu Tiên</h1>
+
+  <div class="input-group">
+    <input type="number" id="numbers-input" placeholder="Nhập số lượng (vd: 20)" min="1">
+    <button onclick="showPrimes()">Hiển thị</button>
+  </div>
+
+  <div id="result-box">
+    <div id="result-label">Kết quả:</div>
+    <div id="result-text">Nhập số lượng và nhấn Hiển thị.</div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
