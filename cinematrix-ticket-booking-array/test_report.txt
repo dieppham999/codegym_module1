@@ -1,0 +1,98 @@
+CineMatrix – Báo cáo kiểm thử cinematrix_array.js
+Ngày chạy: 2026-12-01
+Lệnh: node cinematrix_array.js
+
+Cấu trúc:
+  ticketPrices = [50000, 90000, 120000]  (Normal / VIP / Couple)
+  seatMap: mảng 2 chiều 5×5 (0=trống, 1=đã đặt)
+  Ghế [1][2] đã đặt sẵn trong dữ liệu khởi tạo.
+
+=======================================================
+Trạng thái ban đầu:
+      Cột: 0  1  2  3  4
+  Hàng 0: 0  0  0  0  0
+  Hàng 1: 0  0  1  0  0   ← [1][2] đặt sẵn
+  Hàng 2: 0  0  0  0  0
+  Hàng 3: 0  0  0  0  0
+  Hàng 4: 0  0  0  0  0
+
+=======================================================
+TEST 1 – Đặt ghế trống hợp lệ
+  Input : bookSeat(0, 0, 0)  → ghế [0][0], loại Normal
+  Mong đợi: THÀNH CÔNG, trạng thái 0 → 1, hiển thị giá 50.000đ
+  Thực tế :
+    [bookSeat] THÀNH CÔNG – Ghế [0][0] | Loại: Normal | Giá: 50.000đ ✓
+  Sơ đồ: Hàng 0 cột 0 = 1 ✓
+
+TEST 2 – Đặt lại ghế đã đặt (trùng)
+  Input : bookSeat(0, 0, 0)  → vừa đặt ở Test 1
+  Mong đợi: THẤT BẠI, giữ nguyên trạng thái, không crash
+  Thực tế :
+    [bookSeat] THẤT BẠI – Ghế [0][0] đã được đặt. ✓
+
+TEST 3 – Đặt ghế đã đặt sẵn trong dữ liệu
+  Input : bookSeat(1, 2, 1)  → [1][2] đã có status=1 từ đầu
+  Mong đợi: THẤT BẠI
+  Thực tế :
+    [bookSeat] THẤT BẠI – Ghế [1][2] đã được đặt. ✓
+
+TEST 4 – Hàng âm
+  Input : bookSeat(-1, 0, 0)
+  Mong đợi: Báo chỉ số không hợp lệ, không crash
+  Thực tế :
+    [bookSeat] THẤT BẠI – Chỉ số không hợp lệ: hàng=-1, cột=0 ✓
+
+TEST 5 – Cột ngoài phạm vi
+  Input : bookSeat(0, 99, 0)
+  Mong đợi: Báo chỉ số ngoài phạm vi, không crash
+  Thực tế :
+    [bookSeat] THẤT BẠI – Chỉ số không hợp lệ: hàng=0, cột=99 ✓
+
+TEST 6 – Loại vé không tồn tại
+  Input : bookSeat(2, 2, 5)  → ticketType=5 nằm ngoài [0,2]
+  Mong đợi: Báo loại vé không hợp lệ, không cập nhật ghế
+  Thực tế :
+    [bookSeat] THẤT BẠI – Loại vé không hợp lệ: 5 ✓
+
+TEST 7 – Chỉ số thập phân
+  Input : bookSeat(1.5, 0, 0)
+  Mong đợi: Báo không hợp lệ (Number.isInteger(1.5) = false)
+  Thực tế :
+    [bookSeat] THẤT BẠI – Chỉ số không hợp lệ: hàng=1.5, cột=0 ✓
+
+TEST 8 – Đặt ghế VIP
+  Input : bookSeat(2, 3, 1)  → loại VIP
+  Mong đợi: THÀNH CÔNG, giá 90.000đ
+  Thực tế :
+    [bookSeat] THÀNH CÔNG – Ghế [2][3] | Loại: VIP | Giá: 90.000đ ✓
+
+TEST 9 – Đặt ghế Couple
+  Input : bookSeat(4, 4, 2)  → loại Couple
+  Mong đợi: THÀNH CÔNG, giá 120.000đ
+  Thực tế :
+    [bookSeat] THÀNH CÔNG – Ghế [4][4] | Loại: Couple | Giá: 120.000đ ✓
+
+TEST 10 – In sơ đồ sau khi đặt vé
+  Mong đợi: hiển thị đúng toàn bộ trạng thái
+  Thực tế :
+      Cột: 0  1  2  3  4
+  Hàng 0: 1  0  0  0  0   ← [0][0] = 1 ✓
+  Hàng 1: 0  0  1  0  0   ← [1][2] = 1 ✓
+  Hàng 2: 0  0  0  1  0   ← [2][3] = 1 ✓
+  Hàng 3: 0  0  0  0  0
+  Hàng 4: 0  0  0  0  1   ← [4][4] = 1 ✓
+
+=======================================================
+TỔNG KẾT
+  Tổng test: 10  |  Pass: 10 / 10
+  Ghế đã đặt sau kiểm thử: 4 / 25
+
+Trả lời câu hỏi vấn đáp:
+  1. Mảng 2 chiều phù hợp với sơ đồ hàng×cột vì chỉ số [row][col] ánh xạ
+     trực tiếp tọa độ vật lý. Mảng 1 chiều dài đòi hỏi tính index thủ công
+     (row*COLS+col), dễ nhầm và khó đọc hơn.
+  2. seatMap[row][col] = 1 truy xuất phần tử tại hàng row, cột col trong mảng
+     con seatMap[row], sau đó gán giá trị 1 vào đúng ô nhớ đó.
+  3. Thêm một cột: mở rộng mỗi mảng con thêm 1 phần tử 0:
+       seatMap[r].push(0);  // cho mỗi hàng r
+     Cập nhật COLS = seatMap[0].length để vòng lặp tự điều chỉnh.
