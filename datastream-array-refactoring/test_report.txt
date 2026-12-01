@@ -1,0 +1,106 @@
+DataStream – Báo cáo kiểm thử array_refactor.js
+Ngày chạy: 2026-12-01
+Lệnh: node array_refactor.js
+
+Phương thức sử dụng: filter(), map(), reduce(), find()
+Không dùng for/while, không làm biến đổi mảng gốc.
+
+==================================================
+PHẦN 1 – Dữ liệu chuẩn (4 users: Alice VIP, Bob regular, Charlie VIP, Diana regular)
+==================================================
+
+Test 1 – filter() lọc VIP
+  Input : users.filter(u => u.role === 'VIP')
+  Mong đợi: [Alice, Charlie]
+  Thực tế : VIP users: ['Alice', 'Charlie'] ✓
+
+Test 2 – map() trích email VIP
+  Input : vipUsers.map(u => u.email)
+  Mong đợi: ['alice@mail.com', 'charlie@mail.com']
+  Thực tế : Emails: ['alice@mail.com', 'charlie@mail.com'] ✓
+
+Test 3 – reduce() tính tổng totalSpent VIP
+  Input : vipUsers.reduce((acc, u) => acc + u.totalSpent, 0)
+  Mong đợi: 800 + 500 = 1300
+  Thực tế : Total Revenue: 1300 ✓
+
+Test 4 – find() tìm VIP đầu tiên
+  Input : users.find(u => u.role === 'VIP')
+  Mong đợi: object Alice (phần tử đầu tiên khớp)
+  Thực tế : First VIP found: Alice ✓
+
+Test 5 – Tính bất biến (immutability)
+  Input : kiểm tra users.length sau tất cả thao tác
+  Mong đợi: vẫn là 4, không thay đổi
+  Thực tế : Mảng gốc users không bị thay đổi: 4 phần tử ✓
+
+==================================================
+PHẦN 2 – Dữ liệu nhiễu
+==================================================
+
+Test 6 – role viết thường 'vip' (Grace)
+  Input : noisyUsers.filter(u => u.role === 'VIP')
+  Mong đợi: Grace bị loại (strict equality, 'vip' !== 'VIP')
+  Thực tế : VIP (strict): ['Eve', 'Frank', 'Hank', 'Iris'] — Grace vắng mặt ✓
+  Quy tắc: role phải khớp chính xác 'VIP'; không tự động chuẩn hóa.
+
+Test 7 – Email rỗng (Frank, email = '')
+  Input : vipEmails.filter(e => typeof e === 'string' && e.trim() !== '')
+  Mong đợi: Frank bị loại khỏi danh sách email
+  Thực tế : Emails (non-empty): ['eve@mail.com', 'hank@mail.com', 'iris@mail.com'] ✓
+
+Test 8 – totalSpent là chuỗi '250' (Hank)
+  Input : Number(u.totalSpent) trong reduce
+  Mong đợi: '250' chuyển thành 250, cộng bình thường
+  Thực tế : 400 (Eve) + 300 (Frank) + 250 (Hank) = 950 — Hank được tính ✓
+
+Test 9 – totalSpent âm -50 (Iris)
+  Input : spent > 0 trong guard của reduce
+  Mong đợi: -50 bị loại, không trừ vào tổng
+  Thực tế : Total Revenue: 950 (không có -50) ✓
+  Quy tắc: chỉ cộng giá trị dương hợp lệ.
+
+Test 10 – Email rỗng không ảnh hưởng find()
+  Ghi chú: find() trả về object đầu tiên khớp — không phụ thuộc vào trường email.
+
+==================================================
+PHẦN 3 – Mảng rỗng []
+==================================================
+
+Test 11 – filter([])
+  Thực tế : [] — không crash ✓
+
+Test 12 – map([])
+  Thực tế : [] — không crash ✓
+
+Test 13 – reduce([], 0)  ← giá trị khởi tạo 0 bảo vệ khỏi TypeError
+  Thực tế : 0 — không crash ✓
+  Lưu ý  : Nếu bỏ giá trị khởi tạo 0 và mảng rỗng → TypeError ngay lập tức.
+
+Test 14 – find([])
+  Thực tế : undefined — không crash ✓
+
+==================================================
+TỔNG KẾT
+  Tổng test: 14
+  Pass: 14 / 14
+
+Kết quả chuẩn đề bài:
+  Emails: ['alice@mail.com', 'charlie@mail.com']
+  Total Revenue: 1300  ✓
+
+Trả lời câu hỏi vấn đáp:
+  1. map() trả về mảng mới cùng độ dài; forEach() không trả về gì (undefined).
+     Dùng map() để lấy email vì cần mảng kết quả để xử lý tiếp hoặc in ra.
+
+  2. Giá trị 0 trong reduce(..., 0) là accumulator ban đầu.
+     Nếu bỏ: khi mảng rỗng → TypeError "Reduce of empty array with no initial value".
+     Khi mảng có 1 phần tử → phần tử đó trở thành acc và callback không được gọi.
+
+  3. Chaining filter().map() đặt logic liên tiếp trên một luồng dữ liệu → dễ đọc.
+     Đánh đổi: mỗi phương thức duyệt mảng một lần → O(2n). Với dữ liệu lớn có thể
+     tối ưu bằng reduce() kết hợp để duyệt một lần O(n).
+
+  4. Immutability: filter/map/reduce trả về mảng mới, không sửa mảng gốc → tránh
+     side effect bất ngờ. O(n): mỗi phương thức duyệt toàn bộ n phần tử một lần,
+     chaining k bước → O(k×n), vẫn tuyến tính theo n.
