@@ -1,0 +1,81 @@
+TechLogistics System Rescue – Báo cáo hiệu năng
+Ngày chạy: 2026-12-01
+Lệnh: node system_rescue.js
+Node.js trên Windows 11
+
+==============================================================
+NHIỆM VỤ 1 – syncOrders(): Khắc phục vòng lặp vô tận
+==============================================================
+
+PHÂN TÍCH LỖI GỐC:
+  Legacy code:
+    let attempts = 0;
+    while (networkError) {   // networkError = true liên tục → vòng lặp vô tận
+      syncData();
+      attempts++;             // attempts tăng nhưng không có điều kiện dừng
+    }
+  Nguyên nhân: điều kiện while chỉ kiểm tra networkError, không giới hạn số lần thử.
+  Khi mạng liên tục lỗi, networkError không bao giờ trở thành false → treo CPU vĩnh viễn.
+
+CẢNH BÁO về continue:
+  Nếu dùng continue trước attempts++, biến đếm sẽ không bao giờ tăng:
+    while (!success && attempts < 5) {
+      attempts++;          // ← PHẢI nằm trước continue
+      if (networkError) continue;
+    }
+  Nếu đảo ngược thứ tự (continue trước attempts++), vòng lặp vô tận tái xuất hiện.
+
+GIẢI PHÁP:
+  - Dùng do...while để luôn thử ít nhất 1 lần.
+  - Điều kiện dừng: !success && attempts < MAX_ATTEMPTS (= 5).
+  - attempts++ nằm đầu thân vòng lặp, trước mọi lệnh continue.
+
+KẾT QUẢ KIỂM THỬ:
+  [syncOrders] Lần 1: Lỗi mạng, thử lại...
+  [syncOrders] Lần 2: Lỗi mạng, thử lại...
+  [syncOrders] Lần 3: Lỗi mạng, thử lại...
+  [syncOrders] Lần 4: Lỗi mạng, thử lại...
+  [syncOrders] Lần 5: Lỗi mạng, thử lại...
+  [syncOrders] Đã thử 5 lần, dừng lại. Cần kiểm tra mạng.
+  → Dừng an toàn sau đúng 5 lần, không treo chương trình.
+
+==============================================================
+NHIỆM VỤ 2 – findDuplicateOrders(): Tối ưu nested loops
+==============================================================
+
+PHÂN TÍCH LỖI GỐC:
+  Legacy code:
+    for (let i = 0; i < n; i++)
+      for (let j = 0; j < n; j++)   // j bắt đầu từ 0
+  Mỗi cặp (i, j) được so sánh 2 lần: (i,j) và (j,i).
+  Trường hợp i === j (tự so sánh) cũng chạy, cần lọc thêm điều kiện i !== j.
+  Tổng bước lặp: n × n = n²
+
+GIẢI PHÁP TỐI ƯU:
+  for (let i = 0; i < n; i++)
+    for (let j = i + 1; j < n; j++)  // j bắt đầu từ i+1
+  Mỗi cặp chỉ xét đúng 1 lần, bỏ nửa dưới tam giác và đường chéo.
+  Tổng bước lặp: n × (n-1) / 2
+
+--- Dữ liệu nhỏ (n = 6) ---
+  Legacy  : 36 bước lặp  → tìm: [ORD001, ORD002] ✓
+  Tối ưu  : 15 bước lặp  → tìm: [ORD001, ORD002] ✓
+  Giảm    : 21 bước (58.3%)
+
+--- Dữ liệu lớn (n = 20.000 đơn hàng: 18.000 duy nhất + 2.000 trùng) ---
+
+  | Phiên bản | Bước lặp       | Thời gian  | Trùng tìm được |
+  |-----------|----------------|------------|----------------|
+  | Legacy    | 400,000,000    | ~1.364s    | 2,000 mã       |
+  | Tối ưu    | 199,990,000    | ~683ms     | 2,000 mã       |
+  | Chênh lệch| -200,010,000   | ~681ms     | Như nhau       |
+  | Tỷ lệ    | -50.0%         | ~50% nhanh | Chính xác 100% |
+
+KẾT LUẬN:
+  - syncOrders() dừng an toàn sau đúng 5 lần thử → đạt yêu cầu.
+  - findDuplicateOrders() giảm đúng 50% bước lặp, kết quả chính xác → đạt yêu cầu.
+  - Chương trình ổn định với 20.000 phần tử, không tràn stack, không treo.
+  - Lý do continue nguy hiểm: nếu continue chạy trước attempts++,
+    biến đếm không tăng và điều kiện dừng (attempts < MAX) không bao giờ đạt được.
+  - Lý do j = i+1 hiệu quả: loại bỏ hoàn toàn các so sánh đối xứng và tự so sánh,
+    giảm n² xuống n*(n-1)/2 mà không ảnh hưởng tính đúng đắn.
