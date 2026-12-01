@@ -1,0 +1,58 @@
+TechBank – Báo cáo kiểm thử loop_processor.js
+Ngày chạy: 2026-12-01
+Lệnh: node loop_processor.js
+
+==================================================
+KIỂM THỬ 1: Mảng bình thường (giao dịch dương, âm, đáng ngờ)
+Dữ liệu: [150, -50, 200, -10, 500, 15000, -200, 300]
+
+Kết quả:
+  Tổng tiền nhận vào (totalIncome): 16150 USD
+  Phát hiện gian lận (hasFraud): true - Giao dịch đáng ngờ: 15000 USD
+  Lần thử gửi báo cáo #1: Thành công
+  Báo cáo đã được gửi thành công sau 1 lần thử.
+
+Nhận xét:
+  - for cộng đúng các giá trị dương: 150+200+500+15000+300 = 16150 USD.
+  - while phát hiện 15000 > 10000, đặt hasFraud = true và dừng ngay (break).
+  - do...while thử ít nhất 1 lần; thành công ngay lần đầu (Math.random() > 0.8).
+
+==================================================
+KIỂM THỬ 2: Mảng toàn số âm
+Dữ liệu: [-100, -200, -50, -300]
+
+Kết quả:
+  Tổng tiền nhận vào (totalIncome): 0 USD
+  Phát hiện gian lận (hasFraud): false
+  Lần thử gửi báo cáo #1: Thất bại
+  Lần thử gửi báo cáo #2: Thất bại
+  Lần thử gửi báo cáo #3: Thất bại
+  Gửi báo cáo thất bại sau 3 lần thử.
+
+Nhận xét:
+  - for bỏ qua toàn bộ phần tử (không có giá trị > 0), totalIncome = 0.
+  - while duyệt hết mảng mà không tìm thấy giao dịch > 10000, hasFraud = false.
+  - do...while thử đúng 3 lần rồi dừng, không vượt giới hạn.
+
+==================================================
+KIỂM THỬ 3: Mảng rỗng []
+Dữ liệu: []
+
+Kết quả:
+  Tổng tiền nhận vào (totalIncome): 0 USD
+  Phát hiện gian lận (hasFraud): false
+  Lần thử gửi báo cáo #1: Thất bại
+  Lần thử gửi báo cáo #2: Thất bại
+  Lần thử gửi báo cáo #3: Thất bại
+  Gửi báo cáo thất bại sau 3 lần thử.
+
+Nhận xét:
+  - for không thực thi lần nào (length = 0), totalIncome = 0.
+  - while kiểm tra index < 0 ngay từ đầu → không truy cập phần tử nào, tránh undefined.
+  - do...while hoạt động độc lập với mảng, thử tối đa 3 lần như bình thường.
+
+==================================================
+KẾT LUẬN
+  - Ba loại vòng lặp hoạt động đúng với mọi trường hợp kiểm thử.
+  - Không xảy ra truy cập ngoài giới hạn mảng.
+  - do...while luôn chạy ít nhất 1 lần và không vượt quá 3 lần thử.
