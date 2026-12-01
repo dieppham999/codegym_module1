@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đảo Ngược Mảng</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f4f8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+    }
+
+    h1 { color: #2c3e50; margin-bottom: 24px; }
+
+    .card {
+      background: #fff;
+      border: 1px solid #dee2e6;
+      border-radius: 8px;
+      padding: 24px 32px;
+      width: 100%;
+      max-width: 500px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      margin-bottom: 16px;
+    }
+
+    .card label {
+      display: block;
+      font-size: 14px;
+      color: #555;
+      margin-bottom: 6px;
+    }
+
+    .card input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 2px solid #3498db;
+      border-radius: 6px;
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 14px;
+    }
+
+    button {
+      width: 100%;
+      padding: 11px;
+      background: #3498db;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button:hover { background: #2980b9; }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #eee;
+      font-size: 14px;
+      color: #333;
+    }
+    .result-row span:first-child { color: #888; }
+    .result-row span:last-child  { font-weight: bold; color: #1a5276; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <h1>Đảo Ngược Mảng</h1>
+
+  <div class="card">
+    <label>Nhập các phần tử (cách nhau bởi dấu phẩy):</label>
+    <input type="text" id="array-input" value="-3, 5, 1, 3, 2, 10" placeholder="vd: -3, 5, 1, 3, 2, 10">
+    <button onclick="reverseArray()">Đảo ngược</button>
+  </div>
+
+  <div class="card" id="result-card" style="display:none;">
+    <div class="result-row">
+      <span>Mảng ban đầu:</span>
+      <span id="original-arr"></span>
+    </div>
+    <div class="result-row">
+      <span>Mảng đảo ngược:</span>
+      <span id="reversed-arr"></span>
+    </div>
+  </div>
+
+  <script>
+    function reverseArray() {
+      var raw = document.getElementById('array-input').value;
+      var parts = raw.split(',');
+
+      // Chuyển chuỗi thành mảng số
+      var x = [];
+      for (var i = 0; i < parts.length; i++) {
+        var num = Number(parts[i].trim());
+        if (parts[i].trim() === '' || isNaN(num)) {
+          alert('Vui lòng nhập các số hợp lệ, cách nhau bởi dấu phẩy.');
+          return;
+        }
+        x[i] = num;
+      }
+
+      // Thuật toán đảo ngược bằng hoán đổi hai đầu (không dùng .reverse())
+      var first = 0;
+      var last  = x.length - 1;
+      while (first < last) {
+        var temp  = x[first];
+        x[first]  = x[last];
+        x[last]   = temp;
+        first++;
+        last--;
+      }
+
+      // Hiển thị kết quả
+      var original = raw.trim();
+      var reversed = '[' + x.join(', ') + ']';
+
+      document.getElementById('original-arr').textContent = '[' + original + ']';
+      document.getElementById('reversed-arr').textContent = reversed;
+      document.getElementById('result-card').style.display = 'block';
+    }
+  </script>
+</body>
+</html>
