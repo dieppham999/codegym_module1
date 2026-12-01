@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Temperature Converter</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f4f8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 50px 20px;
+    }
+
+    h1 { color: #2c3e50; margin-bottom: 8px; }
+    p.subtitle { color: #888; margin-bottom: 32px; font-size: 0.9rem; }
+
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 28px 36px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 360px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      color: #555;
+      margin-bottom: 6px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 11px 14px;
+      font-size: 18px;
+      border: 2px solid #3498db;
+      border-radius: 7px;
+      outline: none;
+      margin-bottom: 20px;
+      box-sizing: border-box;
+    }
+
+    input[type="number"]:focus { border-color: #2980b9; }
+
+    .result-label {
+      font-size: 14px;
+      color: #555;
+      margin-bottom: 8px;
+    }
+
+    .result-value {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #e74c3c;
+      text-align: center;
+      padding: 14px;
+      background: #fdf3f3;
+      border-radius: 7px;
+      border: 1px solid #f5c6c6;
+      min-height: 60px;
+    }
+
+    .formula {
+      margin-top: 18px;
+      font-size: 0.8rem;
+      color: #aaa;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <h1>🌡️ Temperature Converter</h1>
+  <p class="subtitle">Chuyển đổi Fahrenheit → Celsius</p>
+
+  <div class="card">
+    <label for="fahrenheit">Nhiệt độ Fahrenheit (°F):</label>
+    <input
+      type="number"
+      id="fahrenheit"
+      placeholder="Nhập °F..."
+      oninput="temperatureConverter(this.value)"
+      onchange="temperatureConverter(this.value)"
+    >
+
+    <div class="result-label">Kết quả Celsius (°C):</div>
+    <div class="result-value" id="celsius-result">—</div>
+
+    <p class="formula">C = (F − 32) / 1.8</p>
+  </div>
+
+  <script>
+    function temperatureConverter(valNum) {
+      var output = document.getElementById('celsius-result');
+      var f = parseFloat(valNum);
+
+      if (valNum === '' || isNaN(f)) {
+        output.textContent = '—';
+        return;
+      }
+
+      var c = (f - 32) / 1.8;
+      output.textContent = c.toFixed(2) + ' °C';
+    }
+  </script>
+</body>
+</html>
