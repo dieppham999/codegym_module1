@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tạo và gọi hàm – Confirm</title>
+</head>
+<body>
+  <h2>Nhấn nút để bắt đầu</h2>
+  <button onclick="run()">Chơi cờ vua?</button>
+  <p id="output"></p>
+
+  <script>
+    // Định nghĩa hàm nhận đối số và trả về chuỗi thông báo
+    function processConfirm(answer) {
+      if (answer === true) {
+        return "Excellent. We'll play a nice game of chess.";
+      } else {
+        return "Maybe later then.";
+      }
+    }
+
+    // Gọi confirm(), truyền kết quả vào hàm, hiển thị thông báo
+    function run() {
+      var answer = confirm("Bạn có muốn chơi cờ vua không?");
+      var message = processConfirm(answer);
+      alert(message);
+      document.getElementById("output").textContent = message;
+    }
+  </script>
+</body>
+</html>
