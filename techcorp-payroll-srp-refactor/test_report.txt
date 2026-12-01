@@ -1,0 +1,77 @@
+TechCorp Payroll – Báo cáo kiểm thử payroll_refactor.js
+Ngày chạy: 2026-12-01
+Lệnh: node payroll_refactor.js
+
+Quy tắc thuế (giả lập):
+  Thu nhập gộp > 10.000.000 VNĐ → thuế 10%
+  Thu nhập gộp ≤ 10.000.000 VNĐ → miễn thuế
+
+Luồng dữ liệu:
+  baseSalary + performanceRate
+    → calculateBonus()   → bonus
+    → grossIncome = baseSalary + bonus
+    → calculateTax()     → tax
+    → calculateNetSalary()  → netSalary
+    → formatCurrency()   → chuỗi hiển thị
+
+================================================
+TRƯỜNG HỢP 1 – Hệ số thưởng 1.2, thu nhập gộp > 10 triệu
+  Input : baseSalary=12.000.000, performanceRate=1.2
+  bonus       = 12.000.000 × 1.2 − 12.000.000 = 2.400.000
+  grossIncome = 12.000.000 + 2.400.000 = 14.400.000
+  tax         = 14.400.000 × 10% = 1.440.000
+  netSalary   = 14.400.000 − 1.440.000 = 12.960.000
+  Thực tế : Lương thực nhận: 12.960.000 VNĐ ✓
+
+TRƯỜNG HỢP 2 – Hệ số đúng chuẩn 1.0, thu nhập = 15 triệu
+  Input : baseSalary=15.000.000, performanceRate=1.0
+  bonus       = 0
+  grossIncome = 15.000.000
+  tax         = 15.000.000 × 10% = 1.500.000
+  netSalary   = 13.500.000
+  Thực tế : Lương thực nhận: 13.500.000 VNĐ ✓
+
+TRƯỜNG HỢP 3 – Hệ số phạt 0.9, thu nhập gộp ≤ 10 triệu → miễn thuế
+  Input : baseSalary=10.000.000, performanceRate=0.9
+  bonus       = 10.000.000 × 0.9 − 10.000.000 = −1.000.000
+  grossIncome = 9.000.000
+  tax         = 0  (≤ 10 triệu, miễn thuế)
+  netSalary   = 9.000.000
+  Thực tế : Lương thực nhận: 9.000.000 VNĐ ✓
+
+TRƯỜNG HỢP 4 – Lương thấp, hệ số 1.1, vẫn ≤ 10 triệu → miễn thuế
+  Input : baseSalary=8.000.000, performanceRate=1.1
+  bonus       = 800.000
+  grossIncome = 8.800.000
+  tax         = 0
+  netSalary   = 8.800.000
+  Thực tế : Lương thực nhận: 8.800.000 VNĐ ✓
+
+TRƯỜNG HỢP 5 – Hệ số rất cao 1.5
+  Input : baseSalary=20.000.000, performanceRate=1.5
+  bonus       = 10.000.000
+  grossIncome = 30.000.000
+  tax         = 3.000.000
+  netSalary   = 27.000.000
+  Thực tế : Lương thực nhận: 27.000.000 VNĐ ✓
+
+================================================
+TỔNG KẾT
+  5/5 trường hợp đúng
+  SRP: mỗi hàm đúng 1 trách nhiệm, không có biến toàn cục
+  Hàm tính toán không gọi console.log() ✓
+
+Trả lời câu hỏi vấn đáp:
+  1. Vì sao không trộn công thức thuế với in dữ liệu?
+     Nếu trộn, mỗi lần kiểm thử calculateTax() đều in ra console → khó viết
+     unit test, khó tái sử dụng (không thể gọi im lặng). Tách ra giúp test
+     độc lập: calculateTax(14400000) === 1440000 mà không cần xem output.
+
+  2. Parameters và return giúp calculateTax tái sử dụng thế nào?
+     Hàm nhận grossIncome qua tham số → không phụ thuộc biến bên ngoài →
+     cùng hàm dùng được cho bất kỳ nhân viên nào. return trả số về để
+     hàm gọi quyết định dùng tiếp hay hiển thị, không ép buộc in ngay.
+
+  3. Thêm khấu trừ BHXH: tạo hàm calculateSocialInsurance(grossIncome) mới,
+     cập nhật calculateNetSalary(grossIncome, tax, si) để trừ thêm,
+     và thêm bước gọi trong hàm điều phối. Các hàm khác giữ nguyên.
