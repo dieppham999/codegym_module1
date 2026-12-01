@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tạo và thao tác với mảng</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f4f8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+    }
+
+    h1 { color: #2c3e50; margin-bottom: 24px; }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    input[type="text"] {
+      padding: 10px 14px;
+      font-size: 15px;
+      border: 2px solid #3498db;
+      border-radius: 6px;
+      width: 220px;
+      outline: none;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 15px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      color: white;
+    }
+
+    #btn-add     { background: #3498db; }
+    #btn-add:hover { background: #2980b9; }
+
+    #btn-display { background: #2ecc71; }
+    #btn-display:hover { background: #27ae60; }
+
+    #output {
+      background: #fff;
+      border: 2px solid #dee2e6;
+      border-radius: 8px;
+      padding: 20px 28px;
+      min-width: 300px;
+      min-height: 60px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      font-size: 15px;
+      color: #2c3e50;
+      line-height: 1.8;
+    }
+
+    #output .empty { color: #aaa; font-style: italic; }
+  </style>
+</head>
+<body>
+  <h1>Tạo và thao tác với mảng</h1>
+
+  <div class="controls">
+    <input type="text" id="value-input" placeholder="Nhập giá trị...">
+    <button id="btn-add"     onclick="add_element_to_array()">Add</button>
+    <button id="btn-display" onclick="display_array()">Display</button>
+  </div>
+
+  <div id="output"><span class="empty">Nhấn Display để xem mảng.</span></div>
+
+  <script>
+    var x = 0;
+    var arr = [];
+
+    function add_element_to_array() {
+      var input = document.getElementById('value-input');
+      var value = input.value.trim();
+
+      if (value === '') {
+        alert('Vui lòng nhập giá trị trước khi thêm!');
+        return;
+      }
+
+      arr[x] = value;
+      alert('Đã thêm: Element ' + x + ' = ' + value);
+      x++;
+      input.value = '';
+      input.focus();
+    }
+
+    function display_array() {
+      var output = document.getElementById('output');
+
+      if (arr.length === 0) {
+        output.innerHTML = '<span class="empty">Mảng chưa có phần tử nào.</span>';
+        return;
+      }
+
+      var html = '';
+      for (var i = 0; i < arr.length; i++) {
+        html += 'Element ' + i + ' = ' + arr[i] + '<br>';
+      }
+      output.innerHTML = html;
+    }
+  </script>
+</body>
+</html>
