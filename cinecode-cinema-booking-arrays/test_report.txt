@@ -1,0 +1,98 @@
+CineCode – Báo cáo kiểm thử cinecode_arrays.js
+Ngày chạy: 2026-12-01
+Lệnh: node cinecode_arrays.js
+
+Cấu trúc dữ liệu:
+  cinemaSeats: mảng 2 chiều 5 hàng × 10 cột (0=trống, 1=đã đặt)
+  waitlistArray: mảng 1 chiều tên khách hàng
+
+=======================================================
+Trạng thái ban đầu:
+     1  2  3  4  5  6  7  8  9 10
+  A 0  0  0  0  0  0  0  0  0  0
+  B 0  0  0  1  0  0  0  0  0  0  ← B4 đã đặt sẵn
+  C 0  0  0  0  0  0  0  0  0  0
+  D 0  0  0  0  0  0  0  0  0  0
+  E 0  0  0  0  0  0  0  0  0  0
+
+=======================================================
+TEST 1 – Đặt ghế trống hợp lệ
+  Input : bookSeat(0, 0)   → ghế A1
+  Mong đợi: THÀNH CÔNG, trạng thái A1 chuyển 0 → 1
+  Thực tế : [bookSeat] THÀNH CÔNG – Đã đặt ghế [0][0]. ✓
+  Sơ đồ sau: A1 = 1 ✓
+
+TEST 2 – Đặt lại ghế đã được đặt (trùng)
+  Input : bookSeat(0, 0)   → A1 vừa đặt ở Test 1
+  Mong đợi: THẤT BẠI, giữ nguyên trạng thái, không crash
+  Thực tế : [bookSeat] THẤT BẠI – Ghế [0][0] đã được đặt. ✓
+
+TEST 3 – Đặt ghế B4 đã có sẵn trong dữ liệu khởi tạo
+  Input : bookSeat(1, 3)
+  Mong đợi: THẤT BẠI
+  Thực tế : [bookSeat] THẤT BẠI – Ghế [1][3] đã được đặt. ✓
+
+TEST 4 – Chỉ số hàng âm
+  Input : bookSeat(-1, 0)
+  Mong đợi: Báo tọa độ không hợp lệ, không crash
+  Thực tế : [bookSeat] THẤT BẠI – Tọa độ không hợp lệ: row=-1, col=0 ✓
+
+TEST 5 – Chỉ số hàng vượt giới hạn
+  Input : bookSeat(99, 0)
+  Mong đợi: Báo tọa độ không hợp lệ, không crash
+  Thực tế : [bookSeat] THẤT BẠI – Tọa độ không hợp lệ: row=99, col=0 ✓
+
+TEST 6 – Chỉ số cột ngoài phạm vi
+  Input : bookSeat(0, 10)   (mảng có cột 0–9)
+  Mong đợi: Báo tọa độ không hợp lệ
+  Thực tế : [bookSeat] THẤT BẠI – Tọa độ không hợp lệ: row=0, col=10 ✓
+
+TEST 7 – Chỉ số thập phân
+  Input : bookSeat(1.5, 2)
+  Mong đợi: Báo không hợp lệ (Number.isInteger(1.5) = false)
+  Thực tế : [bookSeat] THẤT BẠI – Tọa độ không hợp lệ: row=1.5, col=2 ✓
+
+TEST 8 – Chỉ số là chuỗi
+  Input : bookSeat("2", 3)
+  Mong đợi: Báo không hợp lệ (typeof "2" !== number trước isInteger)
+  Thực tế : [bookSeat] THẤT BẠI – Tọa độ không hợp lệ: row=2, col=3 ✓
+
+TEST 9 – Thêm khách vào danh sách chờ (.push)
+  Input : addCustomerToWaitlist("Nguyễn Văn A"), "Trần Thị B", "Lê Văn C"
+  Mong đợi: Tên mới xuất hiện cuối waitlistArray, length tăng
+  Thực tế :
+    waitlistArray = ['Nguyễn Văn A', 'Trần Thị B', 'Lê Văn C']
+    Length = 3 ✓
+
+TEST 10 – Lấy khách đầu tiên (.shift)
+  Input : serveNextCustomer()
+  Mong đợi: "Nguyễn Văn A" được lấy ra, còn lại 2 người
+  Thực tế : Phục vụ "Nguyễn Văn A". Còn lại: ['Trần Thị B', 'Lê Văn C'] ✓
+
+TEST 11 – Thêm tên rỗng
+  Input : addCustomerToWaitlist("")
+  Mong đợi: THẤT BẠI, không thêm vào mảng
+  Thực tế : [waitlist] THẤT BẠI – Tên không hợp lệ ✓
+
+TEST 12 – Đặt ghế C4 hợp lệ (row=2, col=3)
+  Input : bookSeat(2, 3)
+  Mong đợi: THÀNH CÔNG, C4 = 1
+  Thực tế : [bookSeat] THÀNH CÔNG – Đã đặt ghế [2][3]. ✓
+
+=======================================================
+TỔNG KẾT
+  Tổng test: 12
+  Thành công: 12 / 12
+  Ghế đã đặt sau kiểm thử: 3 (A1, B4, C4)
+  Danh sách chờ còn lại: ['Trần Thị B', 'Lê Văn C']
+
+Trả lời câu hỏi vấn đáp:
+  1. Số hàng: cinemaSeats.length (= 5)
+     Số ghế/hàng: cinemaSeats[0].length (= 10)
+  2. Biến đơn row0_col0 chiếm 1 ô nhớ riêng lẻ, không có quan hệ cấu trúc
+     với các biến khác. cinemaSeats[0][0] là phần tử của mảng liên tục trong
+     bộ nhớ, truy xuất qua index → dễ duyệt bằng vòng lặp, dễ mở rộng.
+  3. Dùng hai vòng for lồng nhau:
+       for (var r = 0; r < cinemaSeats.length; r++)
+         for (var c = 0; c < cinemaSeats[r].length; c++)
+           console.log(cinemaSeats[r][c]);
