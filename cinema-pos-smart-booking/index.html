@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cinema POS & Smart Booking</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <header>
+    <h1>🎬 Cinema POS & Smart Booking</h1>
+    <div class="movie-selector">
+      <label for="movie-select">Phim đang chiếu:</label>
+      <select id="movie-select"></select>
+    </div>
+  </header>
+
+  <main>
+    <!-- Sơ đồ ghế -->
+    <section class="seat-section">
+      <div class="screen">MÀN HÌNH</div>
+
+      <div class="legend">
+        <span class="legend-item"><span class="box normal"></span> Thường (×1)</span>
+        <span class="legend-item"><span class="box vip"></span> VIP (×1.5)</span>
+        <span class="legend-item"><span class="box couple"></span> Couple (×2)</span>
+        <span class="legend-item"><span class="box selected"></span> Đang chọn</span>
+        <span class="legend-item"><span class="box sold"></span> Đã bán</span>
+      </div>
+
+      <div id="seat-map"></div>
+    </section>
+
+    <!-- Giỏ hàng & thanh toán -->
+    <aside class="sidebar">
+      <div class="auto-pick-box">
+        <h3>⚡ Auto-pick ghế liền kề</h3>
+        <div class="auto-pick-controls">
+          <input type="number" id="auto-pick-n" min="1" max="10" value="2" placeholder="Số ghế">
+          <button id="btn-auto-pick">Tự động chọn</button>
+        </div>
+      </div>
+
+      <div class="cart-box">
+        <h3>🛒 Giỏ hàng</h3>
+        <ul id="cart-list"></ul>
+        <div class="cart-total">
+          Tổng: <strong id="cart-total">0 ₫</strong>
+        </div>
+        <button id="btn-payment" class="btn-pay">Thanh toán</button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Dashboard doanh thu -->
+  <section class="dashboard">
+    <h2>📊 Doanh thu theo phim</h2>
+    <canvas id="revenue-chart" height="100"></canvas>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>
