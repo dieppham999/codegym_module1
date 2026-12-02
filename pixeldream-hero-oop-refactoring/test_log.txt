@@ -1,0 +1,43 @@
+PixelDream Hero System – Kết quả kiểm thử
+==========================================
+Ngày chạy: 2026-12-02
+
+--- Ca 1: Arthur vs Valhein (tương tác 2 instance) ---
+Trạng thái ban đầu:
+  Arthur     | HP:  500/500 | DMG: 80 | Sống
+  Valhein    | HP:  420/420 | DMG: 65 | Sống
+Arthur tấn công Valhein gây 80 sát thương!
+Valhein tấn công Arthur gây 65 sát thương!
+Arthur tấn công Valhein gây 80 sát thương!
+Trạng thái sau:
+  Arthur     | HP:  435/500 | DMG: 80 | Sống
+  Valhein    | HP:  260/420 | DMG: 65 | Sống
+Nhận xét: Hai instance hoàn toàn độc lập – Arthur mất HP không ảnh hưởng Valhein.
+
+--- Ca 2: HP không âm (overkill 9999 sát thương) ---
+Trước: Goblin HP = 50
+Sau:   Goblin HP = 0  ← Math.max(0, ...) đảm bảo không âm
+Kết quả: PASS ✓
+
+--- Ca 3: Dữ liệu độc lập giữa các instance ---
+HeroA takeDamage(100) → HP = 200
+HeroB HP = 300 (giữ nguyên, không bị ảnh hưởng)
+Kết quả: PASS ✓ – mỗi instance có vùng bộ nhớ riêng (heap object)
+
+--- Ca 4: Tạo 5 Goblin từ cùng class ---
+Goblin_1..5 đều HP=80, DMG=15, Sống
+Kết quả: PASS ✓ – class là bản thiết kế, new tạo object mới mỗi lần
+
+--- TỔNG KẾT ---
+4/4 ca PASS ✓
+
+--- TRẢ LỜI CÂU HỎI VẤN ĐÁP ---
+1. class Hero là bản thiết kế (blueprint) – không có HP/DMG cụ thể.
+   arthur = new Hero(...) là một instance – một đối tượng thực trong bộ nhớ
+   với dữ liệu riêng của nó.
+
+2. Mỗi instance có vùng nhớ heap riêng. this.hp của arthur và this.hp của
+   valhein là hai biến khác nhau; thay đổi một cái không đụng đến cái kia.
+
+3. Array.from({ length: 50 }, () => new Hero("Goblin", 80, 15))
+   → 50 instance độc lập, cùng class, chỉ số giống nhau.
