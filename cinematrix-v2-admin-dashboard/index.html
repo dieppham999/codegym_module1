@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineMatrix v2 — Admin Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>🎬 CineMatrix v2 — Admin Dashboard</h1>
+  </header>
+
+  <main>
+    <!-- PHẦN 1: DANH SÁCH PHIM -->
+    <section class="card">
+      <h2>Phim đang chiếu</h2>
+      <div class="toolbar">
+        <input id="searchInput" type="text" placeholder="Tìm theo tên phim…" />
+        <button onclick="handleSearch()">Tìm</button>
+        <button onclick="handleSortPrice()">Sắp xếp theo giá ↑</button>
+        <button onclick="handleSortRevenue()">Sắp xếp theo doanh thu ↓</button>
+      </div>
+      <table id="movieTable">
+        <thead>
+          <tr><th>Tên phim</th><th>Thể loại</th><th>Giá vé</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <!-- PHẦN 2: SƠ ĐỒ GHẾ -->
+    <section class="card">
+      <h2>Sơ đồ ghế</h2>
+      <div class="toolbar">
+        <select id="roomSelect" onchange="handleRoomSwitch()">
+          <option value="room1">Phòng 1</option>
+          <option value="room2">Phòng 2</option>
+          <option value="room3">Phòng 3</option>
+        </select>
+        <button onclick="handleBookSeat()">Đặt ghế R0C0</button>
+      </div>
+      <pre id="seatMap"></pre>
+    </section>
+
+    <!-- PHẦN 3: BÁO CÁO -->
+    <section class="card">
+      <h2>Báo cáo hôm nay</h2>
+      <p id="todayRevenue"></p>
+      <p id="vipCount"></p>
+      <button onclick="handleReport()">Tải báo cáo</button>
+      <table id="reportTable">
+        <thead>
+          <tr><th>ID</th><th>Khách hàng</th><th>Phim</th><th>Ghế</th><th>Giá</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <!-- PHẦN 4: ĐIỂM THƯỞNG -->
+    <section class="card">
+      <h2>Điểm thưởng giới thiệu</h2>
+      <p id="referralResult"></p>
+      <button onclick="handleReferral()">Tính điểm cho Alice</button>
+    </section>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="mathUtils.js"></script>
+  <script src="pos.js"></script>
+  <script src="dashboard.js"></script>
+  <script src="referral.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
