@@ -1,0 +1,46 @@
+CloudBug – Recursive Virus Scanner | Nhật ký kiểm thử
+=======================================================
+Ngày chạy: 2026-12-02
+
+--- CA KIỂM THỬ 1: Dữ liệu mẫu (cây 5+ tầng) ---
+Mô tả : fileSystem có virus1.exe ở tầng 4 và virus_nguy_hiem.exe ở tầng 5.
+Hàm cũ: tìm được 0 tệp → [] (bỏ sót cả hai vì dừng ở tầng 3)
+Hàm mới: tìm được 2 tệp → [ 'virus1.exe', 'virus_nguy_hiem.exe' ]
+Kết quả: PASS ✓
+
+--- CA KIỂM THỬ 2: Cây sâu 50 tầng ---
+Mô tả : buildDeepTree(50) tạo chuỗi 50 thư mục lồng nhau, lá là virus_deep.exe.
+Hàm mới: tìm được [ 'virus_deep.exe' ]
+Kết quả: PASS ✓  (không xảy ra Stack Overflow ở độ sâu 50)
+
+--- PHÂN TÍCH LÝ DO MÃ CŨ THẤT BẠI ---
+Mã cũ dùng 3 vòng for lồng nhau, mỗi vòng tương ứng một tầng cố định.
+Nếu tệp .exe nằm ở tầng 4 trở đi, vòng for trong cùng không bao giờ
+chạm tới nó → bỏ sót virus.
+
+--- GIẢI THÍCH THUẬT TOÁN ĐỆ QUY ---
+Base Case 1 : node là FILE
+  → Nếu tên kết thúc bằng .exe  : trả về [tên]
+  → Ngược lại                   : trả về []
+
+Base Case 2 : node là FOLDER RỖNG (children = [] hoặc không có children)
+  → Trả về []
+
+Recursive Case : node là FOLDER có con
+  → Duyệt từng child bằng một vòng for
+  → Gọi lại scanVirusRecursive(child) cho mỗi child
+  → Gộp (concat) tất cả kết quả trả về
+  → Trả về mảng tổng hợp
+
+Call Stack khi tìm virus_nguy_hiem.exe (tầng 5):
+  scanVirusRecursive(root)
+    scanVirusRecursive(downloads)
+      scanVirusRecursive(tools)
+        scanVirusRecursive(hidden)
+          scanVirusRecursive(deeper)
+            scanVirusRecursive(virus_nguy_hiem.exe)  ← base case, trả ["virus_nguy_hiem.exe"]
+          ← concat → ["virus_nguy_hiem.exe"]
+        ← concat → ["virus_nguy_hiem.exe"]
+      ← concat → ["virus_nguy_hiem.exe"]
+    ← concat → ["virus_nguy_hiem.exe"]
+  ← concat vào kết quả cuối
