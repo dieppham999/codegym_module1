@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rectangle OOP</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background: #0f0f1a;
+      color: #e2e2f0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem;
+      gap: 1.5rem;
+    }
+
+    h1 { color: #e94560; font-size: 1.4rem; }
+
+    canvas {
+      background: #16213e;
+      border: 1px solid #0f3460;
+      border-radius: 8px;
+    }
+
+    .info {
+      background: #16213e;
+      border: 1px solid #0f3460;
+      border-radius: 8px;
+      padding: 1rem 1.5rem;
+      display: flex;
+      gap: 2rem;
+      font-size: 0.95rem;
+    }
+    .info span { color: #facc15; font-weight: bold; }
+
+    .controls {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    label { font-size: 0.9rem; }
+    input[type="number"] {
+      width: 80px;
+      padding: 0.35rem 0.5rem;
+      background: #0f0f1a;
+      border: 1px solid #0f3460;
+      border-radius: 6px;
+      color: #e2e2f0;
+      font-size: 0.9rem;
+    }
+    button {
+      padding: 0.45rem 1.2rem;
+      background: #e94560;
+      border: none;
+      border-radius: 6px;
+      color: #fff;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    button:hover { background: #c73652; }
+  </style>
+</head>
+<body>
+  <h1>🟥 Rectangle – OOP Practice</h1>
+
+  <canvas id="canvas" width="500" height="300"></canvas>
+
+  <div class="info">
+    <div>Diện tích: <span id="area">–</span> px²</div>
+    <div>Chu vi: <span id="perimeter">–</span> px</div>
+  </div>
+
+  <div class="controls">
+    <label>Chiều dài:
+      <input id="lengthVal" type="number" min="1" value="200" />
+    </label>
+    <label>Chiều rộng:
+      <input id="widthVal" type="number" min="1" value="120" />
+    </label>
+    <button onclick="updateRect()">Cập nhật</button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
