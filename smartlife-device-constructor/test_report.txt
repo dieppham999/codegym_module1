@@ -1,0 +1,39 @@
+SmartLife – Báo cáo kiểm thử SmartDevice
+=========================================
+Ngày chạy: 2026-12-02
+
+--- 3 thiết bị được tạo bằng new SmartDevice(tên, loại) ---
+SmartDevice {
+  deviceName: 'Đèn phòng khách',   type: 'light',    isOn: false, battery: 100, deviceId: 'SD-...-...' }
+SmartDevice {
+  deviceName: 'Nhiệt kế thông minh', type: 'sensor', isOn: false, battery: 100, deviceId: 'SD-...-...' }
+SmartDevice {
+  deviceName: 'Khóa cửa chính',    type: 'security', isOn: false, battery: 100, deviceId: 'SD-...-...' }
+
+--- Kiểm tra thuộc tính mặc định (3 thiết bị) ---
+Đèn phòng khách        → PASS ✓  (isOn=false, battery=100, deviceId tồn tại)
+Nhiệt kế thông minh    → PASS ✓
+Khóa cửa chính         → PASS ✓
+
+--- Kiểm tra 100 ID không trùng ---
+100 ID tạo ra: Không trùng – PASS ✓
+(Mỗi ID kết hợp timestamp + random 6 chữ số → xác suất trùng rất thấp trong cùng lần chạy)
+
+--- TỔNG KẾT ---
+Tất cả ca kiểm thử PASS ✓
+
+--- TRẢ LỜI CÂU HỎI VẤN ĐÁP ---
+1. isOn và battery không nên là tham số vì chúng là giá trị QUY ƯỚC nghiệp vụ
+   (thiết bị mới luôn tắt, pin luôn đầy). Cho phép truyền từ ngoài vào dễ dẫn
+   đến lỗi: lập trình viên mới có thể vô tình tạo thiết bị với isOn=true ngay từ đầu.
+
+2. constructor() được gọi tự động ngay khi thực thi lệnh `new SmartDevice(...)`.
+   JavaScript tạo object rỗng, truyền vào constructor, rồi trả về object đã được
+   gán đầy đủ thuộc tính.
+
+3. Đặt console.log() bên trong constructor(), sau khi gán xong các thuộc tính:
+   constructor(deviceName, type) {
+     ...
+     console.log(`Thiết bị ${this.deviceName} vừa được kích hoạt`);
+   }
+   Vì constructor chạy ngay lúc new, log sẽ xuất hiện đúng thời điểm khởi tạo.
