@@ -1,0 +1,53 @@
+TechWallet – Báo cáo kiểm thử SecureWallet
+===========================================
+Ngày chạy: 2026-12-02
+
+--- Ca 1: Luồng bình thường ---
+Input  : deposit(100000) → withdraw(50000)
+Kết quả: +100.000 đ → Số dư: 100.000 đ
+         -50.000 đ (phí 250 đ) → Số dư: 49.750 đ
+PASS ✓  (số dư đúng, phí 0.5% tính đúng)
+
+--- Ca 2: Từ chối nạp không hợp lệ ---
+deposit(-50000)        → DEPOSIT FAILED ✓
+deposit(0)             → DEPOSIT FAILED ✓
+deposit("mười ngàn")   → DEPOSIT FAILED ✓
+deposit(NaN)           → DEPOSIT FAILED ✓
+deposit(Infinity)      → DEPOSIT FAILED ✓
+
+--- Ca 3: Từ chối rút không hợp lệ ---
+withdraw(-1000)        → WITHDRAW FAILED ✓
+withdraw(0)            → WITHDRAW FAILED ✓
+withdraw("mười ngàn")  → WITHDRAW FAILED ✓
+withdraw(9999999)      → WITHDRAW FAILED (không đủ số dư) ✓
+
+--- Ca 4: Gán wallet.balance = 999999999 ---
+wallet.balance         → 999999999 (thuộc tính public mới, không liên quan)
+wallet.getBalance()    → 49.750 đ  (#balance thật không đổi)
+PASS ✓  (encapsulation bảo vệ #balance thành công)
+
+--- Ca 5: Truy cập wallet.#balance ngoài class ---
+eval("wallet.#balance") → SyntaxError
+PASS ✓  (private field chặn truy cập từ bên ngoài ở cấp cú pháp)
+
+--- Ca 6: Khởi tạo số dư âm ---
+new SecureWallet(-500) → Error: Số dư khởi tạo không hợp lệ: -500
+PASS ✓
+
+--- TỔNG KẾT ---
+6/6 ca kiểm thử PASS ✓
+
+--- TRẢ LỜI CÂU HỎI VẤN ĐÁP ---
+1. balance public dù có thỏa thuận không gán trực tiếp vẫn nguy hiểm vì:
+   - Thỏa thuận của người không phải là quy tắc của ngôn ngữ.
+   - Code bên thứ ba, bug, hay lập trình viên mới có thể vô tình gán.
+   - #balance buộc lỗi xảy ra ngay lúc compile/parse → "fail fast".
+
+2. #calculateTax là private vì: logic tính phí là chi tiết triển khai nội bộ.
+   Bên ngoài chỉ cần biết "rút được không" – không cần biết phí tính thế nào.
+   Nếu public, bên ngoài có thể gọi trực tiếp và bypass luồng rút tiền.
+
+3. wallet.#balance ngoài class gây SyntaxError vì JS engine phân tích cú pháp
+   và phát hiện #balance không thuộc scope của class hiện tại ngay từ giai đoạn
+   parse – trước khi chạy. wallet.balance (không có #) là thuộc tính dynamic
+   bình thường, trả về undefined nếu chưa gán.
