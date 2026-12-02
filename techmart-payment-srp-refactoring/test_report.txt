@@ -1,0 +1,41 @@
+TechMart – SRP Refactoring | Báo cáo kiểm thử
+===============================================
+Ngày chạy: 2026-12-02
+
+--- CA 1: Giỏ hàng nhiều sản phẩm – VIP – VAT 10% ---
+Input  : items=[Laptop×1@15.000.000, Chuột×2@300.000], customerType=VIP, vatRate=10%
+Tạm tính       : 15.600.000 VNĐ
+Giảm giá 20%   : 3.120.000 VNĐ
+Sau giảm giá   : 12.480.000 VNĐ
+VAT 10%        : 1.248.000 VNĐ
+Tổng thanh toán: 13.728.000 VNĐ
+Kết quả mong đợi: 13.728.000 VNĐ
+Kết quả: PASS ✓
+
+--- CA 2: Đổi VAT từ 10% sang 8% (giảm giá không thay đổi) ---
+Input  : items=[Laptop×1@15.000.000, Chuột×2@300.000], customerType=VIP, vatRate=8%
+Tạm tính       : 15.600.000 VNĐ
+Giảm giá 20%   : 3.120.000 VNĐ  ← giữ nguyên, không bị ảnh hưởng
+Sau giảm giá   : 12.480.000 VNĐ
+VAT 8%         : 998.400 VNĐ
+Tổng thanh toán: 13.478.400 VNĐ
+Kết quả mong đợi: 13.478.400 VNĐ
+Kết quả: PASS ✓ (tính độc lập giữa calculateDiscount và calculateTotal được xác nhận)
+
+--- CA 3: Giỏ hàng trống ---
+Input  : items=[], customerType=MEMBER, vatRate=10%
+Tạm tính       : 0 VNĐ
+Giảm giá       : 0 VNĐ
+VAT            : 0 VNĐ
+Tổng thanh toán: 0 VNĐ
+Kết quả: PASS ✓ (không lỗi runtime, in hóa đơn trống hợp lệ)
+
+--- TỔNG KẾT ---
+3/3 ca kiểm thử PASS ✓
+
+--- PHÂN TÍCH SRP ---
+calculateSubtotal  → chỉ tính tổng tiền hàng
+calculateDiscount  → chỉ xác định mức giảm theo loại khách
+calculateTotal     → chỉ tính VAT và tổng cuối (nhận vatRate làm tham số → dễ đổi)
+printInvoice       → chỉ in ra màn hình (tách khỏi tính toán)
+processOrder       → chỉ điều phối thứ tự gọi hàm
