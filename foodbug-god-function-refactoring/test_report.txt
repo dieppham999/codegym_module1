@@ -1,0 +1,38 @@
+FoodBug – Refactoring God Function | Báo cáo kiểm thử
+======================================================
+Ngày chạy: 2026-12-02
+
+--- CA 1: Đơn hàng hợp lệ ---
+Input : email="khach@example.com", items=[Pizza×2@150.000đ, Coca×3@20.000đ]
+Tính tổng: (150000×2 + 20000×3) × 1.1 = 360000 × 1.1 = 396.000 VND
+Output thực tế:
+  [DB]    Đã lưu đơn hàng #ORD-... – Tổng: 396.000 VND
+  [Email] Gửi xác nhận tới khach@example.com – Tổng: 396.000 VND
+  [SUCCESS] status=SUCCESS, total=396000
+Kết quả: PASS ✓ (khớp kết quả mong đợi 396.000 VND)
+
+--- CA 2: Email không hợp lệ ---
+Input : email="khong-phai-email", items=[Pizza×1]
+Output thực tế:
+  [FAILED] Email không hợp lệ.
+  Không có log DB, không có log Email.
+Kết quả: PASS ✓ (dừng sớm, không lưu/gửi email)
+
+--- CA 3: Giỏ hàng rỗng ---
+Input : email="khach@example.com", items=[]
+Output thực tế:
+  [FAILED] Đơn hàng rỗng, vui lòng thêm sản phẩm.
+  Không có log DB, không có log Email.
+Kết quả: PASS ✓ (dừng sớm, không lưu/gửi email)
+
+--- TỔNG KẾT ---
+Tất cả 3/3 ca kiểm thử PASS ✓
+
+--- PHÂN TÍCH SRP SAU REFACTORING ---
+Trước: processOrder() làm 4 việc → 1 thay đổi dễ làm hỏng phần khác.
+Sau:
+  validateOrder  → chỉ kiểm tra dữ liệu đầu vào
+  calculateTotal → chỉ tính tiền + VAT
+  saveToDatabase → chỉ giả lập lưu DB
+  sendEmail      → chỉ giả lập gửi mail
+  processOrder   → chỉ điều phối thứ tự gọi hàm (không chứa logic)
