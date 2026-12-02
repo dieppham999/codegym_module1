@@ -1,0 +1,37 @@
+CyberWarriors – Báo cáo kiểm thử Character Constructor
+========================================================
+Ngày chạy: 2026-12-02
+
+--- 3 nhân vật được tạo bằng new Character(name, classType) ---
+Character { name: 'Zara',   classType: 'Assassin', level: 1, hp: 100, isAlive: true, inventory: [] }
+Character { name: 'Ironix', classType: 'Tank',     level: 1, hp: 100, isAlive: true, inventory: [] }
+Character { name: 'Lyra',   classType: 'Mage',     level: 1, hp: 100, isAlive: true, inventory: [] }
+
+--- Kiểm tra tiêu chí mặc định ---
+[Assassin] Zara   → level=1, hp=100, isAlive=true, inventory=[] → PASS ✓
+[Tank] Ironix     → level=1, hp=100, isAlive=true, inventory=[] → PASS ✓
+[Mage] Lyra       → level=1, hp=100, isAlive=true, inventory=[] → PASS ✓
+
+--- Inventory độc lập (mỗi nhân vật có mảng riêng) ---
+Zara.inventory.push("Dao găm") → Zara: ['Dao găm'], Ironix: []
+Kết quả: PASS ✓  (inventory không dùng chung – không dùng [] ngoài class)
+
+--- Trường hợp không truyền name ---
+new Character() → name='Unknown', classType='Warrior'
+Kết quả: PASS ✓  (Default Parameters xử lý gọn, không lỗi)
+
+--- TỔNG KẾT ---
+Tất cả tiêu chí: PASS ✓
+
+--- TRẢ LỜI CÂU HỎI VẤN ĐÁP ---
+1. level=1 là QUY TẮC NGHIỆP VỤ: nhân vật mới luôn bắt đầu từ cấp 1.
+   Nếu nhận từ tham số, lập trình viên có thể vô tình truyền level=99 →
+   vi phạm tính nhất quán của trò chơi.
+
+2. Constructor đảm bảo object luôn được khởi tạo đầy đủ, nhất quán ngay
+   lúc tạo ra. Không có constructor chuẩn → thiếu thuộc tính, dữ liệu lỗi.
+
+3. Nếu viết `return "Hello"` trong constructor rồi gọi bằng `new`:
+   - JavaScript bỏ qua giá trị return kiểu nguyên thủy (string, number, bool).
+   - `new` vẫn trả về object vừa tạo bình thường.
+   - Chỉ khi return một object ({}), thì `new` trả về object đó thay vì `this`.
