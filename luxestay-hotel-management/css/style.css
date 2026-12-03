@@ -1,0 +1,604 @@
+/* ============================================================
+   style.css  –  LuxeStay Hotel Management
+   Responsive Flexbox/Grid layout: 1024px (tablet) và 768px (mobile)
+   Màu chủ: vàng gold (#b8860b) + nền trắng
+   ============================================================ */
+
+
+/* ===== CSS Custom Properties (biến màu) ===== */
+:root {
+  --primary:      #b8860b;   /* vàng gold – màu thương hiệu */
+  --primary-dark: #8b6508;   /* vàng đậm hơn khi hover */
+  --bg:           #f5f0e8;   /* nền trang – kem nhạt */
+  --bg-card:      #ffffff;   /* nền card – trắng */
+  --text:         #2c2c2c;   /* chữ chính – xám đậm */
+  --text-sub:     #666666;   /* chữ phụ – xám nhạt */
+  --border:       #e0d8c8;   /* viền – nâu nhạt */
+  --success:      #2e7d32;   /* màu xanh lá – thành công */
+  --error:        #c62828;   /* màu đỏ – lỗi */
+  --booked-bg:    #ffcdd2;   /* nền phòng đã đặt – đỏ nhạt */
+  --booked-border:#e53935;   /* viền phòng đã đặt – đỏ */
+  --avail-bg:     #c8e6c9;   /* nền phòng trống – xanh nhạt */
+  --avail-border: #388e3c;   /* viền phòng trống – xanh */
+  --highlight-bg: #fff9c4;   /* nền phòng được gợi ý – vàng nhạt */
+  --highlight-border: #f9a825; /* viền phòng được gợi ý – cam vàng */
+  --radius:       8px;       /* bo góc chuẩn */
+  --shadow:       0 2px 8px rgba(0,0,0,0.08); /* bóng nhẹ */
+}
+
+
+/* ===== Reset & Base ===== */
+* {
+  box-sizing: border-box; /* padding và border không làm rộng thêm phần tử */
+  margin: 0;              /* xóa margin mặc định */
+  padding: 0;             /* xóa padding mặc định */
+}
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif; /* font hệ thống */
+  background: var(--bg);    /* nền kem */
+  color: var(--text);       /* màu chữ mặc định */
+  font-size: 15px;          /* cỡ chữ cơ bản */
+  line-height: 1.6;         /* khoảng cách dòng */
+}
+
+
+/* ===== Header ===== */
+.app-header {
+  background: linear-gradient(135deg, #2c2c2c 0%, #4a3f28 100%); /* nền gradient tối */
+  color: #f5d78e;           /* chữ vàng nhạt */
+  padding: 16px 32px;       /* khoảng cách trong */
+  display: flex;            /* flexbox để căn logo + nav */
+  align-items: center;      /* căn giữa dọc */
+  justify-content: space-between; /* logo trái, nav phải */
+  box-shadow: 0 2px 12px rgba(0,0,0,0.3); /* bóng header */
+  position: sticky;         /* cố định trên cùng khi cuộn */
+  top: 0;                   /* dính sát đỉnh trang */
+  z-index: 100;             /* ở trên cùng */
+}
+
+.header-logo {
+  font-size: 22px;    /* chữ logo to */
+  font-weight: bold;  /* in đậm */
+  letter-spacing: 1px; /* giãn chữ nhẹ */
+}
+
+.header-logo span {
+  color: #f5d78e;     /* màu vàng cho chữ STAY */
+  font-style: italic; /* in nghiêng */
+}
+
+
+/* ===== Navigation ===== */
+nav {
+  display: flex;      /* các link nằm ngang */
+  gap: 8px;           /* khoảng cách giữa các link */
+}
+
+nav a {
+  color: #ccc;                  /* màu chữ mặc định – xám */
+  text-decoration: none;        /* bỏ gạch chân */
+  padding: 8px 16px;            /* khoảng cách trong nút */
+  border-radius: var(--radius); /* bo góc */
+  font-size: 14px;              /* cỡ chữ nhỏ hơn */
+  transition: all 0.2s;         /* hiệu ứng chuyển màu mượt */
+}
+
+nav a:hover {
+  background: rgba(255,255,255,0.1); /* nền mờ khi hover */
+  color: #fff;                       /* chữ trắng khi hover */
+}
+
+nav a.active {
+  background: var(--primary);  /* nền vàng khi đang chọn */
+  color: #fff;                 /* chữ trắng */
+  font-weight: 600;            /* in đậm hơn */
+}
+
+
+/* ===== Main layout ===== */
+.app-body {
+  max-width: 1300px;      /* giới hạn chiều rộng tổng thể */
+  margin: 0 auto;         /* căn giữa trang */
+  padding: 24px 20px;     /* khoảng cách trên/dưới và hai bên */
+}
+
+
+/* ===== View sections (ẩn/hiện theo điều hướng) ===== */
+.view-section {
+  display: none;    /* ẩn tất cả view theo mặc định */
+}
+
+.view-section.active {
+  display: block;   /* hiện view được chọn */
+}
+
+
+/* ===== Card component ===== */
+.card {
+  background: var(--bg-card);     /* nền trắng */
+  border: 1px solid var(--border); /* viền nhạt */
+  border-radius: var(--radius);    /* bo góc */
+  box-shadow: var(--shadow);       /* bóng nhẹ */
+  margin-bottom: 20px;             /* khoảng cách giữa các card */
+}
+
+.card-head {
+  padding: 14px 20px;              /* khoảng cách trong */
+  border-bottom: 1px solid var(--border); /* đường kẻ dưới tiêu đề */
+  font-weight: 700;                /* in đậm */
+  font-size: 16px;                 /* cỡ chữ tiêu đề */
+  color: var(--primary-dark);      /* màu vàng đậm */
+}
+
+.card-body {
+  padding: 20px;    /* khoảng cách trong phần nội dung */
+}
+
+
+/* ===== Client View: layout 2 cột ===== */
+.client-layout {
+  display: grid;                        /* dùng CSS Grid */
+  grid-template-columns: 1fr 380px;     /* cột trái co giãn, cột phải cố định */
+  gap: 20px;                            /* khoảng cách giữa 2 cột */
+  align-items: start;                   /* căn các card lên đầu */
+}
+
+
+/* ===== Admin View: layout 2 cột ===== */
+.admin-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;  /* 2 cột bằng nhau */
+  gap: 20px;
+  align-items: start;
+}
+
+.admin-full-width {
+  grid-column: 1 / -1;  /* phần tử chiếm toàn bộ chiều rộng */
+}
+
+
+/* ===== Sơ đồ phòng (Hotel Map) ===== */
+#hotel-map {
+  display: flex;        /* các hàng tầng xếp dọc */
+  flex-direction: column;
+  gap: 10px;            /* khoảng cách giữa các tầng */
+}
+
+.floor-row {
+  display: flex;        /* các phòng trong tầng xếp ngang */
+  align-items: center;  /* căn giữa dọc */
+  gap: 8px;             /* khoảng cách giữa các phòng */
+}
+
+.floor-label {
+  min-width: 60px;      /* độ rộng tối thiểu cho nhãn tầng */
+  font-weight: bold;    /* in đậm */
+  font-size: 13px;      /* cỡ chữ nhỏ */
+  color: var(--text-sub); /* màu chữ phụ */
+}
+
+.room-cell {
+  flex: 1;              /* co giãn đều nhau */
+  min-width: 90px;      /* độ rộng tối thiểu */
+  padding: 10px 8px;    /* khoảng cách trong */
+  border-radius: 6px;   /* bo góc nhẹ */
+  border: 2px solid;    /* viền (màu tùy trạng thái) */
+  font-size: 12px;      /* chữ nhỏ */
+  text-align: center;   /* căn giữa nội dung */
+  cursor: pointer;      /* con trỏ tay khi hover */
+  transition: transform 0.15s, box-shadow 0.15s; /* hiệu ứng mượt */
+  line-height: 1.5;     /* khoảng cách dòng */
+}
+
+.room-cell:hover {
+  transform: translateY(-2px);       /* nổi lên nhẹ */
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15); /* bóng mạnh hơn */
+}
+
+.room-cell strong {
+  display: block;       /* mã phòng trên dòng riêng */
+  font-size: 14px;      /* cỡ chữ to hơn */
+}
+
+/* Phòng còn trống */
+.room-cell.available {
+  background: var(--avail-bg);     /* nền xanh nhạt */
+  border-color: var(--avail-border); /* viền xanh */
+}
+
+/* Phòng đã đặt */
+.room-cell.booked {
+  background: var(--booked-bg);     /* nền đỏ nhạt */
+  border-color: var(--booked-border); /* viền đỏ */
+  cursor: default;                  /* con trỏ mặc định – không click */
+  opacity: 0.75;                    /* mờ hơn */
+}
+
+/* Phòng được gợi ý liền kề */
+.room-cell.highlighted {
+  background: var(--highlight-bg);     /* nền vàng nhạt */
+  border-color: var(--highlight-border); /* viền cam vàng */
+  animation: pulse 1s ease-in-out 3; /* nhấp nháy 3 lần */
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }     /* kích thước gốc */
+  50%       { transform: scale(1.05); } /* phóng to nhẹ */
+}
+
+
+/* ===== Chú thích màu (legend) ===== */
+.legend {
+  display: flex;      /* các mục xếp ngang */
+  gap: 16px;          /* khoảng cách */
+  margin-bottom: 12px; /* khoảng cách dưới */
+  flex-wrap: wrap;    /* xuống dòng khi hết chỗ */
+}
+
+.legend-item {
+  display: flex;      /* ô màu + chữ nằm ngang */
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-sub);
+}
+
+.legend-box {
+  width: 16px;        /* ô màu vuông 16×16px */
+  height: 16px;
+  border-radius: 3px; /* bo góc nhẹ */
+  border: 2px solid;  /* viền */
+}
+
+
+/* ===== Form đặt phòng ===== */
+.form-row {
+  margin-bottom: 14px;  /* khoảng cách giữa các hàng form */
+}
+
+.form-row label {
+  display: block;         /* nhãn trên dòng riêng */
+  font-size: 13px;        /* cỡ chữ nhãn */
+  color: var(--text-sub); /* màu xám */
+  margin-bottom: 5px;     /* khoảng cách dưới nhãn */
+  font-weight: 500;       /* hơi đậm */
+}
+
+.form-row input,
+.form-row select {
+  width: 100%;                      /* chiếm toàn chiều rộng */
+  padding: 9px 12px;                /* khoảng cách trong */
+  border: 1px solid var(--border);  /* viền nhạt */
+  border-radius: var(--radius);     /* bo góc */
+  font-size: 14px;                  /* cỡ chữ */
+  outline: none;                    /* bỏ viền mặc định khi focus */
+  transition: border-color 0.2s;    /* hiệu ứng viền */
+  background: #fff;                 /* nền trắng */
+  color: var(--text);               /* màu chữ */
+}
+
+.form-row input:focus,
+.form-row select:focus {
+  border-color: var(--primary);     /* viền vàng khi đang nhập */
+  box-shadow: 0 0 0 3px rgba(184,134,11,0.15); /* vòng sáng vàng mờ */
+}
+
+/* Thông báo lỗi validation */
+.form-error {
+  color: var(--error);    /* màu đỏ */
+  font-size: 13px;        /* chữ nhỏ */
+  margin-top: 8px;        /* khoảng cách trên */
+  min-height: 20px;       /* giữ chiều cao kể cả khi rỗng – tránh layout shift */
+}
+
+/* Hàng form 2 cột (tầng + số lượng) */
+.form-row-inline {
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* 2 cột bằng nhau */
+  gap: 10px;
+}
+
+
+/* ===== Buttons ===== */
+.btn {
+  display: inline-flex;    /* flex để căn icon + chữ */
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 20px;      /* khoảng cách trong */
+  border: none;            /* bỏ viền mặc định */
+  border-radius: var(--radius); /* bo góc */
+  font-size: 14px;         /* cỡ chữ */
+  font-weight: 600;        /* in đậm */
+  cursor: pointer;         /* con trỏ tay */
+  transition: all 0.2s;    /* hiệu ứng mượt */
+}
+
+.btn-primary {
+  background: var(--primary);  /* nền vàng */
+  color: #fff;                 /* chữ trắng */
+}
+
+.btn-primary:hover {
+  background: var(--primary-dark); /* vàng đậm hơn khi hover */
+  transform: translateY(-1px);     /* nổi nhẹ */
+}
+
+.btn-outline {
+  background: transparent;         /* nền trong suốt */
+  color: var(--primary);           /* chữ vàng */
+  border: 2px solid var(--primary); /* viền vàng */
+}
+
+.btn-outline:hover {
+  background: var(--primary); /* nền vàng khi hover */
+  color: #fff;                 /* chữ trắng */
+}
+
+.btn-danger {
+  background: var(--error); /* nền đỏ */
+  color: #fff;              /* chữ trắng */
+}
+
+.btn-danger:hover {
+  background: #9b1c1c;      /* đỏ đậm hơn */
+}
+
+.btn-sm {
+  padding: 6px 12px;  /* nút nhỏ */
+  font-size: 13px;
+}
+
+.btn-block {
+  width: 100%;  /* nút chiếm toàn chiều rộng */
+}
+
+
+/* ===== Nhóm nút (Button Group) ===== */
+.btn-group {
+  display: flex;    /* các nút nằm ngang */
+  gap: 8px;         /* khoảng cách */
+  flex-wrap: wrap;  /* xuống dòng khi hết chỗ */
+  margin-bottom: 12px; /* khoảng cách dưới */
+}
+
+
+/* ===== Bảng lịch sử giao dịch ===== */
+.table-wrap {
+  overflow-x: auto;  /* cuộn ngang trên màn hình nhỏ */
+}
+
+table {
+  width: 100%;          /* chiều rộng toàn bộ */
+  border-collapse: collapse; /* gộp viền ô */
+  font-size: 13px;          /* cỡ chữ bảng */
+}
+
+thead th {
+  background: #f0ece0;       /* nền tiêu đề bảng – nâu rất nhạt */
+  padding: 10px 12px;        /* khoảng cách trong */
+  text-align: left;          /* căn trái */
+  font-weight: 600;          /* in đậm */
+  color: var(--text-sub);    /* màu xám */
+  white-space: nowrap;       /* không xuống dòng */
+  border-bottom: 2px solid var(--border); /* đường kẻ dưới */
+}
+
+tbody td {
+  padding: 10px 12px;              /* khoảng cách trong */
+  border-bottom: 1px solid #f0ece0; /* đường kẻ nhạt giữa các hàng */
+  vertical-align: middle;           /* căn giữa dọc */
+}
+
+tbody tr:hover {
+  background: #faf7f0;  /* nền nhạt khi hover hàng */
+}
+
+tbody tr:last-child td {
+  border-bottom: none;  /* bỏ đường kẻ ở hàng cuối */
+}
+
+
+/* ===== Thống kê (Stats) ===== */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); /* 3 ô thống kê bằng nhau */
+  gap: 16px;                              /* khoảng cách */
+}
+
+.stat-box {
+  background: #faf7f0;         /* nền kem nhạt */
+  border: 1px solid var(--border); /* viền nhạt */
+  border-radius: var(--radius);    /* bo góc */
+  padding: 16px;               /* khoảng cách trong */
+  text-align: center;          /* căn giữa */
+}
+
+.stat-label {
+  font-size: 12px;              /* chữ nhỏ */
+  color: var(--text-sub);       /* màu xám */
+  margin-bottom: 6px;           /* khoảng cách dưới */
+  text-transform: uppercase;    /* viết hoa */
+  letter-spacing: 0.5px;        /* giãn chữ nhẹ */
+}
+
+.stat-value {
+  font-size: 20px;             /* chữ to */
+  font-weight: bold;           /* in đậm */
+  color: var(--primary-dark);  /* màu vàng đậm */
+}
+
+
+/* ===== Danh sách điểm giới thiệu ===== */
+#referral-list {
+  list-style: none;   /* bỏ dấu chấm đầu dòng */
+  padding: 0;         /* bỏ padding mặc định */
+}
+
+#referral-list li {
+  padding: 8px 0;                        /* khoảng cách trên/dưới */
+  border-bottom: 1px solid var(--border); /* đường kẻ phân cách */
+  font-size: 13px;                        /* cỡ chữ */
+}
+
+#referral-list li:last-child {
+  border-bottom: none;  /* bỏ đường kẻ ở mục cuối */
+}
+
+
+/* ===== Canvas biểu đồ ===== */
+#revenue-chart {
+  display: block;   /* block để width/height hoạt động đúng */
+  max-width: 100%;  /* không tràn ra ngoài */
+  margin: 0 auto;   /* căn giữa */
+  border-radius: var(--radius); /* bo góc */
+  border: 1px solid var(--border); /* viền nhạt */
+}
+
+
+/* ===== Kết quả gợi ý phòng liền kề ===== */
+#suggest-result {
+  margin-top: 10px;  /* khoảng cách trên */
+  font-size: 13px;   /* cỡ chữ */
+  font-weight: 500;  /* hơi đậm */
+  min-height: 20px;  /* giữ chiều cao */
+}
+
+
+/* ===== Hero section (Client View) ===== */
+.hero {
+  background: linear-gradient(135deg, #2c2c2c 0%, #4a3f28 100%); /* gradient tối */
+  color: #f5d78e;     /* chữ vàng nhạt */
+  padding: 32px;      /* khoảng cách trong */
+  border-radius: var(--radius); /* bo góc */
+  margin-bottom: 20px; /* khoảng cách dưới */
+  text-align: center;  /* căn giữa */
+}
+
+.hero h1 {
+  font-size: 28px;    /* chữ tiêu đề lớn */
+  margin-bottom: 8px; /* khoảng cách dưới */
+}
+
+.hero p {
+  font-size: 15px;    /* cỡ chữ mô tả */
+  color: #ccc;        /* màu xám nhạt */
+}
+
+
+/* ===== Section title ===== */
+.section-title {
+  font-size: 18px;         /* cỡ chữ tiêu đề section */
+  font-weight: bold;       /* in đậm */
+  color: var(--text);      /* màu chữ chính */
+  margin-bottom: 16px;     /* khoảng cách dưới */
+  padding-bottom: 8px;     /* khoảng cách trong */
+  border-bottom: 2px solid var(--primary); /* đường kẻ vàng bên dưới */
+  display: inline-block;   /* chỉ rộng bằng nội dung */
+}
+
+
+/* ===== Tag loại phòng ===== */
+.tag {
+  display: inline-block;  /* nằm trên 1 dòng với text */
+  padding: 2px 8px;       /* khoảng cách trong nhỏ */
+  border-radius: 20px;    /* bo tròn hoàn toàn (pill shape) */
+  font-size: 11px;        /* chữ rất nhỏ */
+  font-weight: 600;       /* in đậm */
+}
+
+.tag-standard  { background: #e3f2fd; color: #1565c0; } /* xanh dương nhạt */
+.tag-vip       { background: #fff8e1; color: #e65100; } /* cam nhạt */
+.tag-president { background: #f3e5f5; color: #6a1b9a; } /* tím nhạt */
+
+
+/* ===== Responsive: Tablet (≤ 1024px) ===== */
+@media (max-width: 1024px) {
+  .client-layout {
+    grid-template-columns: 1fr;  /* 1 cột trên tablet */
+  }
+
+  .admin-layout {
+    grid-template-columns: 1fr;  /* 1 cột trên tablet */
+  }
+
+  .admin-full-width {
+    grid-column: 1;  /* reset về 1 cột */
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr 1fr;  /* 2 cột thống kê trên tablet */
+  }
+}
+
+
+/* ===== Responsive: Mobile (≤ 768px) ===== */
+@media (max-width: 768px) {
+  /* Header: logo trên, nav dưới */
+  .app-header {
+    flex-direction: column;  /* header dọc */
+    gap: 10px;               /* khoảng cách giữa logo và nav */
+    padding: 12px 16px;      /* padding nhỏ hơn */
+  }
+
+  nav {
+    flex-wrap: wrap;      /* nav xuống dòng */
+    justify-content: center; /* căn giữa */
+  }
+
+  nav a {
+    padding: 6px 12px;   /* nút nav nhỏ hơn */
+    font-size: 13px;
+  }
+
+  .app-body {
+    padding: 16px 12px;  /* padding nhỏ hơn trên mobile */
+  }
+
+  /* Sơ đồ phòng: scroll ngang nếu tràn */
+  .floor-row {
+    overflow-x: auto;    /* cuộn ngang */
+    flex-wrap: nowrap;   /* không xuống dòng */
+  }
+
+  .room-cell {
+    min-width: 70px;     /* phòng nhỏ hơn trên mobile */
+    font-size: 11px;
+    padding: 8px 5px;
+  }
+
+  /* Thống kê 1 cột trên mobile */
+  .stats-grid {
+    grid-template-columns: 1fr;  /* 1 cột */
+  }
+
+  .stat-value {
+    font-size: 18px;    /* chữ nhỏ hơn */
+  }
+
+  /* Canvas biểu đồ nhỏ hơn */
+  #revenue-chart {
+    width: 100%;        /* chiều rộng đầy đủ */
+    height: 200px;      /* chiều cao nhỏ hơn */
+  }
+
+  /* Bảng cuộn ngang */
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  /* Form 2 cột về 1 cột */
+  .form-row-inline {
+    grid-template-columns: 1fr;
+  }
+
+  /* Hero text nhỏ hơn */
+  .hero h1 {
+    font-size: 22px;
+  }
+
+  .btn-group {
+    gap: 6px;
+  }
+}

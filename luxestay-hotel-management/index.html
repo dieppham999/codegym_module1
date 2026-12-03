@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <!-- viewport: đảm bảo trang hiển thị đúng trên mobile -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LuxeStay – Quản Lý Khách Sạn</title>
+  <!-- Tải CSS trước khi JS chạy -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ================================================================
+     HEADER & NAVIGATION
+     UI-01: nav > ul > li (semantic HTML)
+     Dùng data-view để JS xác định view nào cần hiện
+     ================================================================ -->
+<header class="app-header">
+  <!-- Logo khách sạn -->
+  <div class="header-logo">LUXE<span>STAY</span> Hotel</div>
+
+  <!-- Điều hướng giữa Client View và Admin Dashboard -->
+  <nav>
+    <!-- data-view khớp với id="view-client" / id="view-admin" trong JS -->
+    <a href="#" data-view="client" class="active">🏨 Đặt Phòng</a>
+    <a href="#" data-view="admin">📊 Quản Trị</a>
+  </nav>
+</header>
+
+
+<!-- ================================================================
+     MAIN CONTENT
+     ================================================================ -->
+<main class="app-body">
+
+  <!-- ============================================================
+       CLIENT VIEW – id="view-client"
+       Khách hàng xem sơ đồ phòng và đặt phòng tại đây.
+       ============================================================ -->
+  <section id="view-client" class="view-section active">
+
+    <!-- Hero banner -->
+    <div class="hero">
+      <h1>🌟 Chào mừng đến LuxeStay</h1>
+      <p>Khách sạn 5 sao – Chọn phòng và đặt ngay hôm nay</p>
+    </div>
+
+    <!-- Layout 2 cột: sơ đồ phòng (trái) + form đặt phòng (phải) -->
+    <div class="client-layout">
+
+      <!-- CỘT TRÁI: Sơ đồ phòng + Gợi ý liền kề -->
+      <div>
+
+        <!-- Sơ đồ phòng -->
+        <div class="card">
+          <div class="card-head">🏢 Sơ Đồ Phòng – Click Phòng Trống Để Chọn</div>
+          <div class="card-body">
+
+            <!-- Chú thích màu -->
+            <div class="legend">
+              <div class="legend-item">
+                <div class="legend-box" style="background:var(--avail-bg);border-color:var(--avail-border)"></div>
+                <span>Phòng trống</span>
+              </div>
+              <div class="legend-item">
+                <div class="legend-box" style="background:var(--booked-bg);border-color:var(--booked-border)"></div>
+                <span>Đã đặt</span>
+              </div>
+              <div class="legend-item">
+                <div class="legend-box" style="background:var(--highlight-bg);border-color:var(--highlight-border)"></div>
+                <span>Được gợi ý</span>
+              </div>
+            </div>
+
+            <!-- UI-02: renderHotelMap() sẽ điền nội dung vào đây -->
+            <div id="hotel-map"></div>
+
+          </div>
+        </div>
+
+        <!-- LOG-03: Gợi ý phòng liền kề -->
+        <div class="card">
+          <div class="card-head">🔍 Gợi Ý Phòng Liền Kề</div>
+          <div class="card-body">
+            <!-- Hàng form 2 cột: tầng và số phòng -->
+            <div class="form-row-inline">
+              <div class="form-row">
+                <label>Chọn tầng (1–3)</label>
+                <input type="number" id="inp-floor" min="1" max="3" value="1" />
+              </div>
+              <div class="form-row">
+                <label>Số phòng liền kề</label>
+                <input type="number" id="inp-qty" min="1" max="5" value="2" />
+              </div>
+            </div>
+
+            <!-- Nút gợi ý – sự kiện gắn trong app.js -->
+            <button id="btn-suggest" class="btn btn-outline btn-block">
+              🔍 Tìm Phòng Liền Kề
+            </button>
+
+            <!-- Kết quả gợi ý – renderAdjacentRooms() cập nhật vào đây -->
+            <div id="suggest-result"></div>
+          </div>
+        </div>
+
+      </div><!-- end CỘT TRÁI -->
+
+
+      <!-- CỘT PHẢI: Form đặt phòng -->
+      <div>
+        <div class="card">
+          <div class="card-head">📋 Form Đặt Phòng</div>
+          <div class="card-body">
+
+            <!-- LOG-01: form với id để addEventListener("submit") trong app.js -->
+            <form id="booking-form">
+
+              <div class="form-row">
+                <label>Mã phòng (ví dụ: 101, 202, 305)</label>
+                <!-- id="inp-room-id": app.js đọc giá trị khi submit -->
+                <input type="text" id="inp-room-id" placeholder="Nhấp vào sơ đồ hoặc nhập tay..." />
+              </div>
+
+              <div class="form-row">
+                <label>Tên khách hàng</label>
+                <input type="text" id="inp-cust-name" placeholder="Nguyễn Văn A..." />
+              </div>
+
+              <div class="form-row">
+                <label>Số điện thoại</label>
+                <input type="tel" id="inp-cust-phone" placeholder="09xxxxxxxx" />
+              </div>
+
+              <div class="form-row">
+                <label>Mã người giới thiệu (không bắt buộc)</label>
+                <!-- ADM-03: nếu nhập mã CUS-xxx có đủ điểm → giảm 5% -->
+                <input type="text" id="inp-ref-id" placeholder="CUS-001, CUS-002, ..." />
+                <small style="color:var(--text-sub);font-size:12px">
+                  Từ 20 điểm giới thiệu → được giảm 5%
+                </small>
+              </div>
+
+              <!-- Thông báo lỗi – app.js gán textContent vào đây khi validate thất bại -->
+              <div id="form-error" class="form-error"></div>
+
+              <!-- Nút submit – type="submit" để bắt sự kiện "submit" của form -->
+              <button type="submit" class="btn btn-primary btn-block">
+                🔑 Đặt Phòng Ngay
+              </button>
+
+            </form><!-- end form#booking-form -->
+
+          </div>
+        </div>
+
+        <!-- Thông tin giá theo loại phòng -->
+        <div class="card">
+          <div class="card-head">💰 Bảng Giá Phòng</div>
+          <div class="card-body">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tầng</th>
+                  <th>Loại phòng</th>
+                  <th>Giá/đêm</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Bảng giá tĩnh – không cần JS render -->
+                <tr>
+                  <td>Tầng 1</td>
+                  <td><span class="tag tag-standard">Standard</span></td>
+                  <td>800.000 VNĐ</td>
+                </tr>
+                <tr>
+                  <td>Tầng 2</td>
+                  <td><span class="tag tag-vip">VIP</span></td>
+                  <td>1.500.000 VNĐ</td>
+                </tr>
+                <tr>
+                  <td>Tầng 3</td>
+                  <td><span class="tag tag-president">President</span></td>
+                  <td>3.000.000 VNĐ</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div><!-- end CỘT PHẢI -->
+
+    </div><!-- end client-layout -->
+
+  </section><!-- end #view-client -->
+
+
+  <!-- ============================================================
+       ADMIN DASHBOARD – id="view-admin"
+       Quản trị viên xem thống kê, lịch sử, biểu đồ.
+       ============================================================ -->
+  <section id="view-admin" class="view-section">
+
+    <!-- Tiêu đề dashboard -->
+    <div class="hero">
+      <h1>📊 Admin Dashboard</h1>
+      <p>Quản lý giao dịch, thống kê doanh thu và điểm giới thiệu</p>
+    </div>
+
+    <!-- Hủy đặt phòng -->
+    <div class="card admin-full-width" style="margin-bottom:20px">
+      <div class="card-head">❌ Hủy Đặt Phòng</div>
+      <div class="card-body" style="display:flex;gap:10px;align-items:flex-end">
+        <div class="form-row" style="flex:1;margin-bottom:0">
+          <label>Mã phòng cần hủy</label>
+          <input type="text" id="inp-cancel-room" placeholder="101, 203, 301..." />
+        </div>
+        <!-- id="btn-cancel-room": gắn sự kiện trong app.js -->
+        <button id="btn-cancel-room" class="btn btn-danger">🗑 Hủy Phòng</button>
+      </div>
+    </div>
+
+    <!-- Layout 2 cột Admin -->
+    <div class="admin-layout">
+
+      <!-- Thống kê tổng quan (ADM-01) -->
+      <div>
+        <div class="card">
+          <div class="card-head">📈 Thống Kê Tổng Quan</div>
+          <div class="card-body">
+            <div class="stats-grid">
+
+              <!-- ADM-01: filter() – hóa đơn > 2 triệu -->
+              <div class="stat-box">
+                <div class="stat-label">Hóa đơn &gt; 2 triệu</div>
+                <!-- id="stat-high": renderAdminStats() cập nhật -->
+                <div class="stat-value" id="stat-high">0 hóa đơn</div>
+              </div>
+
+              <!-- ADM-01: reduce() – tổng doanh thu -->
+              <div class="stat-box">
+                <div class="stat-label">Tổng doanh thu</div>
+                <div class="stat-value" id="stat-total">0 VNĐ</div>
+              </div>
+
+              <!-- ADM-01: map() – danh sách khách -->
+              <div class="stat-box" style="grid-column:span 1">
+                <div class="stat-label">Khách đã đặt</div>
+                <div class="stat-value" id="stat-customers" style="font-size:13px;font-weight:normal">Chưa có</div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- ADM-03: Điểm giới thiệu -->
+        <div class="card">
+          <div class="card-head">🎯 Điểm Giới Thiệu (Đệ Quy)</div>
+          <div class="card-body">
+            <p style="font-size:12px;color:var(--text-sub);margin-bottom:12px">
+              Mỗi người được giới thiệu (trực tiếp hoặc gián tiếp) = 10 điểm.<br>
+              Từ 20 điểm → được giảm 5% khi đặt phòng.
+            </p>
+            <!-- renderReferralPoints() điền danh sách vào đây -->
+            <ul id="referral-list"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Biểu đồ Canvas (ADM-05) -->
+      <div>
+        <div class="card">
+          <div class="card-head">📊 Biểu Đồ Doanh Thu Theo Loại Phòng</div>
+          <div class="card-body" style="text-align:center">
+            <!-- ADM-05: Canvas – drawRevenueChart() vẽ vào đây -->
+            <canvas id="revenue-chart" width="400" height="280"></canvas>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end admin-layout -->
+
+    <!-- Lịch sử giao dịch – chiếm toàn chiều rộng -->
+    <div class="card">
+      <div class="card-head">📋 Lịch Sử Đặt Phòng</div>
+      <div class="card-body">
+
+        <!-- ADM-02: Nhóm nút sắp xếp -->
+        <div class="btn-group">
+          <span style="font-size:13px;color:var(--text-sub);align-self:center">Sắp xếp theo giá:</span>
+          <!-- id="btn-sort-*": gắn sự kiện trong app.js -->
+          <button id="btn-sort-default" class="btn btn-outline btn-sm">📅 Mặc định</button>
+          <button id="btn-sort-asc"     class="btn btn-outline btn-sm">⬆ Thấp → Cao</button>
+          <button id="btn-sort-desc"    class="btn btn-outline btn-sm">⬇ Cao → Thấp</button>
+        </div>
+
+        <!-- Bảng lịch sử -->
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mã HD</th>
+                <th>Phòng (Loại)</th>
+                <th>Khách hàng</th>
+                <th>Điện thoại</th>
+                <th>Giá gốc</th>
+                <th>Giảm giá</th>
+                <th>Thực trả</th>
+              </tr>
+            </thead>
+            <!-- id="history-tbody": renderHistory() điền nội dung vào đây -->
+            <tbody id="history-tbody">
+              <tr>
+                <td colspan="7" style="text-align:center;color:#999;padding:20px">
+                  Chưa có hóa đơn nào
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+
+  </section><!-- end #view-admin -->
+
+</main><!-- end .app-body -->
+
+
+<!-- ================================================================
+     SCRIPTS
+     Thứ tự quan trọng: models → utils → app
+     defer: tải song song với HTML nhưng chạy SAU khi HTML parse xong
+     (tránh lỗi "Cannot read properties of null" khi JS tìm DOM)
+     ================================================================ -->
+<script src="js/models.js" defer></script>  <!-- Room, Customer, BookingSystem -->
+<script src="js/utils.js"  defer></script>  <!-- formatCurrency, filter/reduce, đệ quy, localStorage -->
+<script src="js/app.js"    defer></script>  <!-- renderHotelMap, handleBooking, drawChart... -->
+
+</body>
+</html>
