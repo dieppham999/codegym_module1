@@ -1,0 +1,44 @@
+--- Test 1: Bay lên 50 m, hạ 20 m (kỳ vọng độ cao 30 m) ---
+  ✓ flyUp(50 m) → độ cao: 50 m | pin: 99%
+  ✓ flyDown(20 m) → độ cao: 30 m | pin: 98%
+  → Trạng thái: độ cao 30 m | pin 98%
+  KẾT QUẢ: PASS ✓
+
+--- Test 2: Bay lên 200 m (vượt trần 120 m) ---
+  ✗ flyUp(200): vượt trần 120 m (sẽ đạt 200 m)
+  → Trạng thái: độ cao 0 m | pin 100%
+  KẾT QUẢ: PASS ✓
+
+--- Test 3: Hạ 50 m khi đang ở mặt đất (độ cao 0) ---
+  ✗ flyDown(50): độ cao sẽ âm (-50 m)
+  → Trạng thái: độ cao 0 m | pin 100%
+  KẾT QUẢ: PASS ✓
+
+--- Test 4: Truyền chuỗi "mười mét" ---
+  ✗ flyUp(mười mét): khoảng cách phải là số hữu hạn (nhận: mười mét)
+  → Trạng thái: độ cao 0 m | pin 100%
+
+--- Test 5: NaN / Infinity / số âm / 0 ---
+  ✗ flyUp(NaN): khoảng cách phải là số hữu hạn (nhận: NaN)
+  ✗ flyUp(Infinity): khoảng cách phải là số hữu hạn (nhận: Infinity)
+  ✗ flyUp(-10): khoảng cách phải lớn hơn 0 (nhận: -10)
+  ✗ flyUp(0): khoảng cách phải lớn hơn 0 (nhận: 0)
+  → Trạng thái: độ cao 0 m | pin 100%
+  KẾT QUẢ: PASS ✓
+
+--- Test 6: Yêu cầu bay khi pin đã hết ---
+  Pin sau 100 lần bay: 0%
+  ✗ flyUp(10): pin đã hết (0%)
+  → Trạng thái: độ cao 0 m | pin 0%
+  KẾT QUẢ: PASS ✓
+
+--- Test 7: drone.altitude = 1000 (gán thuộc tính public giả) ---
+  ✓ flyUp(30 m) → độ cao: 30 m | pin: 99%
+  drone7.altitude (public): 1000 ← thuộc tính giả
+  getStatus().altitude    : 30 ← #altitude thực
+  KẾT QUẢ: PASS ✓ (#altitude không thay đổi)
+
+--- Test 8: Bay lên sát trần rồi thử thêm 1 m ---
+  ✓ flyUp(120 m) → độ cao: 120 m | pin: 99%
+  ✗ flyUp(1): vượt trần 120 m (sẽ đạt 121 m)
+  KẾT QUẢ: PASS ✓
