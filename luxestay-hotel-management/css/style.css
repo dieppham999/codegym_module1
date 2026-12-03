@@ -1,110 +1,175 @@
 /* ============================================================
    style.css  –  LuxeStay Hotel Management
-   Responsive Flexbox/Grid layout: 1024px (tablet) và 768px (mobile)
-   Màu chủ: vàng gold (#b8860b) + nền trắng
+   Giao diện theo phong cách Ant Design v5, viết bằng CSS thuần
+   (không dùng thư viện). Trang Đặt phòng được client.css ghi đè.
+   Responsive: 1024px (tablet), 768px (mobile)
    ============================================================ */
 
 
-/* ===== CSS Custom Properties (biến màu) ===== */
+/* ===== Design token – bộ giá trị chuẩn của Ant Design v5 ===== */
 :root {
-  --primary:      #b8860b;   /* vàng gold – màu thương hiệu */
-  --primary-dark: #8b6508;   /* vàng đậm hơn khi hover */
-  --bg:           #f5f0e8;   /* nền trang – kem nhạt */
-  --bg-card:      #ffffff;   /* nền card – trắng */
-  --text:         #2c2c2c;   /* chữ chính – xám đậm */
-  --text-sub:     #666666;   /* chữ phụ – xám nhạt */
-  --border:       #e0d8c8;   /* viền – nâu nhạt */
-  --success:      #2e7d32;   /* màu xanh lá – thành công */
-  --error:        #c62828;   /* màu đỏ – lỗi */
-  --booked-bg:    #ffcdd2;   /* nền phòng đã đặt – đỏ nhạt */
-  --booked-border:#e53935;   /* viền phòng đã đặt – đỏ */
-  --avail-bg:     #c8e6c9;   /* nền phòng trống – xanh nhạt */
-  --avail-border: #388e3c;   /* viền phòng trống – xanh */
-  --highlight-bg: #fff9c4;   /* nền phòng được gợi ý – vàng nhạt */
-  --highlight-border: #f9a825; /* viền phòng được gợi ý – cam vàng */
-  --radius:       8px;       /* bo góc chuẩn */
-  --shadow:       0 2px 8px rgba(0,0,0,0.08); /* bóng nhẹ */
+  /* Màu thương hiệu */
+  --primary:        #1677ff;   /* colorPrimary */
+  --primary-hover:  #4096ff;   /* khi rê chuột */
+  --primary-active: #0958d9;   /* khi nhấn giữ */
+  --primary-bg:     #e6f4ff;   /* nền xanh rất nhạt */
+
+  /* Màu trạng thái */
+  --success:        #52c41a;
+  --success-bg:     #f6ffed;
+  --success-border: #b7eb8f;
+  --warning:        #faad14;
+  --warning-bg:     #fffbe6;
+  --warning-border: #ffe58f;
+  --error:          #ff4d4f;
+  --error-hover:    #ff7875;
+  --error-active:   #d9363e;
+  --error-bg:       #fff2f0;
+  --error-border:   #ffccc7;
+
+  /* Màu chữ – đen với độ trong suốt giảm dần */
+  --text:           rgba(0, 0, 0, 0.88);
+  --text-sub:       rgba(0, 0, 0, 0.65);
+  --text-disabled:  rgba(0, 0, 0, 0.45);
+  --placeholder:    rgba(0, 0, 0, 0.45);
+
+  /* Nền và viền */
+  --bg:             #f5f5f5;   /* nền trang */
+  --bg-card:        #ffffff;   /* nền card */
+  --bg-subtle:      #fafafa;   /* nền tiêu đề bảng */
+  --border:         #d9d9d9;   /* viền ô nhập, nút */
+  --border-light:   #f0f0f0;   /* viền card, đường kẻ bảng */
+
+  /* Kích thước */
+  --radius:         6px;       /* nút, ô nhập */
+  --radius-lg:      8px;       /* card, thông báo */
+  --control-h:      32px;      /* chiều cao nút, ô nhập */
+  --gap:            24px;      /* khoảng cách giữa các khối */
+
+  /* Bóng của phần tử nổi (notification) */
+  --shadow-popup:   0 6px 16px rgba(0,0,0,0.08), 0 3px 6px -4px rgba(0,0,0,0.12), 0 9px 28px 8px rgba(0,0,0,0.05);
 }
 
 
 /* ===== Reset & Base ===== */
 * {
   box-sizing: border-box; /* padding và border không làm rộng thêm phần tử */
-  margin: 0;              /* xóa margin mặc định */
-  padding: 0;             /* xóa padding mặc định */
+  margin: 0;
+  padding: 0;
 }
 
 body {
-  font-family: "Segoe UI", Arial, sans-serif; /* font hệ thống */
-  background: var(--bg);    /* nền kem */
-  color: var(--text);       /* màu chữ mặc định */
-  font-size: 15px;          /* cỡ chữ cơ bản */
-  line-height: 1.6;         /* khoảng cách dòng */
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5714;     /* 22px / 14px – chuẩn Ant Design */
+}
+
+button,
+input,
+select {
+  font: inherit;           /* mặc định nút và ô nhập không kế thừa font */
+  color: inherit;
+}
+
+/* Viền focus khi dùng bàn phím (Tab) */
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid #91caff;
+  outline-offset: 1px;
+}
+
+/* Icon SVG: ăn theo màu chữ và cỡ chữ của phần tử cha */
+.icon {
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;          /* không bị bóp nhỏ trong flexbox */
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 
 /* ===== Header ===== */
 .app-header {
-  background: linear-gradient(135deg, #2c2c2c 0%, #4a3f28 100%); /* nền gradient tối */
-  color: #f5d78e;           /* chữ vàng nhạt */
-  padding: 16px 32px;       /* khoảng cách trong */
-  display: flex;            /* flexbox để căn logo + nav */
-  align-items: center;      /* căn giữa dọc */
-  justify-content: space-between; /* logo trái, nav phải */
-  box-shadow: 0 2px 12px rgba(0,0,0,0.3); /* bóng header */
-  position: sticky;         /* cố định trên cùng khi cuộn */
-  top: 0;                   /* dính sát đỉnh trang */
-  z-index: 100;             /* ở trên cùng */
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border-light);
+  position: sticky;        /* dính trên cùng khi cuộn */
+  top: 0;
+  z-index: 100;
+}
+
+.header-inner {
+  max-width: 1280px;       /* thẳng hàng với nội dung bên dưới */
+  height: 64px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 40px;
 }
 
 .header-logo {
-  font-size: 22px;    /* chữ logo to */
-  font-weight: bold;  /* in đậm */
-  letter-spacing: 1px; /* giãn chữ nhẹ */
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-.header-logo span {
-  color: #f5d78e;     /* màu vàng cho chữ STAY */
-  font-style: italic; /* in nghiêng */
+.header-logo .icon {
+  font-size: 24px;
+  color: var(--primary);
 }
 
 
-/* ===== Navigation ===== */
-nav {
-  display: flex;      /* các link nằm ngang */
-  gap: 8px;           /* khoảng cách giữa các link */
+/* Nút "Đặt ngay" và chân trang chỉ dùng ở trang Đặt phòng – client.css bật lên */
+.btn.header-cta,
+.app-footer {
+  display: none;
+}
+
+
+/* ===== Navigation (Menu ngang) ===== */
+nav ul {
+  display: flex;
+  list-style: none;
 }
 
 nav a {
-  color: #ccc;                  /* màu chữ mặc định – xám */
-  text-decoration: none;        /* bỏ gạch chân */
-  padding: 8px 16px;            /* khoảng cách trong nút */
-  border-radius: var(--radius); /* bo góc */
-  font-size: 14px;              /* cỡ chữ nhỏ hơn */
-  transition: all 0.2s;         /* hiệu ứng chuyển màu mượt */
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 64px;                        /* cao bằng header */
+  padding: 0 16px;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent; /* chừa chỗ cho gạch chân */
+  transition: color 0.2s, border-color 0.2s;
 }
 
 nav a:hover {
-  background: rgba(255,255,255,0.1); /* nền mờ khi hover */
-  color: #fff;                       /* chữ trắng khi hover */
+  color: var(--primary);
 }
 
 nav a.active {
-  background: var(--primary);  /* nền vàng khi đang chọn */
-  color: #fff;                 /* chữ trắng */
-  font-weight: 600;            /* in đậm hơn */
+  color: var(--primary);
+  border-bottom-color: var(--primary);
 }
 
 
 /* ===== Main layout ===== */
 .app-body {
-  max-width: 1300px;      /* giới hạn chiều rộng tổng thể */
-  margin: 0 auto;         /* căn giữa trang */
-  padding: 24px 20px;     /* khoảng cách trên/dưới và hai bên */
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 24px;
 }
 
-
-/* ===== View sections (ẩn/hiện theo điều hướng) ===== */
 .view-section {
   display: none;    /* ẩn tất cả view theo mặc định */
 }
@@ -113,492 +178,1614 @@ nav a.active {
   display: block;   /* hiện view được chọn */
 }
 
+.page-title {
+  margin-bottom: 20px;
+}
 
-/* ===== Card component ===== */
+.page-title h1 {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 32px;
+}
+
+.page-title p {
+  color: var(--text-sub);
+  margin-top: 4px;
+}
+
+
+/* ===== Card ===== */
 .card {
-  background: var(--bg-card);     /* nền trắng */
-  border: 1px solid var(--border); /* viền nhạt */
-  border-radius: var(--radius);    /* bo góc */
-  box-shadow: var(--shadow);       /* bóng nhẹ */
-  margin-bottom: 20px;             /* khoảng cách giữa các card */
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--gap);
 }
 
 .card-head {
-  padding: 14px 20px;              /* khoảng cách trong */
-  border-bottom: 1px solid var(--border); /* đường kẻ dưới tiêu đề */
-  font-weight: 700;                /* in đậm */
-  font-size: 16px;                 /* cỡ chữ tiêu đề */
-  color: var(--primary-dark);      /* màu vàng đậm */
+  display: flex;
+  align-items: center;
+  justify-content: space-between; /* tiêu đề trái, phần phụ phải */
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  min-height: 56px;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.card-head h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.card-head p {
+  font-size: 13px;
+  color: var(--text-sub);
 }
 
 .card-body {
-  padding: 20px;    /* khoảng cách trong phần nội dung */
+  padding: 24px;
+}
+
+.card-note {
+  color: var(--text-sub);
+  margin-bottom: 12px;
 }
 
 
-/* ===== Client View: layout 2 cột ===== */
+/* ===== Layout 2 cột ===== */
 .client-layout {
-  display: grid;                        /* dùng CSS Grid */
-  grid-template-columns: 1fr 380px;     /* cột trái co giãn, cột phải cố định */
-  gap: 20px;                            /* khoảng cách giữa 2 cột */
-  align-items: start;                   /* căn các card lên đầu */
-}
-
-
-/* ===== Admin View: layout 2 cột ===== */
-.admin-layout {
   display: grid;
-  grid-template-columns: 1fr 1fr;  /* 2 cột bằng nhau */
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) 360px; /* trái co giãn, phải cố định */
+  gap: 0 var(--gap);
   align-items: start;
 }
 
-.admin-full-width {
-  grid-column: 1 / -1;  /* phần tử chiếm toàn bộ chiều rộng */
+/* Quản trị: menu bên trái, chức năng đang mở bên phải */
+.admin-layout {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 0 var(--gap);
+  align-items: start;
 }
 
 
-/* ===== Sơ đồ phòng (Hotel Map) ===== */
-#hotel-map {
-  display: flex;        /* các hàng tầng xếp dọc */
+/* ===== Menu quản trị (Menu dọc) ===== */
+.admin-menu {
+  position: sticky;                    /* đứng yên khi cuộn sơ đồ hoặc bảng dài */
+  top: 88px;                           /* header 64px + khoảng cách 24px */
+  padding: 4px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+}
+
+.admin-menu ul {
   flex-direction: column;
-  gap: 10px;            /* khoảng cách giữa các tầng */
+  gap: 4px;
 }
 
+.admin-menu a {
+  height: 40px;
+  border-bottom: none;
+  border-radius: var(--radius);
+  transition: color 0.2s, background 0.2s;
+}
+
+.admin-menu a:hover {
+  background: var(--bg-subtle);
+  color: var(--text);
+}
+
+.admin-menu a[aria-current] {
+  background: var(--primary-bg);
+  color: var(--primary);
+}
+
+
+/* ===== Sơ đồ khách sạn (Tầng → Dãy → Phòng) ===== */
+#hotel-map {
+  margin-top: 24px;
+}
+
+/* Hàng chọn ngày xem sơ đồ */
+.map-date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.map-date .form-row {
+  width: 160px;
+  margin-bottom: 0;
+}
+
+.map-date .btn {
+  width: var(--control-h);
+  padding: 0;
+}
+
+.map-date strong {
+  margin-left: 8px;
+  font-weight: 600;
+}
+
+/* Hai ô nhập số nên không cần trải hết thẻ */
+.card .form-inline {
+  max-width: 560px;
+}
+
+/* Một tầng: tên tầng ở trên, hai dãy nằm cạnh nhau */
 .floor-row {
-  display: flex;        /* các phòng trong tầng xếp ngang */
-  align-items: center;  /* căn giữa dọc */
-  gap: 8px;             /* khoảng cách giữa các phòng */
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 3fr); /* dãy A có 4 phòng, dãy B có 3 */
+  gap: 8px 24px;
+  padding: 16px 0 20px;
+  border-top: 1px solid var(--border-light);
 }
 
-.floor-label {
-  min-width: 60px;      /* độ rộng tối thiểu cho nhãn tầng */
-  font-weight: bold;    /* in đậm */
-  font-size: 13px;      /* cỡ chữ nhỏ */
-  color: var(--text-sub); /* màu chữ phụ */
+.floor-row h3 {
+  grid-column: 1 / -1;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.floor-row h4 {
+  margin-bottom: 8px;
+  font-weight: 400;
+}
+
+.floor-row small {
+  margin-left: 8px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-sub);
+}
+
+.wing-rooms {
+  display: grid;
+  grid-auto-flow: column;                     /* dãy có mấy phòng thì chia bấy nhiêu cột */
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 12px;
 }
 
 .room-cell {
-  flex: 1;              /* co giãn đều nhau */
-  min-width: 90px;      /* độ rộng tối thiểu */
-  padding: 10px 8px;    /* khoảng cách trong */
-  border-radius: 6px;   /* bo góc nhẹ */
-  border: 2px solid;    /* viền (màu tùy trạng thái) */
-  font-size: 12px;      /* chữ nhỏ */
-  text-align: center;   /* căn giữa nội dung */
-  cursor: pointer;      /* con trỏ tay khi hover */
-  transition: transform 0.15s, box-shadow 0.15s; /* hiệu ứng mượt */
-  line-height: 1.5;     /* khoảng cách dòng */
-}
-
-.room-cell:hover {
-  transform: translateY(-2px);       /* nổi lên nhẹ */
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15); /* bóng mạnh hơn */
+  display: flex;               /* nút tự căn giữa nội dung theo chiều dọc, xếp cột thì tranh luôn sát mép trên */
+  flex-direction: column;
+  align-items: stretch;
+  overflow: hidden;            /* tranh phòng bo góc theo ô */
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
 }
 
 .room-cell strong {
-  display: block;       /* mã phòng trên dòng riêng */
-  font-size: 14px;      /* cỡ chữ to hơn */
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
 }
 
-/* Phòng còn trống */
-.room-cell.available {
-  background: var(--avail-bg);     /* nền xanh nhạt */
-  border-color: var(--avail-border); /* viền xanh */
+.room-type,
+.room-price {
+  display: block;
+  font-size: 13px;
 }
 
-/* Phòng đã đặt */
-.room-cell.booked {
-  background: var(--booked-bg);     /* nền đỏ nhạt */
-  border-color: var(--booked-border); /* viền đỏ */
-  cursor: default;                  /* con trỏ mặc định – không click */
-  opacity: 0.75;                    /* mờ hơn */
+.room-price {
+  color: var(--text-sub);
 }
 
-/* Phòng được gợi ý liền kề */
+/* ----- Tranh phòng -----
+   Hình SVG nằm trong index.html, ở đây chỉ đổi biến để đổi cảnh */
+.room-cell,
+.room-detail,
+.plan-box {
+  --wall:  #f0f5ff;
+  --floor: #e8d5bd;
+  --trim:  #ffffff;
+  --wood:  #b98d63;
+  --metal: #bfbfbf;            /* chân đèn, khung cửa, dải trang trí */
+  --sheet: #ffffff;
+  --shade: #d9d9d9;            /* chụp đèn lúc tắt */
+  --sky:   #bae0ff;
+  --accent: #69b1ff;           /* chăn, rèm */
+  --day:   1;                  /* 1 = hiện mặt trời */
+  --night: 0;                  /* 1 = hiện trăng sao và khách ngủ */
+  --glow:  0;                  /* 1 = bật đèn */
+}
+
+/* Ba kiểu tranh: standard (mặc định), vip, president. ROOM_TYPES chọn kiểu qua thuộc tính look */
+/* VIP: tường vàng ấm, sàn và giường gỗ óc chó */
+.type-vip {
+  --wall:  #ffe7ba;
+  --floor: #a47148;
+  --wood:  #6b4226;
+  --metal: #8c6239;
+  --shade: #fff7e6;
+  --accent: #fa8c16;
+}
+
+/* President: tường tím, sàn đá sáng, chi tiết mạ vàng */
+.type-president {
+  --wall:  #e4ccfa;
+  --floor: #f9f0ff;
+  --wood:  #9254de;
+  --metal: #d9a514;
+  --shade: #fff7e6;
+  --accent: #722ed1;
+}
+
+/* Màu chăn, rèm và tường riêng của từng loại để phân biệt các loại dùng chung kiểu tranh */
+.tone-classic                { --wall: #e6f4e0; --accent: #73b34d; }
+.tone-relaxing               { --wall: #d6f1ee; --accent: #13a8a8; }
+.tone-terrace                { --wall: #ffe7ba; --accent: #fa8c16; }
+.tone-deluxe-corner-sea-view { --wall: #d6e4ff; --accent: #2f54eb; }
+.tone-grand-de-luxe          { --wall: #fff1b8; --accent: #ad6800; }
+.tone-romantic               { --wall: #ffe0ec; --accent: #eb2f96; --wood: #c06a8f; }
+
+/* Cảnh ngoài cửa sổ: 1 = hiện, 0 = ẩn */
+.view-sea    { --show-sea: 1; --show-garden: 0; }
+.view-garden { --show-sea: 0; --show-garden: 1; }
+
+/* Rê chuột hoặc được gợi ý → bật đèn */
+.room-cell.available:hover,
+.room-cell.available:focus-visible,
 .room-cell.highlighted {
-  background: var(--highlight-bg);     /* nền vàng nhạt */
-  border-color: var(--highlight-border); /* viền cam vàng */
-  animation: pulse 1s ease-in-out 3; /* nhấp nháy 3 lần */
+  --glow: 1;
 }
 
-@keyframes pulse {
-  0%, 100% { transform: scale(1); }     /* kích thước gốc */
-  50%       { transform: scale(1.05); } /* phóng to nhẹ */
+/* Đã đặt → ban đêm, khách đang ngủ */
+.room-cell.booked {
+  --wall:  #3a4163;
+  --floor: #2b304b;
+  --trim:  #59618a;
+  --wood:  #5b4a4a;
+  --metal: #59618a;
+  --sheet: #a9b0cf;
+  --shade: #59618a;
+  --sky:   #141a38;
+  --accent: #5273ad;
+  --day:   0;
+  --night: 1;
 }
 
+.room-cell.booked.type-vip       { --accent: #a8682f; --metal: #7d6148; }
+.room-cell.booked.type-president { --accent: #70509f; --metal: #a68a3c; --wood: #4d3b78; }
 
-/* ===== Chú thích màu (legend) ===== */
-.legend {
-  display: flex;      /* các mục xếp ngang */
-  gap: 16px;          /* khoảng cách */
-  margin-bottom: 12px; /* khoảng cách dưới */
-  flex-wrap: wrap;    /* xuống dòng khi hết chỗ */
+.room-scene {
+  display: block;
+  position: relative;          /* làm mốc cho chữ zzz */
 }
 
-.legend-item {
-  display: flex;      /* ô màu + chữ nằm ngang */
+.room-scene svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 160 / 90;
+}
+
+.room-glow {
+  transition: opacity 0.25s;   /* đèn sáng lên từ từ */
+}
+
+.room-info {
+  display: block;
+  padding: 8px 12px 12px;
+}
+
+/* Chữ z bay lên từ đầu khách */
+.room-zzz {
+  position: absolute;
+  left: 70%;
+  top: 34%;
+  color: #d6e4ff;
+  font-size: 12px;
+  line-height: 1;
+}
+
+/* Đầu khách nằm ở vị trí khác nhau tùy kiểu giường */
+.type-vip .room-zzz       { left: 62%; top: 34%; }
+.type-president .room-zzz { left: 46%; top: 34%; }
+
+.room-zzz i {
+  display: inline-block;
+  font-weight: 600;
+  animation: zzz 3s ease-in-out infinite;
+}
+
+.room-zzz i:nth-child(2) { animation-delay: 0.4s; }
+.room-zzz i:nth-child(3) { animation-delay: 0.8s; }
+
+@keyframes zzz {
+  0%, 100% { opacity: 0.2; transform: translateY(4px); }
+  50%      { opacity: 1;   transform: translateY(-2px); }
+}
+
+/* Dòng trạng thái: chấm tròn + chữ (Badge) */
+.room-status {
+  display: flex;
   align-items: center;
   gap: 6px;
+  margin-top: 8px;
   font-size: 12px;
   color: var(--text-sub);
 }
 
-.legend-box {
-  width: 16px;        /* ô màu vuông 16×16px */
-  height: 16px;
-  border-radius: 3px; /* bo góc nhẹ */
-  border: 2px solid;  /* viền */
+.dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--success);   /* mặc định: phòng trống */
+}
+
+.dot-booked    { background: #bfbfbf; }
+.dot-suggested { background: var(--warning); }
+
+/* Phòng còn trống */
+.room-cell.available:hover {
+  border-color: var(--primary);
+}
+
+/* Phòng đã đặt – chữ mờ; vẫn bấm được để xem mặt bằng */
+.room-cell.booked {
+  background: var(--bg-subtle);
+  border-color: var(--border-light);
+}
+
+.room-cell.booked:hover {
+  border-color: var(--border);
+}
+
+.room-cell.booked strong,
+.room-cell.booked .room-type,
+.room-cell.booked .room-price,
+.room-cell.booked .room-status {
+  color: var(--text-disabled);
+}
+
+.room-cell.booked .dot {
+  background: #bfbfbf;
+}
+
+/* Phòng được gợi ý liền kề */
+.room-cell.highlighted {
+  background: var(--warning-bg);
+  border-color: var(--warning);
+}
+
+.room-cell.highlighted .dot {
+  background: var(--warning);
 }
 
 
-/* ===== Form đặt phòng ===== */
+/* ===== Màu và độ mờ của hình SVG trong index.html =====
+   fill- = màu tô, line- = màu nét, show- = độ hiện theo biến, faint- = mờ cố định,
+   dusk- = lớp phủ tối ban đêm */
+.sprite { position: absolute; }   /* kho hình dùng chung, không chiếm chỗ */
+.dusk-45 { opacity: calc(var(--night) * 0.45); }
+.dusk-55 { opacity: calc(var(--night) * 0.55); }
+.dusk-60 { opacity: calc(var(--night) * 0.6); }
+.faint-15 { opacity: 0.15; }
+.faint-20 { opacity: 0.2; }
+.faint-35 { opacity: 0.35; }
+.faint-40 { opacity: 0.4; }
+.faint-60 { opacity: 0.6; }
+.fill-accent { fill: var(--accent); }
+.fill-floor { fill: var(--floor); }
+.fill-metal { fill: var(--metal); }
+.fill-shade { fill: var(--shade); }
+.fill-sheet { fill: var(--sheet); }
+.fill-sky { fill: var(--sky); }
+.fill-trim { fill: var(--trim); }
+.fill-wall { fill: var(--wall); }
+.fill-wood { fill: var(--wood); }
+.line-metal { stroke: var(--metal); }
+.line-trim { stroke: var(--trim); }
+.line-wall { stroke: var(--wall); }
+.line-wood { stroke: var(--wood); }
+.show-day { opacity: var(--day); }
+.show-glow { opacity: var(--glow); }
+.show-night { opacity: var(--night); }
+.show-garden { opacity: var(--show-garden); }
+.show-sea  { opacity: var(--show-sea); }
+
+
+/* ===== Chú thích trạng thái (legend) ===== */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-sub);
+}
+
+
+/* ===== Form ===== */
 .form-row {
-  margin-bottom: 14px;  /* khoảng cách giữa các hàng form */
+  margin-bottom: 20px;
 }
 
 .form-row label {
-  display: block;         /* nhãn trên dòng riêng */
-  font-size: 13px;        /* cỡ chữ nhãn */
-  color: var(--text-sub); /* màu xám */
-  margin-bottom: 5px;     /* khoảng cách dưới nhãn */
-  font-weight: 500;       /* hơi đậm */
+  display: block;
+  margin-bottom: 8px;
 }
 
-.form-row input,
-.form-row select {
-  width: 100%;                      /* chiếm toàn chiều rộng */
-  padding: 9px 12px;                /* khoảng cách trong */
-  border: 1px solid var(--border);  /* viền nhạt */
-  border-radius: var(--radius);     /* bo góc */
-  font-size: 14px;                  /* cỡ chữ */
-  outline: none;                    /* bỏ viền mặc định khi focus */
-  transition: border-color 0.2s;    /* hiệu ứng viền */
-  background: #fff;                 /* nền trắng */
-  color: var(--text);               /* màu chữ */
+/* Dấu * đỏ trước nhãn bắt buộc */
+.form-row label.required::before {
+  content: "* ";
+  color: var(--error);
 }
 
-.form-row input:focus,
-.form-row select:focus {
-  border-color: var(--primary);     /* viền vàng khi đang nhập */
-  box-shadow: 0 0 0 3px rgba(184,134,11,0.15); /* vòng sáng vàng mờ */
+.form-row :is(input, select) {
+  width: 100%;
+  height: var(--control-h);
+  padding: 4px 11px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  outline: none;               /* thay bằng vòng sáng ở :focus */
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-/* Thông báo lỗi validation */
-.form-error {
-  color: var(--error);    /* màu đỏ */
-  font-size: 13px;        /* chữ nhỏ */
-  margin-top: 8px;        /* khoảng cách trên */
-  min-height: 20px;       /* giữ chiều cao kể cả khi rỗng – tránh layout shift */
+.form-row input::placeholder {
+  color: var(--placeholder);
 }
 
-/* Hàng form 2 cột (tầng + số lượng) */
-.form-row-inline {
-  display: grid;
-  grid-template-columns: 1fr 1fr; /* 2 cột bằng nhau */
-  gap: 10px;
+.form-row :is(input, select):hover {
+  border-color: var(--primary-hover);
+}
+
+.form-row :is(input, select):focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(5, 145, 255, 0.1);
+}
+
+/* Ô nhập đang có lỗi */
+.form-row input.has-error {
+  border-color: var(--error);
+}
+
+.form-row input.has-error:focus {
+  box-shadow: 0 0 0 2px rgba(255, 38, 5, 0.06);
+}
+
+.field-error {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--error-active);
+}
+
+.field-error:empty {
+  display: none;
+}
+
+.form-hint {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--text-sub);
+}
+
+/* Các ô nhập và nút nằm trên cùng một hàng */
+.form-inline {
+  display: flex;
+  align-items: flex-end;       /* nút thẳng đáy với ô nhập */
+  gap: 16px;
+}
+
+.form-inline .form-row {
+  flex: 1;
+  margin-bottom: 0;
 }
 
 
-/* ===== Buttons ===== */
+/* ===== Alert – khung thông báo trong trang ===== */
+.alert {
+  padding: 8px 12px;
+  border: 1px solid;
+  border-radius: var(--radius-lg);
+}
+
+.alert:empty {
+  display: none;               /* chưa có nội dung thì không chiếm chỗ */
+}
+
+.alert-success { background: var(--success-bg); border-color: var(--success-border); }
+.alert-warning { background: var(--warning-bg); border-color: var(--warning-border); }
+.alert-error   { background: var(--error-bg);   border-color: var(--error-border); }
+
+#suggest-result { margin-top: 16px; }
+
+
+/* ===== Button ===== */
 .btn {
-  display: inline-flex;    /* flex để căn icon + chữ */
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 10px 20px;      /* khoảng cách trong */
-  border: none;            /* bỏ viền mặc định */
-  border-radius: var(--radius); /* bo góc */
-  font-size: 14px;         /* cỡ chữ */
-  font-weight: 600;        /* in đậm */
-  cursor: pointer;         /* con trỏ tay */
-  transition: all 0.2s;    /* hiệu ứng mượt */
+  gap: 8px;
+  height: var(--control-h);
+  padding: 4px 15px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s, border-color 0.2s;
 }
 
+.btn:hover  { color: var(--primary-hover);  border-color: var(--primary-hover); }
+.btn:active { color: var(--primary-active); border-color: var(--primary-active); }
+
+/* display ở .btn thắng thuộc tính hidden nên phải nhắc lại */
+.btn[hidden] {
+  display: none;
+}
+
+/* Nút chính */
 .btn-primary {
-  background: var(--primary);  /* nền vàng */
-  color: #fff;                 /* chữ trắng */
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
 }
 
-.btn-primary:hover {
-  background: var(--primary-dark); /* vàng đậm hơn khi hover */
-  transform: translateY(-1px);     /* nổi nhẹ */
+.btn-primary:hover  { background: var(--primary-hover);  color: #fff; }
+.btn-primary:active { background: var(--primary-active); color: #fff; }
+
+/* Nút bị khóa */
+.btn:disabled,
+.btn:disabled:hover {
+  background: #f5f5f5;
+  border-color: var(--border);
+  color: var(--text-disabled);
+  cursor: not-allowed;
 }
 
-.btn-outline {
-  background: transparent;         /* nền trong suốt */
-  color: var(--primary);           /* chữ vàng */
-  border: 2px solid var(--primary); /* viền vàng */
-}
-
-.btn-outline:hover {
-  background: var(--primary); /* nền vàng khi hover */
-  color: #fff;                 /* chữ trắng */
-}
-
+/* Nút nguy hiểm (hủy phòng) */
 .btn-danger {
-  background: var(--error); /* nền đỏ */
-  color: #fff;              /* chữ trắng */
+  border-color: var(--error);
+  color: var(--error);
 }
 
-.btn-danger:hover {
-  background: #9b1c1c;      /* đỏ đậm hơn */
+.btn-danger:hover  { color: var(--error-hover);  border-color: var(--error-hover); }
+.btn-danger:active { color: var(--error-active); border-color: var(--error-active); }
+
+/* Nút dạng chữ, dùng trong bảng */
+.btn-link {
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  color: var(--primary);
+  cursor: pointer;
 }
 
-.btn-sm {
-  padding: 6px 12px;  /* nút nhỏ */
-  font-size: 13px;
-}
+.btn-link:hover { color: var(--primary-hover); }
 
+/* Nút lớn, chiếm toàn chiều rộng */
 .btn-block {
-  width: 100%;  /* nút chiếm toàn chiều rộng */
+  width: 100%;
+  height: 40px;
+  font-size: 16px;
 }
 
 
-/* ===== Nhóm nút (Button Group) ===== */
-.btn-group {
-  display: flex;    /* các nút nằm ngang */
-  gap: 8px;         /* khoảng cách */
-  flex-wrap: wrap;  /* xuống dòng khi hết chỗ */
-  margin-bottom: 12px; /* khoảng cách dưới */
+/* ===== Segmented – nhóm nút chọn một ===== */
+.segmented {
+  display: inline-flex;
+  padding: 2px;
+  background: var(--bg);
+  border-radius: var(--radius);
+}
+
+.segmented button {
+  height: 28px;
+  padding: 0 11px;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  color: var(--text-sub);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s;
+}
+
+.segmented button:hover {
+  color: var(--text);
+}
+
+.segmented button.active {
+  background: var(--bg-card);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.06), 0 1px 6px -1px rgba(0,0,0,0.04);
 }
 
 
-/* ===== Bảng lịch sử giao dịch ===== */
+/* Hàng lọc phía trên bảng lịch sử */
+.history-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 16px 24px;
+}
+
+.history-filter .form-row {
+  width: 260px;
+  margin-bottom: 0;
+}
+
+.history-filter span {
+  margin-left: auto;           /* đẩy số hóa đơn sang phải */
+  color: var(--text-sub);
+}
+
+
+#btn-history-more {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border-top: 1px solid var(--border-light);
+}
+
+#btn-history-more[hidden] { display: none; }
+
+
+/* ===== Table ===== */
 .table-wrap {
-  overflow-x: auto;  /* cuộn ngang trên màn hình nhỏ */
+  max-height: 560px;           /* nhiều hóa đơn thì cuộn trong bảng */
+  overflow: auto;              /* màn hình nhỏ cuộn được cả chiều ngang */
+}
+
+.table-wrap th {
+  position: sticky;            /* hàng tiêu đề đứng yên khi cuộn */
+  top: 0;
 }
 
 table {
-  width: 100%;          /* chiều rộng toàn bộ */
-  border-collapse: collapse; /* gộp viền ô */
-  font-size: 13px;          /* cỡ chữ bảng */
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--border-light);
+  text-align: left;
+  white-space: nowrap;
 }
 
 thead th {
-  background: #f0ece0;       /* nền tiêu đề bảng – nâu rất nhạt */
-  padding: 10px 12px;        /* khoảng cách trong */
-  text-align: left;          /* căn trái */
-  font-weight: 600;          /* in đậm */
-  color: var(--text-sub);    /* màu xám */
-  white-space: nowrap;       /* không xuống dòng */
-  border-bottom: 2px solid var(--border); /* đường kẻ dưới */
+  background: var(--bg-subtle);
+  font-weight: 600;
 }
 
-tbody td {
-  padding: 10px 12px;              /* khoảng cách trong */
-  border-bottom: 1px solid #f0ece0; /* đường kẻ nhạt giữa các hàng */
-  vertical-align: middle;           /* căn giữa dọc */
+tbody tr {
+  transition: background 0.2s;
 }
 
 tbody tr:hover {
-  background: #faf7f0;  /* nền nhạt khi hover hàng */
+  background: var(--bg-subtle);
+}
+
+/* Dòng phụ trong ô, ví dụ email dưới số điện thoại */
+td small {
+  display: block;
+  font-size: 13px;
+  color: var(--text-sub);
 }
 
 tbody tr:last-child td {
-  border-bottom: none;  /* bỏ đường kẻ ở hàng cuối */
+  border-bottom: none;
+}
+
+/* Dòng bấm được */
+tbody tr:is([data-invoice], [data-customer], [data-code])       { cursor: pointer; }
+tbody tr:is([data-invoice], [data-customer], [data-code]):hover { background: var(--primary-bg); }
+
+/* Cột số tiền: căn phải, chữ số rộng bằng nhau để dễ so sánh */
+.col-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bảng nằm sát mép card */
+.card-body-flush {
+  padding: 0;
+}
+
+.card-body-flush th:first-child,
+.card-body-flush td:first-child { padding-left: 24px; }
+
+.card-body-flush th:last-child,
+.card-body-flush td:last-child { padding-right: 24px; }
+
+/* Dòng "chưa có dữ liệu" */
+.empty-cell {
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--text-disabled);
+}
+
+tbody tr:hover .empty-cell {
+  background: var(--bg-card);
 }
 
 
-/* ===== Thống kê (Stats) ===== */
+/* ===== Statistic – ô thống kê ===== */
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr); /* 3 ô thống kê bằng nhau */
-  gap: 16px;                              /* khoảng cách */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: var(--gap);
 }
 
+.stats-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Hàng chọn khoảng thời gian phía trên ba thẻ phòng */
+.room-range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+  color: var(--text-sub);
+}
+
+.room-range .segmented {
+  background: rgba(0, 0, 0, 0.06);   /* nền trang cùng màu xám nên nhóm nút phải đậm hơn */
+}
+
+.stat-label .dot {
+  display: inline-block;
+  margin-right: 8px;
+  background: #bfbfbf;         /* đã đặt, cùng màu chú thích của sơ đồ */
+}
+
+.stat-label .dot-free      { background: var(--success); }
+.stat-label .dot-cancelled { background: var(--error); }
+
 .stat-box {
-  background: #faf7f0;         /* nền kem nhạt */
-  border: 1px solid var(--border); /* viền nhạt */
-  border-radius: var(--radius);    /* bo góc */
-  padding: 16px;               /* khoảng cách trong */
-  text-align: center;          /* căn giữa */
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
 }
 
 .stat-label {
-  font-size: 12px;              /* chữ nhỏ */
-  color: var(--text-sub);       /* màu xám */
-  margin-bottom: 6px;           /* khoảng cách dưới */
-  text-transform: uppercase;    /* viết hoa */
-  letter-spacing: 0.5px;        /* giãn chữ nhẹ */
+  margin-bottom: 4px;
+  color: var(--text-sub);
 }
 
 .stat-value {
-  font-size: 20px;             /* chữ to */
-  font-weight: bold;           /* in đậm */
-  color: var(--primary-dark);  /* màu vàng đậm */
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 32px;
+}
+
+/* Dòng giải thích dưới con số */
+.stat-note {
+  font-size: 13px;
+  color: var(--text-sub);
 }
 
 
-/* ===== Danh sách điểm giới thiệu ===== */
-#referral-list {
-  list-style: none;   /* bỏ dấu chấm đầu dòng */
-  padding: 0;         /* bỏ padding mặc định */
+/* ===== Khách hàng ===== */
+/* Mỗi hạng một màu, dùng cho cả thẻ lẫn nhãn */
+.rank-member  { --rank: #595959; --rank-bg: #fafafa; --rank-line: #d9d9d9; }
+.rank-silver  { --rank: #3b5b7a; --rank-bg: #f0f5fa; --rank-line: #b5c7d9; }
+.rank-gold    { --rank: #874d00; --rank-bg: #fffbe6; --rank-line: #ffd666; }
+.rank-diamond { --rank: #391085; --rank-bg: #f9f0ff; --rank-line: #d3adf7; }
+
+#rank-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
 }
 
-#referral-list li {
-  padding: 8px 0;                        /* khoảng cách trên/dưới */
-  border-bottom: 1px solid var(--border); /* đường kẻ phân cách */
-  font-size: 13px;                        /* cỡ chữ */
+.rank-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  background: var(--rank-bg);
+  border: 1px solid var(--rank-line);
+  border-radius: var(--radius-lg);
 }
 
-#referral-list li:last-child {
-  border-bottom: none;  /* bỏ đường kẻ ở mục cuối */
+.rank-card h3     { font-size: 14px; font-weight: 600; color: var(--rank); }
+.rank-card strong { font-size: 24px; font-weight: 600; line-height: 32px; }
+.rank-card p      { font-size: 13px; color: var(--text-sub); }
+.rank-card .btn   { margin-top: auto; padding: 4px 8px; }
+
+.tag[class*="rank-"] {
+  background: var(--rank-bg);
+  border-color: var(--rank-line);
+  color: var(--rank);
 }
+
+
+/* ===== Tag ===== */
+.tag {
+  display: inline-block;
+  padding: 0 7px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.tag-success { background: #f6ffed; border-color: #b7eb8f; color: #237804; } /* green */
 
 
 /* ===== Canvas biểu đồ ===== */
-#revenue-chart {
-  display: block;   /* block để width/height hoạt động đúng */
-  max-width: 100%;  /* không tràn ra ngoài */
-  margin: 0 auto;   /* căn giữa */
-  border-radius: var(--radius); /* bo góc */
-  border: 1px solid var(--border); /* viền nhạt */
+.chart {
+  position: relative;          /* mốc để đặt .chart-tip */
+}
+
+.chart canvas {
+  display: block;
+  width: 100%;                 /* JS đọc kích thước này để vẽ cho nét */
+  height: 300px;
+}
+
+/* Khung số liệu khi rê chuột */
+.chart-tip {
+  position: absolute;
+  top: 12px;
+  display: grid;
+  padding: 8px 12px;
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-popup);
+  font-size: 13px;
+  color: var(--text-sub);
+  white-space: pre;            /* không tự xuống dòng, chỉ xuống ở ký tự 
+ */
+  pointer-events: none;        /* không chắn con trỏ */
+}
+
+/* "đêm T4 9/12" → "Đêm T4 9/12" */
+.chart-tip span::first-letter {
+  text-transform: uppercase;
+}
+
+.chart-tip[hidden] {
+  display: none;
+}
+
+.chart-headline {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-bottom: 8px;
+  list-style: none;
+  font-size: 13px;
+  color: var(--text-sub);
+}
+
+/* Mẫu màu trước mỗi chú thích, cùng màu với charts.js */
+.chart-legend li[class]::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border-radius: 2px;
+  vertical-align: -1px;
+}
+
+.chart-legend .is-main::before  { background: #1677ff; }
+.chart-legend .is-light::before { background: #91caff; }
+
+.chart-legend li:is(.is-line, .is-dash)::before {
+  width: 18px;
+  height: 0;
+  border-top: 2px solid #1677ff;
+  border-radius: 0;
+  vertical-align: 4px;
+}
+
+.chart-legend li.is-dash::before { border-top: 2px dashed #8c8c8c; }
+
+.chart-tip strong {
+  font-size: 14px;
+  color: var(--text);
 }
 
 
-/* ===== Kết quả gợi ý phòng liền kề ===== */
-#suggest-result {
-  margin-top: 10px;  /* khoảng cách trên */
-  font-size: 13px;   /* cỡ chữ */
-  font-weight: 500;  /* hơi đậm */
-  min-height: 20px;  /* giữ chiều cao */
+/* ===== Khung "bước vào phòng" (Modal) ===== */
+.room-detail {
+  width: 920px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 48px);
+  margin: auto;                /* căn giữa màn hình */
+  border: none;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-popup);
+  color: var(--text);
+  overflow: hidden;
+}
+
+.room-detail[open] {
+  animation: step-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.room-detail::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+/* Cảnh ban đêm trong khung */
+.room-detail.night {
+  --sky: #141a38;
+  --day: 0;
+  --night: 1;
+}
+
+/* Phóng to từ ô phòng vừa bấm – JS đặt transform-origin */
+@keyframes step-in {
+  from { opacity: 0; transform: scale(0.2); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.detail-inner {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 48px); /* đầu và chân đứng yên, chỉ phần giữa cuộn */
+}
+
+.detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.detail-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.detail-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius);
+  color: var(--text-sub);
+  cursor: pointer;
+}
+
+.detail-close:hover {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.detail-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 24px;
+  padding: 16px 24px;
+  overflow-y: auto;
+}
+
+.detail-body h3 {
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 32px;           /* bằng chiều cao nút Ngày/Đêm để hai cột thẳng hàng */
+}
+
+.detail-subhead {
+  display: flex;
+  justify-content: space-between;
+}
+
+.detail-subhead .segmented {
+  align-self: flex-start;
+}
+
+.detail-plan,
+.detail-window,
+.detail-floor {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+}
+
+.detail-plan {
+  background: var(--bg-subtle);
+}
+
+.plan-text {
+  font-size: 12px;
+  text-anchor: middle;         /* căn giữa chữ trong SVG */
+  fill: var(--text-sub);
+}
+
+.plan-north {
+  font-size: 10px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+/* Số thứ tự trên mặt bằng */
+.marker circle {
+  fill: #fff;
+  stroke: var(--primary);
+  stroke-width: 1.5;
+}
+
+.marker text {
+  font-size: 12px;
+  font-weight: 600;
+  text-anchor: middle;
+  fill: var(--primary-active);
+}
+
+.marker.active circle {
+  fill: var(--primary);
+  stroke: #fff;
+  r: 14px;
+}
+
+.marker.active text {
+  fill: #fff;
+}
+
+/* Danh sách nội thất */
+#detail-furniture {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 8px;
+  margin-top: 12px;
+  list-style: none;
+}
+
+#detail-furniture button {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 8px;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  text-align: left;
+  cursor: pointer;
+}
+
+#detail-furniture button:hover {
+  background: var(--primary-bg);
+}
+
+#detail-furniture b {
+  min-width: 10px;
+  font-weight: 600;
+  color: var(--primary-active);
+}
+
+/* Thông tin phòng */
+.detail-info {
+  margin: 8px 0;
+}
+
+.detail-info div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.detail-info dt {
+  color: var(--text-sub);
+}
+
+/* Sơ đồ vị trí trên tầng */
+.detail-floor text {
+  font-size: 7px;
+  text-anchor: middle;
+  fill: var(--text);
+}
+
+.detail-floor g rect {
+  fill: #fff;
+  stroke: #8c8c8c;
+}
+
+.detail-floor g rect.active {
+  fill: var(--primary);
+}
+
+.detail-floor g rect.active + text {
+  fill: #fff;
+  font-weight: 600;
+}
+
+.detail-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 24px;
+  border-top: 1px solid var(--border-light);
 }
 
 
-/* ===== Hero section (Client View) ===== */
-.hero {
-  background: linear-gradient(135deg, #2c2c2c 0%, #4a3f28 100%); /* gradient tối */
-  color: #f5d78e;     /* chữ vàng nhạt */
-  padding: 32px;      /* khoảng cách trong */
-  border-radius: var(--radius); /* bo góc */
-  margin-bottom: 20px; /* khoảng cách dưới */
-  text-align: center;  /* căn giữa */
+/* ===== Khung đổi phòng và sửa thông tin khách (Modal) ===== */
+.modal {
+  width: 760px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 48px);
+  margin: auto;
+  border: none;
+  border-radius: 12px;
+  box-shadow: var(--shadow-popup);
+  color: var(--text);
+  overflow: hidden;
 }
 
-.hero h1 {
-  font-size: 28px;    /* chữ tiêu đề lớn */
-  margin-bottom: 8px; /* khoảng cách dưới */
+.modal-small { width: 480px; }
+
+.modal[open]           { animation: modal-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.modal[open]::backdrop { background: rgba(0, 0, 0, 0.45); animation: backdrop-in 0.28s; }
+
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(24px) scale(0.97); }
 }
 
-.hero p {
-  font-size: 15px;    /* cỡ chữ mô tả */
-  color: #ccc;        /* màu xám nhạt */
+@keyframes backdrop-in {
+  from { opacity: 0; }
 }
 
-
-/* ===== Section title ===== */
-.section-title {
-  font-size: 18px;         /* cỡ chữ tiêu đề section */
-  font-weight: bold;       /* in đậm */
-  color: var(--text);      /* màu chữ chính */
-  margin-bottom: 16px;     /* khoảng cách dưới */
-  padding-bottom: 8px;     /* khoảng cách trong */
-  border-bottom: 2px solid var(--primary); /* đường kẻ vàng bên dưới */
-  display: inline-block;   /* chỉ rộng bằng nội dung */
+.modal .detail-head {
+  padding: 16px 24px;
 }
 
-
-/* ===== Tag loại phòng ===== */
-.tag {
-  display: inline-block;  /* nằm trên 1 dòng với text */
-  padding: 2px 8px;       /* khoảng cách trong nhỏ */
-  border-radius: 20px;    /* bo tròn hoàn toàn (pill shape) */
-  font-size: 11px;        /* chữ rất nhỏ */
-  font-weight: 600;       /* in đậm */
+.modal .detail-body {
+  display: block;              /* một cột */
+  padding: 20px 24px;
 }
 
-.tag-standard  { background: #e3f2fd; color: #1565c0; } /* xanh dương nhạt */
-.tag-vip       { background: #fff8e1; color: #e65100; } /* cam nhạt */
-.tag-president { background: #f3e5f5; color: #6a1b9a; } /* tím nhạt */
+.modal h3 {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-sub);
+}
+
+/* Phòng, ngày ở, tiền của lượt đặt */
+.edit-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 16px 24px;
+  background: var(--bg-subtle);
+}
+
+#edit-room {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+#edit-room img {
+  width: 128px;
+  height: 80px;
+  border-radius: var(--radius);
+  object-fit: cover;
+}
+
+.edit-summary dl             { display: flex; gap: 32px; }
+.edit-summary dt             { font-size: 13px; color: var(--text-sub); }
+.edit-summary dd             { font-weight: 600; white-space: nowrap; }
+.edit-summary dd:last-child  { min-height: 22px; font-size: 13px; font-weight: 400; color: var(--text-sub); }
+
+/* Ba mục: thông tin khách, đổi phòng, hủy */
+#edit-tabs                    { flex: none; margin: 16px 24px 0; }
+#edit-tabs button             { flex: 1; height: 32px; }
+#edit-tabs button:disabled    { color: var(--text-disabled); cursor: not-allowed; }
+#edit-panel-guest             { max-width: 440px; }
+#guest-note                   { color: var(--text-sub); }
+
+#guest-rank { margin-bottom: 16px; }
+
+/* Khung xem khách: điểm và thanh tiến độ lên hạng */
+#customer-contact,
+#customer-next { color: var(--text-sub); }
+#customer-points { font-size: 24px; font-weight: 600; }
+
+#customer-progress {
+  width: 100%;
+  height: 8px;
+  margin: 8px 0 4px;
+  accent-color: var(--primary);
+}
+
+.point-list               { margin: 20px 0; }
+.point-list div           { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border-light); }
+.point-list dt            { width: 80px; color: var(--text-sub); }
+.point-list dd:last-child { margin-left: auto; font-weight: 600; white-space: nowrap; }
+#customer-codes           { margin-top: 8px; list-style: none; }
+#customer-codes li        { padding: 4px 0; }
+
+/* Khung mã giảm giá */
+.code-field         { display: flex; gap: 8px; }
+.code-field input   { text-transform: uppercase; }
+.check-row          { display: flex; align-items: center; gap: 8px; }
+#btn-promo-delete   { margin-right: auto; }
+
+.pick-text small {
+  display: block;
+  font-size: 13px;
+  color: var(--text-sub);
+}
+
+/* Danh sách phòng trống */
+#change-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+#change-tools[hidden] { display: none; }
+
+#change-tools .form-row {
+  width: 220px;
+  margin: 0;
+}
+
+#change-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.pick-card {
+  position: relative;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  text-align: left;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.pick-card img {
+  display: block;
+  width: 100%;
+  height: 92px;
+  object-fit: cover;
+  transition: transform 0.4s;
+}
+
+.pick-card .pick-text {
+  display: block;
+  padding: 8px 12px 10px;
+}
+
+.pick-card:hover     { border-color: var(--primary-hover); }
+.pick-card:hover img { transform: scale(1.05); }
+
+.pick-card[aria-pressed="true"] {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary), 0 0 0 4px rgba(5, 145, 255, 0.15);
+}
+
+/* Chênh lệch giá mỗi đêm, nằm ở góc ảnh */
+.pick-gap {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 0 8px;
+  background: #fff;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--text);
+}
+
+.pick-gap.is-more { color: #ad4e00; }
+.pick-gap.is-less { color: #237804; }
+
+#edit-note {
+  flex: 1;                     /* đẩy hai nút sang phải */
+  align-self: center;
+}
+
+#edit-note small {
+  display: block;
+  font-size: 13px;
+  color: #ad4e00;
+}
+
+.btn-primary.is-danger {
+  background: var(--error);
+  border-color: var(--error);
+}
+
+.btn-primary.is-danger:hover { background: var(--error-hover); border-color: var(--error-hover); }
+
+
+/* ===== Notification – thông báo góc phải trên ===== */
+#notice-box {
+  position: fixed;
+  top: 80px;                   /* ngay dưới header */
+  right: 24px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 360px;
+  max-width: calc(100vw - 32px);
+}
+
+.notice {
+  display: flex;
+  gap: 12px;
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-popup);
+  animation: notice-in 0.2s ease-out;
+}
+
+.notice .icon {
+  margin-top: 1px;
+  font-size: 22px;
+}
+
+.notice-success .icon { color: var(--success); }
+.notice-error .icon   { color: var(--error); }
+
+.notice-title {
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.notice-desc {
+  margin-top: 4px;
+  color: var(--text-sub);
+  white-space: pre-line;       /* giữ ký tự xuống dòng \n */
+}
+
+.notice-desc:empty {
+  display: none;
+}
+
+@keyframes notice-in {
+  from { opacity: 0; transform: translateX(24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Người dùng tắt hiệu ứng trong hệ điều hành */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
 
 
 /* ===== Responsive: Tablet (≤ 1024px) ===== */
 @media (max-width: 1024px) {
-  .client-layout {
-    grid-template-columns: 1fr;  /* 1 cột trên tablet */
-  }
-
+  .client-layout,
   .admin-layout {
-    grid-template-columns: 1fr;  /* 1 cột trên tablet */
+    grid-template-columns: minmax(0, 1fr); /* về 1 cột */
   }
 
-  .admin-full-width {
-    grid-column: 1;  /* reset về 1 cột */
+  #rank-cards,
+  .stats-grid:not(.stats-grid-3) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .stats-grid {
-    grid-template-columns: 1fr 1fr;  /* 2 cột thống kê trên tablet */
+  /* Menu quản trị nằm ngang phía trên */
+  .admin-menu {
+    position: static;
+    margin-bottom: var(--gap);
+  }
+
+  .admin-menu ul {
+    flex-direction: row;
+  }
+
+  .floor-row {
+    grid-template-columns: minmax(0, 1fr); /* dãy B xuống dưới dãy A */
+    gap: 12px;
   }
 }
 
 
 /* ===== Responsive: Mobile (≤ 768px) ===== */
 @media (max-width: 768px) {
-  /* Header: logo trên, nav dưới */
-  .app-header {
-    flex-direction: column;  /* header dọc */
-    gap: 10px;               /* khoảng cách giữa logo và nav */
-    padding: 12px 16px;      /* padding nhỏ hơn */
+  :root {
+    --gap: 16px;
+    --control-h: 40px;         /* nút, ô nhập cao hơn để dễ chạm */
   }
 
-  nav {
-    flex-wrap: wrap;      /* nav xuống dòng */
-    justify-content: center; /* căn giữa */
+  /* Header: logo trên, menu dưới */
+  .header-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    height: auto;
+    padding: 12px 16px 0;
   }
 
   nav a {
-    padding: 6px 12px;   /* nút nav nhỏ hơn */
-    font-size: 13px;
+    height: 44px;
+  }
+
+  nav li {
+    flex: 1;                   /* 2 mục menu chia đôi chiều rộng */
+  }
+
+  nav a {
+    justify-content: center;
   }
 
   .app-body {
-    padding: 16px 12px;  /* padding nhỏ hơn trên mobile */
+    padding: 16px;
   }
 
-  /* Sơ đồ phòng: scroll ngang nếu tràn */
-  .floor-row {
-    overflow-x: auto;    /* cuộn ngang */
-    flex-wrap: nowrap;   /* không xuống dòng */
+  /* Chọn ngày xem sơ đồ: nhãn, ô ngày, tóm tắt mỗi thứ một hàng */
+  .map-date label,
+  .map-date strong {
+    width: 100%;
+    margin-left: 0;
   }
 
-  .room-cell {
-    min-width: 70px;     /* phòng nhỏ hơn trên mobile */
-    font-size: 11px;
-    padding: 8px 5px;
+  .map-date .form-row {
+    flex: 1;
   }
 
-  /* Thống kê 1 cột trên mobile */
-  .stats-grid {
-    grid-template-columns: 1fr;  /* 1 cột */
+  /* Menu quản trị: 2 mục mỗi hàng */
+  .admin-menu ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .stat-value {
-    font-size: 18px;    /* chữ nhỏ hơn */
+  .admin-menu a {
+    justify-content: flex-start;
+    padding: 0 10px;
   }
 
-  /* Canvas biểu đồ nhỏ hơn */
-  #revenue-chart {
-    width: 100%;        /* chiều rộng đầy đủ */
-    height: 200px;      /* chiều cao nhỏ hơn */
+  .card-head {
+    padding: 10px 16px;
   }
 
-  /* Bảng cuộn ngang */
-  .table-wrap {
-    overflow-x: auto;
+  .card-body:not(.card-body-flush) {
+    padding: 16px;
   }
 
-  /* Form 2 cột về 1 cột */
-  .form-row-inline {
-    grid-template-columns: 1fr;
+  .stat-box,
+  .history-filter {
+    padding: 16px;
   }
 
-  /* Hero text nhỏ hơn */
-  .hero h1 {
-    font-size: 22px;
+  .history-filter span {
+    margin-left: 0;
   }
 
-  .btn-group {
-    gap: 6px;
+  .card-body-flush th:first-child,
+  .card-body-flush td:first-child { padding-left: 16px; }
+
+  .card-body-flush th:last-child,
+  .card-body-flush td:last-child { padding-right: 16px; }
+
+  /* iOS tự phóng to trang nếu chữ trong ô nhập nhỏ hơn 16px */
+  .form-row :is(input, select) {
+    font-size: 16px;
+  }
+
+  /* Sơ đồ phòng: 2 phòng mỗi hàng, không phải cuộn ngang */
+  .wing-rooms {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .room-info {
+    padding: 6px 8px 8px;
+  }
+
+  .room-zzz {
+    font-size: 9px;
+  }
+
+  #rank-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stats-grid,
+  .stats-grid:not(.stats-grid-3) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  /* Form ngang: 2 ô nhập chung hàng, nút xuống hàng dưới */
+  .form-inline {
+    flex-wrap: wrap;
+  }
+
+  .form-inline .form-row {
+    min-width: 120px;
+  }
+
+  .form-inline .btn {
+    width: 100%;
+  }
+
+  .segmented button {
+    height: 36px;
+  }
+
+  /* Khung xem phòng: 1 cột, hai nút chia đôi chiều rộng */
+  .detail-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 12px 16px;
+  }
+
+  .detail-head,
+  .detail-foot {
+    padding: 12px 16px;
+  }
+
+  .detail-foot .btn {
+    flex: 1;
+  }
+
+  /* Khung quản lý đặt phòng */
+  .modal .detail-body { padding: 16px; }
+  .edit-summary       { flex-wrap: wrap; padding: 12px 16px; }
+  #edit-room img      { width: 96px; height: 64px; }
+  #edit-tabs          { margin: 12px 16px 0; }
+  #edit-tabs button   { padding: 0 4px; font-size: 13px; }
+  #change-tools       { flex-wrap: wrap; }
+  #change-list        { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .modal .detail-foot { flex-wrap: wrap; }
+  #edit-note:not(:empty) { flex: 1 0 100%; }
+  #edit-note:empty       { display: none; }
+
+  #detail-furniture button {
+    padding: 8px 4px;          /* dễ chạm hơn */
+  }
+
+  #notice-box {
+    top: 112px;
+    right: 16px;
   }
 }

@@ -1,7 +1,7 @@
 /* ============================================================
    models.js  –  SYS-02 / SYS-03 / SYS-04
    Chứa các Class cốt lõi: Room, Customer, BookingSystem
-   Tải trước app.js (script defer trong index.html)
+   Dùng ROOM_TYPES, WINGS, HOTEL_PLAN trong room-types.js
    ============================================================ */
 
 
@@ -10,15 +10,17 @@
    Đại diện cho một phòng khách sạn.
    Trạng thái đặt phòng (#isBooked) là PRIVATE:
    bên ngoài chỉ được đọc, không tự ý gán.
+   Trạng thái này ứng với khoảng ngày đang xem, xem BookingSystem.setPeriod().
    =========================================================== */
 class Room {
   #isBooked; // private field – chỉ thay đổi qua book() / cancel()
 
-  constructor(id, type, floor, basePrice) {
-    this.id        = id;        // mã phòng, ví dụ "101", "205"
-    this.type      = type;      // loại phòng: "Standard" | "VIP" | "President"
+  constructor(id, type, floor, basePrice, wing) {
+    this.id        = id;        // mã phòng = dãy + tầng + số thứ tự, ví dụ "A302"
+    this.type      = type;      // loại phòng: khóa của ROOM_TYPES, ví dụ "terrace"
     this.floor     = floor;     // tầng (số nguyên, bắt đầu từ 1)
     this.basePrice = basePrice; // giá cơ bản mỗi đêm (VNĐ)
+    this.wing      = wing;      // dãy: "A" | "B"
     this.#isBooked = false;     // khởi tạo: phòng còn trống
   }
 
@@ -48,13 +50,14 @@ class Room {
       type:      this.type,
       floor:     this.floor,
       basePrice: this.basePrice,
+      wing:      this.wing,
       isBooked:  this.#isBooked, // lưu trạng thái để khôi phục sau
     };
   }
 
   /* Khôi phục Room từ object đã lưu (ADM-04) */
   static fromJSON(data) {
-    var room = new Room(data.id, data.type, data.floor, data.basePrice); // tạo instance mới
+    var room = new Room(data.id, data.type, data.floor, data.basePrice, data.wing); // tạo instance mới
     if (data.isBooked) room.book(); // khôi phục trạng thái đặt phòng
     return room;
   }
@@ -67,49 +70,43 @@ class Room {
    referredBy lưu id của người giới thiệu (null nếu không có).
    =========================================================== */
 class Customer {
-  constructor(id, name, phone, referredBy) {
+  constructor(id, name, phone, referredBy, email) {
     this.id         = id;                   // mã khách hàng, ví dụ "CUS-001"
     this.name       = name;                 // tên khách
     this.phone      = phone;                // số điện thoại
     this.referredBy = referredBy || null;   // id người giới thiệu, mặc định null
+    this.email      = email || "";          // khách mẫu không có email
+  }
+}
+
+
+/* ============================================================
+   Class Promotion – Mã giảm giá
+   Dành cho một hạng trở lên (rankId) hoặc tặng riêng một khách (customerId).
+   Nhận một object để JSON.parse() từ localStorage đưa thẳng vào được.
+   ============================================================ */
+class Promotion {
+  constructor(data) {
+    this.code       = data.code;                 // ví dụ "VANG12"
+    this.percent    = data.percent;              // giảm bao nhiêu %
+    this.rankId     = data.rankId     || null;   // hạng thấp nhất được dùng, xem RANKS trong loyalty.js
+    this.customerId = data.customerId || null;   // mã khách được tặng riêng
+    this.until      = data.until;                // dùng được hết ngày này "YYYY-MM-DD"
+    this.limit      = data.limit      || 0;      // nhiều nhất bao nhiêu khách dùng, 0 = không giới hạn
+    this.isPaused   = Boolean(data.isPaused);    // tạm dừng
   }
 }
 
 
 /* ===========================================================
    CLASS BookingSystem  –  SYS-02, SYS-04, LOG-02
-   Quản lý toàn bộ hệ thống: ma trận phòng và lịch sử đặt phòng.
+   Quản lý toàn bộ hệ thống: sơ đồ phòng và lịch sử đặt phòng.
    =========================================================== */
 class BookingSystem {
   constructor() {
-    /* SYS-04: Tạo ma trận phòng 2 chiều – 3 tầng × 5 phòng
-       hotelMatrix[i] = mảng 5 phòng ở tầng i+1               */
-    this.hotelMatrix = [
-      /* Tầng 1 – Standard, 800.000 VNĐ/đêm */
-      [
-        new Room("101", "Standard", 1, 800000),
-        new Room("102", "Standard", 1, 800000),
-        new Room("103", "Standard", 1, 800000),
-        new Room("104", "Standard", 1, 800000),
-        new Room("105", "Standard", 1, 800000),
-      ],
-      /* Tầng 2 – VIP, 1.500.000 VNĐ/đêm */
-      [
-        new Room("201", "VIP", 2, 1500000),
-        new Room("202", "VIP", 2, 1500000),
-        new Room("203", "VIP", 2, 1500000),
-        new Room("204", "VIP", 2, 1500000),
-        new Room("205", "VIP", 2, 1500000),
-      ],
-      /* Tầng 3 – President, 3.000.000 VNĐ/đêm */
-      [
-        new Room("301", "President", 3, 3000000),
-        new Room("302", "President", 3, 3000000),
-        new Room("303", "President", 3, 3000000),
-        new Room("304", "President", 3, 3000000),
-        new Room("305", "President", 3, 3000000),
-      ],
-    ];
+    /* SYS-04: mảng ba chiều  Tầng → Dãy → Phòng
+       hotelMatrix[2][0][1] = tầng 3, dãy A, phòng thứ 2 = phòng "A302" */
+    this.hotelMatrix = this.createHotelMatrix(HOTEL_PLAN);
 
     /* Danh sách khách hàng mẫu (ADM-03: cây giới thiệu) */
     this.customers = [
@@ -123,50 +120,125 @@ class BookingSystem {
     /* LOG-02: Lịch sử đặt phòng – mảng các hóa đơn (deep clone) */
     this.bookingHistory = [];
 
+    /* Các hóa đơn đã hủy, giữ lại để thống kê */
+    this.cancelledHistory = [];
+
+    /* Mã giảm giá */
+    this.promotions = [];
+
     /* Bộ đếm để tạo mã hóa đơn tự động */
     this.invoiceSeq = 1;
   }
 
-  /* Tìm phòng theo mã id trong toàn bộ ma trận */
+  /* Biến bản thiết kế (chỉ có tên loại phòng) thành các đối tượng Room.
+     Ba lần map() lồng nhau ứng với ba chiều của mảng */
+  createHotelMatrix(plan) {
+    return plan.map(function(wings, floorIndex) {              // chiều 1: tầng
+      return wings.map(function(types, wingIndex) {            // chiều 2: dãy
+        return types.map(function(type, roomIndex) {           // chiều 3: phòng
+          var floor = floorIndex + 1;                          // chỉ số bắt đầu từ 0, tầng bắt đầu từ 1
+          var wing  = WINGS[wingIndex].code;
+          var id    = wing + floor + String(roomIndex + 1).padStart(2, "0"); // "A" + 3 + "02" → "A302"
+          return new Room(id, type, floor, ROOM_TYPES[type].price, wing);
+        });
+      });
+    });
+  }
+
+  /* Tìm phòng theo mã id trong toàn bộ sơ đồ */
   findRoomById(roomId) {
-    for (var i = 0; i < this.hotelMatrix.length; i++) {   // duyệt từng tầng
-      for (var j = 0; j < this.hotelMatrix[i].length; j++) { // duyệt từng phòng trong tầng
-        if (this.hotelMatrix[i][j].id === roomId) {
-          return this.hotelMatrix[i][j]; // trả về đối tượng Room tìm được
+    for (var i = 0; i < this.hotelMatrix.length; i++) {            // duyệt từng tầng
+      for (var j = 0; j < this.hotelMatrix[i].length; j++) {       // duyệt từng dãy trong tầng
+        for (var k = 0; k < this.hotelMatrix[i][j].length; k++) {  // duyệt từng phòng trong dãy
+          if (this.hotelMatrix[i][j][k].id === roomId) {
+            return this.hotelMatrix[i][j][k]; // trả về đối tượng Room tìm được
+          }
         }
       }
     }
     return null; // không tìm thấy
   }
 
-  /* Tìm khách hàng theo tên hoặc số điện thoại */
-  findOrCreateCustomer(name, phone, referredById) {
-    /* Tìm khách đã có theo số điện thoại */
-    var existing = this.customers.find(function(c) { return c.phone === phone; });
-    if (existing) return existing; // trả về khách đã tồn tại
+  /* Lưu mã giảm giá: trùng mã thì thay mã cũ, chưa có thì thêm lên đầu */
+  savePromotion(promotion) {
+    var index = this.promotions.findIndex(function(item) { return item.code === promotion.code; });
+    if (index === -1) this.promotions.unshift(promotion);
+    else              this.promotions[index] = promotion;
+  }
+
+  removePromotion(code) {
+    this.promotions = this.promotions.filter(function(item) { return item.code !== code; });
+  }
+
+  /* Khách có số điện thoại này, undefined nếu chưa có ai dùng */
+  findCustomerByPhone(phone) {
+    return this.customers.find(function(customer) { return customer.phone === phone; });
+  }
+
+  /* Tìm khách hàng theo số điện thoại, chưa có thì tạo mới
+     guest = { name, phone, email, referredBy } */
+  findOrCreateCustomer(guest) {
+    var existing = this.findCustomerByPhone(guest.phone);
+    if (existing) {
+      existing.email = guest.email; // khách cũ: cập nhật email mới nhất
+      return existing;
+    }
 
     /* Tạo khách hàng mới nếu chưa có */
     var newId = "CUS-" + String(this.customers.length + 1).padStart(3, "0");
-    var newCustomer = new Customer(newId, name, phone, referredById || null);
+    var newCustomer = new Customer(newId, guest.name, guest.phone, guest.referredBy, guest.email);
     this.customers.push(newCustomer); // thêm vào danh sách
     return newCustomer;
   }
 
-  /* LOG-01 / LOG-02: Thực hiện đặt phòng và lưu hóa đơn */
-  bookRoom(roomId, customerName, customerPhone, referredById, discountPercent) {
+  /* Cập nhật trạng thái mọi phòng theo khoảng ngày đang xem.
+     Một phòng có thể bận đêm 4/12 nhưng trống đêm 10/12, nên lấy ngày ở trong các hóa đơn làm gốc:
+     mở hết phòng, rồi đánh dấu những phòng có hóa đơn trùng ngày */
+  setPeriod(checkIn, checkOut) {
+    this.period = { checkIn: checkIn, checkOut: checkOut };
+    this.hotelMatrix.flat(2).forEach((room) => {
+      room.cancel();
+      if (this.findInvoice(room.id)) room.book();
+    });
+  }
+
+  /* Hóa đơn của một phòng trong khoảng ngày đang xem, undefined nếu phòng trống */
+  findInvoice(roomId) {
+    return this.bookingHistory.find((invoice) => {
+      return invoice.roomId === roomId && isOverlapping(invoice, this.period); // hàm trong utils.js
+    });
+  }
+
+  /* Số phòng có khách trong đêm dateText. Một phòng không thể có hai hóa đơn cùng đêm,
+     nên chỉ cần đếm hóa đơn của đêm đó */
+  countBookedRooms(dateText) {
+    var night = { checkIn: dateText, checkOut: addDays(dateText, 1) };
+    return this.bookingHistory.filter(function(invoice) { return isOverlapping(invoice, night); }).length;
+  }
+
+  /* Đêm dateText đã hết sạch phòng chưa */
+  isFullNight(dateText) {
+    return this.countBookedRooms(dateText) >= this.hotelMatrix.flat(2).length;
+  }
+
+  /* LOG-01 / LOG-02: Thực hiện đặt phòng và lưu hóa đơn
+     guest = khách { name, phone, email, referredBy }, stay = kỳ lưu trú { checkIn, checkOut, nights }
+     bookedAt = lúc đặt, bỏ trống thì là bây giờ */
+  bookRoom(roomId, guest, discountPercent, stay, bookedAt = new Date()) {
     var room = this.findRoomById(roomId); // tìm phòng
 
     if (!room) return { ok: false, error: "Phòng không tồn tại" };
 
+    this.setPeriod(stay.checkIn, stay.checkOut); // xét phòng trống đúng những ngày khách ở
     var success = room.book(); // SYS-03: gọi phương thức book() của Room
-    if (!success) return { ok: false, error: "Phòng " + roomId + " đã được đặt rồi!" };
+    if (!success) return { ok: false, error: "Phòng " + roomId + " đã có người đặt trong những ngày này" };
 
     /* Tìm hoặc tạo khách hàng */
-    var customer = this.findOrCreateCustomer(customerName, customerPhone, referredById);
+    var customer = this.findOrCreateCustomer(guest);
 
     /* Tính giá sau giảm giá (nếu có) */
     var discount = discountPercent || 0;                     // % giảm giá
-    var finalPrice = room.basePrice * (1 - discount / 100); // giá cuối = gốc × (1 - %/100)
+    var finalPrice = getStayPrice(room.basePrice, stay.nights, discount); // hàm trong utils.js
 
     /* LOG-02: Tạo hóa đơn bằng deep clone
        Dùng JSON.parse(JSON.stringify(...)) để sao chép độc lập:
@@ -176,37 +248,80 @@ class BookingSystem {
       roomId:       room.id,          // mã phòng
       roomType:     room.type,        // loại phòng (ghi lại tại thời điểm đặt)
       floor:        room.floor,       // tầng
-      basePrice:    room.basePrice,   // giá gốc
+      wing:         room.wing,        // dãy
+      basePrice:    room.basePrice,   // giá gốc mỗi đêm
+      checkIn:      stay.checkIn,     // ngày nhận phòng "YYYY-MM-DD"
+      checkOut:     stay.checkOut,    // ngày trả phòng
+      nights:       stay.nights,      // số đêm
       discount:     discount,         // % giảm giá đã áp dụng
       finalPrice:   finalPrice,       // giá thực trả
       customerName: customer.name,    // tên khách
       customerPhone: customer.phone,  // điện thoại
+      customerEmail: customer.email,  // email
       customerId:   customer.id,      // mã khách
-      date:         new Date().toISOString().slice(0, 10), // ngày đặt "YYYY-MM-DD"
+      date:         toDateText(bookedAt), // ngày đặt "YYYY-MM-DD"
+      time:         toTimeText(bookedAt), // giờ đặt "HH:MM"
     };
 
     this.bookingHistory.push(invoice); // thêm vào lịch sử
     return { ok: true, invoice };      // trả về kết quả thành công
   }
 
-  /* Hủy đặt phòng (xóa hóa đơn gần nhất của phòng đó) */
-  cancelRoom(roomId) {
-    var room = this.findRoomById(roomId);
-    if (!room) return { ok: false, error: "Phòng không tồn tại" };
-    if (!room.isBooked) return { ok: false, error: "Phòng chưa được đặt" };
-
-    room.cancel(); // mở lại phòng
-
-    /* Xóa hóa đơn gần nhất liên quan đến phòng này */
-    var idx = -1;
-    for (var i = this.bookingHistory.length - 1; i >= 0; i--) { // duyệt từ cuối
-      if (this.bookingHistory[i].roomId === roomId) {
-        idx = i; // lưu vị trí tìm được
-        break;
-      }
+  /* Hủy một lượt đặt theo mã hóa đơn. Không hủy theo mã phòng vì một phòng có nhiều lượt đặt khác ngày */
+  cancelRoom(invoiceId) {
+    var invoice = this.bookingHistory.find(function(item) { return item.id === invoiceId; });
+    if (!invoice) return { ok: false, error: "Không tìm thấy hóa đơn " + invoiceId };
+    if (invoice.checkOut <= toDateText(new Date())) {
+      return { ok: false, error: "Khách đã trả phòng ngày " + formatDayMonth(invoice.checkOut) };
     }
-    if (idx !== -1) this.bookingHistory.splice(idx, 1); // xóa khỏi mảng
 
-    return { ok: true };
+    this.bookingHistory.splice(this.bookingHistory.indexOf(invoice), 1); // xóa hóa đơn khỏi lịch sử
+    this.cancelledHistory.push(invoice);                                  // chuyển sang danh sách đã hủy
+    this.setPeriod(this.period.checkIn, this.period.checkOut);            // mở lại phòng
+    return { ok: true, invoice: invoice };
+  }
+
+  /* Những phòng không có ai ở trong suốt kỳ lưu trú của hóa đơn.
+     Phòng hiện tại của khách bị chính hóa đơn này chiếm nên tự bị loại */
+  listFreeRooms(stay) {
+    return this.hotelMatrix.flat(2).filter((room) => {
+      return !this.bookingHistory.some(function(invoice) {
+        return invoice.roomId === room.id && isOverlapping(invoice, stay);
+      });
+    });
+  }
+
+  /* Chuyển một hóa đơn sang phòng khác: giữ ngày ở và % giảm giá, tính lại tiền theo giá phòng mới */
+  changeRoom(invoiceId, roomId) {
+    var invoice = this.bookingHistory.find(function(item) { return item.id === invoiceId; });
+    var room    = this.findRoomById(roomId);
+
+    if (!invoice || !room) return { ok: false, error: "Không tìm thấy hóa đơn hoặc phòng" };
+    if (!this.listFreeRooms(invoice).includes(room)) {
+      return { ok: false, error: "Phòng " + roomId + " đã có người đặt trong những ngày này" };
+    }
+
+    invoice.roomId     = room.id;
+    invoice.roomType   = room.type;
+    invoice.floor      = room.floor;
+    invoice.wing       = room.wing;
+    invoice.basePrice  = room.basePrice;
+    invoice.finalPrice = getStayPrice(room.basePrice, invoice.nights, invoice.discount);
+    this.setPeriod(this.period.checkIn, this.period.checkOut); // mở phòng cũ, khóa phòng mới
+    return { ok: true, invoice: invoice };
+  }
+
+  /* Sửa thông tin khách. Hóa đơn giữ một bản sao của tên, số điện thoại, email
+     nên phải sửa cả khách lẫn mọi hóa đơn của khách đó. info = { name, phone, email } */
+  updateCustomer(customerId, info) {
+    var customer = this.customers.find(function(item) { return item.id === customerId; });
+    if (customer) Object.assign(customer, info); // chép name, phone, email đè lên giá trị cũ
+
+    this.bookingHistory.concat(this.cancelledHistory).forEach(function(invoice) {
+      if (invoice.customerId !== customerId) return;
+      invoice.customerName  = info.name;
+      invoice.customerPhone = info.phone;
+      invoice.customerEmail = info.email;
+    });
   }
 }

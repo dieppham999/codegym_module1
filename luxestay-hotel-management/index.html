@@ -6,9 +6,341 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LuxeStay – Quản Lý Khách Sạn</title>
   <!-- Tải CSS trước khi JS chạy -->
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css" />   <!-- Nền chung + trang Quản trị -->
+  <link rel="stylesheet" href="css/motion.css" />  <!-- Chuyển động của phía khách -->
+  <link rel="stylesheet" href="css/client.css" id="client-css" />  <!-- Trang Đặt phòng, app.js tắt khi sang Quản trị -->
 </head>
 <body>
+
+<!-- Bộ icon SVG dùng chung – gọi lại bằng <use href="#icon-..."> -->
+<svg class="sprite" width="0" height="0" aria-hidden="true">
+  <symbol id="icon-hotel" viewBox="0 0 24 24"><path d="M4 21V4a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v17M2 21h20M9 21v-4h6v4M8 7h2M14 7h2M8 12h2M14 12h2" /></symbol>
+  <symbol id="icon-calendar" viewBox="0 0 24 24"><path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4" /></symbol>
+  <symbol id="icon-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v11h14V10M10 21v-6h4v6" /></symbol>
+  <symbol id="icon-user" viewBox="0 0 24 24"><path d="M12 3a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM3 21c0-4 4-6 9-6s9 2 9 6z" /></symbol>
+  <symbol id="icon-window" viewBox="0 0 24 24"><path d="M4 3h16v18H4zM12 3v18M4 12h16" /></symbol>
+  <symbol id="icon-price" viewBox="0 0 24 24"><path d="M3 12V3h9l9 9-9 9zM7.5 7.5h.01" /></symbol>
+  <symbol id="icon-sound" viewBox="0 0 24 24">
+    <path d="M3 9.5h4l5-4.5v14l-5-4.5H3z" />
+  </symbol>
+  <symbol id="icon-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor" /></symbol>
+  <symbol id="icon-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" /></symbol>
+  <symbol id="icon-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M8 17v-5M13 17V7M18 17v-8" /></symbol>
+  <symbol id="icon-search" viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5" /></symbol>
+  <symbol id="icon-success" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6" /></symbol>
+  <symbol id="icon-error" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9 9l6 6M15 9l-6 6" /></symbol>
+
+  <!-- ===== Tranh minh họa phòng (khung 160 × 90) =====
+       Màu và độ mờ lấy từ biến CSS (--wall, --sky, --glow...) nên cùng một
+       hình đổi được ngày/đêm, bật/tắt đèn – xem mục "Tranh phòng" trong style.css -->
+
+  <!-- Quầng sáng đèn: vàng ở giữa, nhạt dần ra ngoài -->
+  <radialGradient id="lamp-light">
+    <stop offset="0" stop-color="#ffc53d" stop-opacity="0.75" />
+    <stop offset="1" stop-color="#ffc53d" stop-opacity="0" />
+  </radialGradient>
+
+  <!-- Các mảnh dùng chung, ghép lại thành phòng ở bên dưới -->
+  <defs>
+    <!-- Cảnh ngoài cửa sổ (khung 80 × 30): biển hoặc vườn.
+         Chỉ một cảnh hiện ra, do class view-sea / view-garden quyết định -->
+    <g id="part-scenery">
+      <g class="show-sea">
+        <path d="M46 14q7-8 15-5 9-3 19 5z" fill="#8fa9bd" />
+        <rect y="14" width="80" height="16" fill="#2f9fd0" />
+        <path d="M4 19h9M22 24h11M52 19h8M62 26h12M30 17h5M8 27h7" stroke="#c9edfa" stroke-linecap="round" />
+        <path d="M35 21h13l-3 4h-7z" fill="#8c5a3c" />
+        <path d="M41 20V9l-6 11zM42.5 20V11l5 9z" fill="#fff" />
+      </g>
+      <g class="show-garden">
+        <rect x="44" y="6" width="36" height="12" fill="#2f9fd0" />  <!-- một góc biển -->
+        <path d="M0 15q18-8 38-2 20-7 42 1v16H0z" fill="#a5d86e" />
+        <path d="M34 30q2-8 10-10 6-2 3-6" fill="none" stroke="#f3e0b5" stroke-width="3" />
+        <path d="M10 16v10M28 12v9M54 13v11M72 14v12" stroke="#8c5a3c" stroke-width="2" />
+        <g fill="#389e0d"><circle cx="10" cy="13" r="7" /><circle cx="54" cy="10" r="7" /></g>
+        <g fill="#5fbf3a"><circle cx="28" cy="9" r="5.5" /><circle cx="72" cy="12" r="6" /></g>
+      </g>
+      <rect class="dusk-60" width="80" height="30" fill="#141a38" />
+    </g>
+
+    <!-- Tường và sàn -->
+    <g id="part-base">
+      <rect class="fill-wall" width="160" height="90" />
+      <rect class="fill-floor" y="70" width="160" height="20" />
+      <rect class="fill-trim" y="68" width="160" height="2" />
+    </g>
+
+    <!-- Trăng và sao: chỉ hiện ban đêm -->
+    <g class="show-night" id="part-moon" fill="#fff1b8">
+      <path d="M2-5a5.5 5.5 0 1 0 3 8 4.5 4.5 0 0 1-3-8z" />
+      <circle cx="-7" cy="-3" r="0.8" /><circle cx="-5" cy="5" r="0.8" />
+    </g>
+
+    <!-- Tủ đầu giường và đèn -->
+    <g id="part-lamp">
+      <rect class="fill-wood" x="137" y="61" width="16" height="17" rx="1.5" />
+      <path class="line-trim" d="M137 69h16" />
+      <circle cx="145" cy="46" r="30" fill="url(#lamp-light)" class="room-glow show-glow" />
+      <path class="line-metal" d="M145 50v11M141 61h8" stroke-width="2" />
+      <path class="fill-shade" d="M140 40h10l4 11h-18z" />
+      <path d="M140 40h10l4 11h-18z" fill="#ffc53d" class="room-glow show-glow" />
+    </g>
+
+    <!-- Giường đơn, nhìn ngang -->
+    <g id="part-single-bed">
+      <rect class="fill-wood" x="125" y="48" width="4" height="32" rx="2" />
+      <path class="line-wood" d="M62 72v8" stroke-width="3" />
+      <rect class="fill-wood" x="58" y="66" width="70" height="7" rx="2" />
+      <rect class="fill-sheet" x="60" y="57" width="66" height="10" rx="3" />
+      <rect class="fill-sheet" x="106" y="50" width="18" height="9" rx="4" />
+      <g class="show-night">
+        <circle cx="112" cy="48" r="6.5" fill="#ffd8bf" />
+        <path d="M105.5 47a6.5 6.5 0 0 1 13 0q-6-3-13 0z" fill="#613400" />
+        <path d="M109 50q1.5 1.5 3 0" fill="none" stroke="#613400" stroke-linecap="round" />
+        <path class="fill-accent" d="M62 60q6-10 18-9 14-5 26 3v8H62z" />
+      </g>
+      <path class="fill-accent" d="M58 60q0-4 4-4h40q4 0 4 4v10H58z" />
+    </g>
+
+    <!-- Giường đôi lớn, nhìn chính diện (2 gối) -->
+    <g id="part-king-bed">
+      <path class="line-wood" d="M82 76v6M130 76v6" stroke-width="3" />
+      <rect class="fill-sheet" x="79" y="51" width="54" height="12" rx="2" />
+      <rect class="fill-sheet line-wall" x="82" y="44" width="22" height="12" rx="4" />
+      <rect class="fill-sheet line-wall" x="108" y="44" width="22" height="12" rx="4" />
+      <g class="show-night">
+        <circle cx="93" cy="50" r="6.5" fill="#ffd8bf" />
+        <path d="M86.5 49a6.5 6.5 0 0 1 13 0q-6-4-13 0z" fill="#613400" />
+        <path d="M89 51q1.2 1.2 2.4 0M94.6 51q1.2 1.2 2.4 0" fill="none" stroke="#613400" stroke-width="0.8" stroke-linecap="round" />
+      </g>
+      <path class="fill-accent" d="M77 60q0-4 4-4h50q4 0 4 4v18H77z" />
+      <path class="fill-sheet" d="M77 60q0-4 4-4h50q4 0 4 4v2H77z" />
+      <path class="fill-metal" d="M77 69h58v5H77z" />
+    </g>
+
+    <!-- Cửa sổ vòm -->
+    <g id="part-arch-window">
+      <path class="fill-metal" d="M3 60V28a13 13 0 0 1 26 0v32z" />
+      <path class="fill-sky" d="M5 58V28a11 11 0 0 1 22 0v30z" />
+      <circle class="show-day" cx="16" cy="30" r="4" fill="#ffc53d" />
+      <use href="#part-moon" x="16" y="30" />
+      <svg x="5" y="42" width="22" height="16" viewBox="0 0 80 30" preserveAspectRatio="xMidYMax slice"><use href="#part-scenery" /></svg>
+      <path class="line-metal" d="M16 17v41M5 38h22" />
+    </g>
+  </defs>
+
+  <!-- STANDARD: phòng nhỏ gọn – cửa sổ bé, một giường đơn, tường trơn -->
+  <symbol id="room-standard" viewBox="0 0 160 90">
+    <use href="#part-base" />
+    <rect class="fill-trim" x="22" y="20" width="28" height="26" rx="1" />
+    <rect class="fill-sky" x="24" y="22" width="24" height="22" />
+    <circle class="show-day" cx="42" cy="31" r="2.5" fill="#ffc53d" />
+    <use href="#part-moon" x="36" y="35" />
+    <svg x="24" y="33" width="24" height="11" viewBox="0 0 80 30" preserveAspectRatio="xMidYMax slice"><use href="#part-scenery" /></svg>
+    <path class="line-trim" d="M36 22v22" />
+    <rect class="fill-accent" x="21" y="19" width="30" height="8" />
+    <use href="#part-single-bed" transform="translate(16 16) scale(0.8)" />
+    <use href="#part-lamp" transform="translate(16 16) scale(0.8)" />
+  </symbol>
+
+  <!-- VIP: cửa kính sát sàn, giường đôi, hai đèn, tranh, thảm -->
+  <symbol id="room-vip" viewBox="0 0 160 90">
+    <use href="#part-base" />
+    <rect class="fill-metal" x="5" y="8" width="46" height="62" />
+    <rect class="fill-sky" x="7" y="10" width="42" height="58" />
+    <circle class="show-day" cx="36" cy="20" r="4" fill="#ffc53d" />
+    <use href="#part-moon" x="34" y="20" />
+    <svg x="7" y="36" width="42" height="32" viewBox="0 0 80 30" preserveAspectRatio="xMidYMax slice"><use href="#part-scenery" /></svg>
+    <path class="line-metal" d="M28 10v58" />
+    <path class="fill-accent" d="M3 8h9q1 34-3 62H3zM53 8h-9q-1 34 3 62h6z" />
+    <!-- Tranh và đầu giường bọc nệm -->
+    <rect class="fill-metal" x="89" y="6" width="34" height="19" />
+    <rect class="fill-sheet" x="91" y="8" width="30" height="15" />
+    <path class="fill-accent" d="M91 23l9-9 6 6 5-4 10 7z" />
+    <rect class="fill-wood" x="75" y="30" width="62" height="46" rx="4" />
+    <path class="line-wall faint-40" d="M87.5 32v20M100 32v20M112.5 32v20M125 32v20" />
+    <ellipse class="fill-trim faint-60" cx="106" cy="82" rx="50" ry="6" />
+    <use href="#part-lamp" x="-78" />
+    <use href="#part-lamp" x="2" />
+    <use href="#part-king-bed" />
+  </symbol>
+
+  <!-- PRESIDENT: bố cục đối xứng như cung điện – giường màn che đội vương miện,
+       hai cửa vòm, sàn đá ca-rô, chi tiết mạ vàng -->
+  <symbol id="room-president" viewBox="0 0 160 90">
+    <use href="#part-base" />
+    <path class="fill-accent faint-20" d="M0 70h20l-6 10h-14zM40 70h20l-3 10h-23zM80 70h20l3 10h-23zM120 70h20l9 10h-23zM14 80h20l-6 10h-22zM57 80h23v10h-26zM103 80h23l6 10h-26zM149 80h11v10h-5z" />
+    <path class="line-metal" d="M0 4h160M0 69h160" stroke-width="2" />
+    <use href="#part-arch-window" />
+    <use href="#part-arch-window" x="128" />
+    <use href="#part-lamp" x="-105" />
+    <use href="#part-lamp" x="-25" />
+    <!-- Nền trong màn, đầu giường mạ vàng -->
+    <rect class="fill-accent faint-35" x="50" y="20" width="60" height="56" />
+    <path class="fill-metal" d="M54 76V42q0-6 8-6 4-9 18-9t18 9q8 0 8 6v34z" />
+    <path class="fill-wood" d="M58 76V44q0-4 7-4 4-9 15-9t15 9q7 0 7 4v32z" />
+    <use href="#part-king-bed" x="-26" />
+    <!-- Màn hai bên, diềm và vương miện -->
+    <path class="fill-accent" d="M47 20h17q-1 22-11 32 3 14 1 28h-7zM113 20H96q1 22 11 32-3 14-1 28h7z" />
+    <path class="line-metal" d="M47 52h8M105 52h8" stroke-width="2.5" />
+    <path class="fill-accent" d="M45 17h70v7q-5 6-10 0-5 6-10 0-5 6-10 0-5 6-10 0-5 6-10 0-5 6-10 0-5 6-10 0z" />
+    <rect class="fill-metal" x="43" y="15" width="74" height="4" rx="2" />
+    <path class="fill-metal" d="M70 15l-2-10 7 5 5-8 5 8 7-5-2 10z" />
+  </symbol>
+
+  <!-- ===== Mặt bằng nhìn từ trên xuống (khung 400 × 320) =====
+       Ba kiểu mặt bằng dùng chung cho tám loại, xem thuộc tính plan trong room-types.js.
+       Cửa sổ luôn ở phía trên, hành lang luôn ở phía dưới. -->
+  <defs>
+    <!-- Cảnh bên ngoài nhìn từ trên xuống -->
+    <g id="outside-sea">
+      <rect width="400" height="62" fill="#5cbfe3" />
+      <path d="M0 46q50-7 100 0t100 0 100 0 100 0v16H0z" fill="#f3e0b5" stroke="#fff" stroke-width="4" />
+      <path d="M20 14h40M110 30h50M190 12h36M300 34h44M300 12h30" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.8" />
+      <path d="M62 34q16-12 38 0-22 12-38 0z" fill="#fff" stroke="#8c5a3c" stroke-width="2" />
+    </g>
+    <g id="outside-garden">
+      <rect width="400" height="62" fill="#b7e08a" />
+      <path d="M0 48q90-26 200-8t200-12" fill="none" stroke="#f3e0b5" stroke-width="9" />
+      <g fill="#52a82e"><circle cx="30" cy="18" r="13" /><circle cx="104" cy="14" r="11" /><circle cx="300" cy="14" r="12" /><circle cx="200" cy="14" r="10" /></g>
+      <g fill="#73c548"><circle cx="66" cy="20" r="10" /><circle cx="336" cy="14" r="10" /><circle cx="262" cy="18" r="8" /></g>
+    </g>
+
+    <!-- Đồ nội thất nhìn từ trên xuống -->
+    <g id="top-king-bed">
+      <rect class="fill-sheet" width="92" height="84" rx="3" />
+      <rect class="fill-wood" width="7" height="84" rx="2" />
+      <rect x="11" y="7" width="19" height="32" rx="5" fill="#f0f0f0" stroke="#d9d9d9" />
+      <rect x="11" y="45" width="19" height="32" rx="5" fill="#f0f0f0" stroke="#d9d9d9" />
+      <path class="fill-accent" d="M36 0h53q3 0 3 3v78q0 3-3 3H36z" />
+      <path d="M36 0h8v84h-8z" fill="#fff" opacity="0.55" />
+    </g>
+    <g id="top-stand">
+      <rect class="fill-wood" width="22" height="20" rx="2" />
+      <circle cx="11" cy="10" r="7" fill="#fff1b8" stroke="#ffc53d" />
+    </g>
+    <g id="top-chair">
+      <rect class="fill-accent" x="-9" y="-9" width="18" height="18" rx="5" />
+      <path d="M-6 6H6" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.7" />
+    </g>
+    <g id="top-armchair">
+      <rect class="fill-accent" x="-15" y="-15" width="30" height="30" rx="7" />
+      <rect x="-9" y="-13" width="18" height="20" rx="4" fill="#fff" opacity="0.5" />
+    </g>
+    <g id="top-toilet" fill="#fff" stroke="#a6b4c2">
+      <rect x="-10" y="-12" width="20" height="8" rx="2" /><ellipse cy="4" rx="8" ry="10" />
+    </g>
+    <g id="top-sink" fill="#fff" stroke="#a6b4c2">
+      <rect x="-14" y="-9" width="28" height="18" rx="2" /><ellipse cy="1" rx="9" ry="5" fill="#d6eefa" />
+    </g>
+    <g id="top-shower" stroke="#a6b4c2">
+      <rect width="34" height="34" fill="#d6eefa" /><path d="M0 0l34 34M34 0L0 34" opacity="0.6" /><circle cx="17" cy="17" r="4" fill="#fff" />
+    </g>
+    <!-- Cửa ra vào rộng 36, mở vào trong; gốc tọa độ ở bản lề -->
+    <g id="top-door">
+      <rect y="-4" width="36" height="8" fill="#fff" />
+      <path d="M0-36a36 36 0 0 1 36 36" fill="none" stroke="#8c8c8c" stroke-dasharray="3 3" />
+      <path d="M0 0v-36" stroke="#595959" stroke-width="3" />
+    </g>
+  </defs>
+
+  <symbol id="plan-standard" viewBox="0 0 400 320">
+    <rect class="fill-floor" x="117" y="62" width="166" height="234" />
+    <rect x="117" y="212" width="80" height="84" fill="#eef5fa" />
+    <!-- Giường đơn, tủ đèn -->
+    <rect class="fill-sheet" x="121" y="108" width="92" height="46" rx="3" />
+    <rect class="fill-wood" x="121" y="108" width="6" height="46" rx="2" />
+    <rect x="131" y="115" width="18" height="32" rx="5" fill="#f0f0f0" stroke="#d9d9d9" />
+    <path class="fill-accent" d="M156 108h54q3 0 3 3v40q0 3-3 3h-54z" />
+    <use href="#top-stand" x="121" y="84" />
+    <!-- Bàn làm việc, tủ quần áo -->
+    <rect class="fill-wood" x="254" y="86" width="26" height="62" rx="2" />
+    <rect x="259" y="118" width="13" height="20" rx="1" fill="#595959" />
+    <use href="#top-chair" transform="translate(242 128) rotate(90)" />
+    <rect class="fill-wood" x="256" y="172" width="24" height="48" />
+    <!-- Phòng tắm -->
+    <use href="#top-shower" x="120" y="259" />
+    <use href="#top-toilet" x="137" y="229" /><use href="#top-sink" x="176" y="283" />
+    <!-- Tường: nét đậm; cửa sổ: nét xanh -->
+    <path d="M117 212h80v18M197 262v34" fill="none" stroke="#434343" stroke-width="4" />
+    <rect x="117" y="62" width="166" height="234" fill="none" stroke="#434343" stroke-width="7" />
+    <path d="M165 62h70" stroke="#fff" stroke-width="7" /><path d="M165 62h70" stroke="#12808a" stroke-width="3" />
+    <use href="#top-door" x="226" y="296" />
+    <!-- Ban đêm: phủ tối rồi bật đèn; thẻ svg con cắt phần ánh sáng tràn ra ngoài tường -->
+    <rect class="dusk-45" x="113" y="58" width="174" height="242" fill="#141a38" />
+    <svg x="117" y="62" width="166" height="234" viewBox="117 62 166 234"><circle class="show-night" cx="132" cy="94" r="60" fill="url(#lamp-light)" /></svg>
+  </symbol>
+
+  <symbol id="plan-vip" viewBox="0 0 400 320">
+    <rect class="fill-floor" x="74" y="62" width="252" height="234" />
+    <rect x="74" y="208" width="106" height="88" fill="#eef5fa" />
+    <rect x="112" y="80" width="84" height="120" rx="4" fill="#fff" opacity="0.35" />
+    <use href="#top-king-bed" x="78" y="98" />
+    <use href="#top-stand" x="78" y="75" /><use href="#top-stand" x="78" y="185" />
+    <!-- Hai ghế bành và bàn tròn cạnh cửa kính -->
+    <circle class="fill-wood" cx="262" cy="94" r="14" />
+    <use href="#top-armchair" transform="translate(230 94) rotate(90)" />
+    <use href="#top-armchair" transform="translate(294 94) rotate(-90)" />
+    <!-- TV, bàn làm việc, tủ quần áo -->
+    <rect x="314" y="126" width="9" height="48" fill="#262626" />
+    <rect class="fill-wood" x="297" y="190" width="26" height="58" rx="2" />
+    <rect x="302" y="219" width="13" height="20" rx="1" fill="#595959" />
+    <use href="#top-chair" transform="translate(284 228) rotate(90)" />
+    <rect class="fill-wood" x="183" y="216" width="22" height="72" />
+    <!-- Phòng tắm: bồn tắm, vòi sen, bồn cầu, bồn rửa -->
+    <rect x="79" y="262" width="62" height="29" rx="13" fill="#fff" stroke="#a6b4c2" />
+    <rect x="85" y="267" width="50" height="19" rx="9" fill="#d6eefa" />
+    <use href="#top-shower" x="78" y="212" /><use href="#top-toilet" x="160" y="276" />
+    <use href="#top-sink" x="130" y="220" />
+    <!-- Tường và cửa sổ -->
+    <path d="M74 208h76M180 208v88" fill="none" stroke="#434343" stroke-width="4" />
+    <rect x="74" y="62" width="252" height="234" fill="none" stroke="#434343" stroke-width="7" />
+    <path d="M92 62h216" stroke="#fff" stroke-width="7" /><path d="M92 62h216" stroke="#12808a" stroke-width="3" />
+    <use href="#top-door" x="226" y="296" />
+    <rect class="dusk-45" x="70" y="58" width="260" height="242" fill="#141a38" />
+    <svg x="74" y="62" width="252" height="234" viewBox="74 62 252 234"><g class="show-night" fill="url(#lamp-light)"><circle cx="89" cy="85" r="60" /><circle cx="89" cy="195" r="60" /></g></svg>
+  </symbol>
+
+  <symbol id="plan-president" viewBox="0 0 400 320">
+    <rect class="fill-floor" x="10" y="62" width="380" height="234" />
+    <rect x="10" y="208" width="186" height="88" fill="#eef5fa" />
+    <!-- Phòng ngủ: giường màn che bốn cột, bàn trang điểm -->
+    <rect class="fill-accent faint-15" x="44" y="78" width="92" height="118" rx="4" />
+    <use href="#top-king-bed" x="14" y="92" />
+    <use href="#top-stand" x="14" y="69" /><use href="#top-stand" x="14" y="179" />
+    <rect class="line-metal" x="14" y="92" width="92" height="84" fill="none" stroke-width="3" />
+    <g class="fill-metal"><circle cx="16" cy="94" r="4" /><circle cx="104" cy="94" r="4" /><circle cx="16" cy="174" r="4" /><circle cx="104" cy="174" r="4" /></g>
+    <rect class="fill-wood" x="176" y="74" width="18" height="56" rx="2" />
+    <use href="#top-chair" transform="translate(162 108) rotate(90)" />
+    <!-- Phòng khách: sofa góc, bàn trà, ghế bành, TV -->
+    <rect class="fill-accent faint-15" x="246" y="82" width="106" height="90" rx="4" />
+    <path class="fill-accent" d="M286 70h94q6 0 6 6v98q0 6-6 6h-18q-6 0-6-6v-74h-70q-6 0-6-6V76q0-6 6-6z" />
+    <path d="M288 78h60M378 106v64" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.4" />
+    <rect class="fill-metal" x="300" y="114" width="36" height="38" rx="4" />
+    <rect x="304" y="118" width="28" height="30" rx="2" fill="#fff" opacity="0.6" />
+    <use href="#top-armchair" transform="translate(262 156) rotate(60)" />
+    <rect x="199" y="92" width="8" height="52" fill="#262626" />
+    <!-- Bàn ăn bốn ghế, quầy bar -->
+    <use href="#top-chair" transform="translate(300 195) rotate(180)" /><use href="#top-chair" transform="translate(300 261)" />
+    <use href="#top-chair" transform="translate(267 228) rotate(90)" /><use href="#top-chair" transform="translate(333 228) rotate(-90)" />
+    <circle class="fill-wood" cx="300" cy="228" r="23" />
+    <rect class="fill-wood" x="362" y="200" width="24" height="72" rx="2" />
+    <g fill="#fff" opacity="0.8"><circle cx="374" cy="212" r="4" /><circle cx="374" cy="260" r="4" /></g>
+    <!-- Phòng tắm: bồn sục, vòi sen, bồn cầu, hai bồn rửa -->
+    <circle cx="48" cy="254" r="32" fill="#fff" stroke="#a6b4c2" /><circle cx="48" cy="254" r="25" fill="#a9dcf2" />
+    <g fill="#fff"><circle cx="38" cy="246" r="3" /><circle cx="56" cy="242" r="2" /><circle cx="60" cy="260" r="3" /><circle cx="42" cy="266" r="2" /></g>
+    <use href="#top-shower" x="158" y="212" /><use href="#top-toilet" transform="translate(178 274) rotate(90)" />
+    <use href="#top-sink" x="104" y="283" /><use href="#top-sink" x="134" y="283" />
+    <!-- Tường và cửa sổ -->
+    <path d="M10 208h106M148 208h48M196 62v86M196 188v108" fill="none" stroke="#434343" stroke-width="4" />
+    <rect x="10" y="62" width="380" height="234" fill="none" stroke="#434343" stroke-width="7" />
+    <path d="M28 62h150M214 62h158" stroke="#fff" stroke-width="7" /><path d="M28 62h150M214 62h158" stroke="#12808a" stroke-width="3" />
+    <use href="#top-door" x="212" y="296" />
+    <rect class="dusk-45" x="6" y="58" width="388" height="242" fill="#141a38" />
+    <svg x="10" y="62" width="380" height="234" viewBox="10 62 380 234"><g class="show-night" fill="url(#lamp-light)"><circle cx="25" cy="79" r="60" /><circle cx="25" cy="189" r="60" /><circle cx="318" cy="133" r="70" /><circle cx="300" cy="228" r="50" /></g></svg>
+  </symbol>
+</svg>
+
 
 <!-- ================================================================
      HEADER & NAVIGATION
@@ -16,15 +348,25 @@
      Dùng data-view để JS xác định view nào cần hiện
      ================================================================ -->
 <header class="app-header">
-  <!-- Logo khách sạn -->
-  <div class="header-logo">LUXE<span>STAY</span> Hotel</div>
+  <div class="header-inner">
+    <!-- Logo khách sạn -->
+    <div class="header-logo">
+      <svg class="icon" aria-hidden="true"><use href="#icon-hotel"></use></svg>
+      LuxeStay
+    </div>
 
-  <!-- Điều hướng giữa Client View và Admin Dashboard -->
-  <nav>
-    <!-- data-view khớp với id="view-client" / id="view-admin" trong JS -->
-    <a href="#" data-view="client" class="active">🏨 Đặt Phòng</a>
-    <a href="#" data-view="admin">📊 Quản Trị</a>
-  </nav>
+    <!-- Điều hướng giữa Client View và Admin Dashboard -->
+    <nav>
+      <ul>
+        <!-- data-view khớp với id="view-client" / id="view-admin" trong JS -->
+        <li><a href="#" data-view="client" class="active"><svg class="icon" aria-hidden="true"><use href="#icon-home"></use></svg> Trang chủ</a></li>
+        <li><a href="#quan-tri" data-view="admin"><svg class="icon" aria-hidden="true"><use href="#icon-chart"></use></svg> Quản trị</a></li>
+      </ul>
+    </nav>
+
+    <!-- Mở trang đặt phòng. Ẩn khi ở Quản trị -->
+    <a href="#dat-phong" class="btn btn-primary header-cta">Đặt ngay</a>
+  </div>
 </header>
 
 
@@ -34,165 +376,398 @@
 <main class="app-body">
 
   <!-- ============================================================
-       CLIENT VIEW – id="view-client"
-       Khách hàng xem sơ đồ phòng và đặt phòng tại đây.
+       TRANG CHỦ – id="view-client"
+       Phim mở đầu và tám loại phòng. Đặt phòng nằm ở #view-booking.
        ============================================================ -->
   <section id="view-client" class="view-section active">
 
-    <!-- Hero banner -->
-    <div class="hero">
-      <h1>🌟 Chào mừng đến LuxeStay</h1>
-      <p>Khách sạn 5 sao – Chọn phòng và đặt ngay hôm nay</p>
+    <!-- Phim mở đầu. Cuộn nhẹ: phim thu về .film-slot hoặc mở toàn màn hình (film.js).
+         <span class="mask"><span>: lớp mặt nạ và chữ trồi lên bên trong (motion.css, A04) -->
+    <div class="film" id="film">
+      <div class="film-stage">
+        <div class="hero">
+          <h1>
+            <span class="hero-top">
+              <span class="hero-phrase">
+                <span class="hero-pale"><span class="mask"><span>Sống</span></span></span>
+                <span class="hero-over"><span class="mask"><span>chậm lại chút</span></span></span>
+              </span>
+              <button type="button" class="film-slot" aria-label="Mở phim toàn màn hình"></button>
+            </span>
+            <span class="hero-mid">
+              <img class="hero-wide-photo" src="assets/images/san-hien.jpg" alt="Những sân hiên trắng trên vách đá nhìn ra biển" />
+              <span class="hero-pale"><span class="mask"><span>Chạm</span></span></span>
+            </span>
+            <span class="hero-main"><span class="mask"><span>Cánh cửa thiên đường</span></span></span>
+          </h1>
+        </div>
+
+        <!-- loop = lặp mãi. muted = trình duyệt chỉ cho tự phát khi tắt tiếng.
+             poster = ảnh hiện trước khi phim tải xong -->
+        <video class="film-video" muted loop playsinline preload="auto" tabindex="-1" aria-hidden="true"
+          poster="assets/images/phim.jpg" src="assets/video/phim.webm"></video>
+
+        <div class="film-title">
+          <div class="film-logo">LuxeStay</div>
+          <p class="scroll-cue">Cuộn xuống để bắt đầu</p>
+        </div>
+
+        <!-- Loa đi theo con trỏ, bấm để bật hoặc tắt tiếng -->
+        <button type="button" class="sound" aria-label="Bật tiếng">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#icon-sound" />
+            <path class="sound-waves" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" />
+            <path class="sound-cross" d="M16 9.5l5 5M21 9.5l-5 5" />
+          </svg>
+        </button>
+      </div>
     </div>
 
-    <!-- Layout 2 cột: sơ đồ phòng (trái) + form đặt phòng (phải) -->
-    <div class="client-layout">
+    <div class="wrap intro">
+      <p class="prose" data-reveal="words">
+        Hai mươi tám phòng trên bốn tầng, dãy nhìn thẳng ra biển, dãy nép bên vườn.
+        Bạn chỉ cần nói mình muốn gì, LuxeStay sẽ chọn giúp căn phòng hợp nhất.
+      </p>
+    </div>
 
-      <!-- CỘT TRÁI: Sơ đồ phòng + Gợi ý liền kề -->
+    <!-- Tám loại phòng kèm giá – renderTierCards() trong tier-page.js vẽ các thẻ từ ROOM_TYPES -->
+    <div class="tiers">
+      <div class="wrap">
+        <div class="section-title">
+          <span>loại phòng</span>
+          <h2 data-reveal="words">Tám kiểu nghỉ ngơi</h2>
+        </div>
+        <div class="tier-list" id="tier-list"></div>
+      </div>
+    </div>
+
+    <!-- Video biển: đứng yên như ảnh → tự mở toàn màn hình → cuộn tiếp thì tự thu nhỏ (film.js) -->
+    <div class="expand" id="sea">
+      <div class="expand-stage">
+        <!-- Câu chuyện nằm bên phải, video mở lớn sẽ phủ lên -->
+        <div class="sea-story">
+          <h2><span data-reveal="words">Theo tiếng gọi</span> <span data-reveal="words">đại dương.</span></h2>
+          <p class="prose" data-reveal="fade">
+            Có những hành trình không cần điểm đến, chỉ cần một tâm hồn khao khát tự do.
+          </p>
+          <p class="prose" data-reveal="fade">
+            Để LuxeStay đưa bạn ra khơi trên những chiếc du thuyền, đón làn gió mang hương biển,
+            đắm mình trong sắc xanh bất tận và nhấp một ngụm vang khi hoàng hôn buông xuống.
+          </p>
+          <p class="prose" data-reveal="fade">
+            Ở nơi đất trời giao hòa, hãy để mọi bộn bề trôi theo con sóng, để thời gian thuộc về riêng bạn.
+          </p>
+          <p class="prose" data-reveal="fade">
+            Và để đại dương viết tiếp câu chuyện của những ngày đáng nhớ.
+          </p>
+        </div>
+
+        <!-- poster là khung hình đầu của video, nên lúc chuyển từ ảnh sang video không bị giật -->
+        <video muted loop playsinline preload="metadata" aria-label="Du thuyền chạy trên mặt biển xanh"
+          poster="assets/images/video_2.jpg" src="assets/video/video_2.webm"></video>
+
+        <!-- Nhạc nền của video, dài hơn video nên lặp riêng. preload="none" = bật tiếng mới tải -->
+        <audio loop preload="none" src="assets/audio/audio_2.mp3"></audio>
+
+        <p class="scroll-cue">Cuộn xuống để đi tiếp</p>
+
+        <button type="button" class="sound" aria-label="Bật tiếng">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#icon-sound" />
+            <path class="sound-waves" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" />
+            <path class="sound-cross" d="M16 9.5l5 5M21 9.5l-5 5" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Ảnh khách sạn: cuộn tới thì tự mở toàn màn hình và thành bộ ảnh bấm qua lại (slides.js) -->
+    <div class="expand" id="invite">
+      <div class="expand-stage">
+        <div class="slides">
+          <img class="is-current" src="assets/images/khach-san.jpg" alt="Khách sạn màu trắng trên vách đá, nhìn ra biển" />
+          <img loading="lazy" src="assets/images/vip-mo-dau.jpg" alt="Hai chiếc ghế trên sân hiên trắng cạnh giàn hoa giấy" />
+          <img loading="lazy" src="assets/images/tong-thong-mo-dau.jpg" alt="Sân thượng lát đá nhìn ra vịnh lúc nắng sớm" />
+          <img loading="lazy" src="assets/images/vip-2.jpg" alt="Ghế bành cạnh cửa kính nhìn xuống thành phố" />
+          <img loading="lazy" src="assets/images/hoang-hon.jpg" alt="Thị trấn trên sườn núi lên đèn lúc chạng vạng" />
+        </div>
+
+        <!-- Nửa trái bấm về ảnh trước, nửa phải bấm sang ảnh sau -->
+        <button type="button" class="slide-half slide-prev" aria-label="Ảnh trước"></button>
+        <button type="button" class="slide-half slide-next" aria-label="Ảnh sau"></button>
+        <span class="slide-pill" aria-hidden="true"></span>
+
+        <div class="home-cta">
+          <h2>Bước vào xem thử</h2>
+          <span class="slide-count" aria-live="polite">01 / 05</span>
+          <a class="btn btn-primary btn-arrow" href="#dat-phong">Xem phòng trống</a>
+        </div>
+      </div>
+    </div>
+
+  </section><!-- end #view-client -->
+
+
+  <!-- ============================================================
+       TRANG ĐẶT PHÒNG – id="view-booking", địa chỉ #dat-phong
+       Chọn khách và ngày → lọc → chọn phòng được gợi ý → điền thông tin trong giỏ phòng.
+       ============================================================ -->
+  <section id="view-booking" class="view-section">
+
+    <!-- Ảnh lớn và khung thông tin -->
+    <div class="book-banner">
+      <div class="wrap">
+        <div class="book-about">
+          <h1>LuxeStay</h1>
+          <p><svg class="icon" aria-hidden="true"><use href="#icon-hotel"></use></svg> 28 phòng, 8 loại, trên 4 tầng</p>
+          <p><svg class="icon" aria-hidden="true"><use href="#icon-window"></use></svg> Dãy A nhìn thẳng ra biển, dãy B cạnh vườn</p>
+          <p><svg class="icon" aria-hidden="true"><use href="#icon-price"></use></svg> Từ 800.000 VNĐ/đêm</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap client-layout" id="booking">
+
+      <!-- CỘT TRÁI: ngày ở, bộ lọc, phòng gợi ý -->
       <div>
 
-        <!-- Sơ đồ phòng -->
-        <div class="card">
-          <div class="card-head">🏢 Sơ Đồ Phòng – Click Phòng Trống Để Chọn</div>
-          <div class="card-body">
+        <!-- Thanh chọn khách và ngày – booking.js -->
+        <div class="stay-bar" id="stay-bar">
+          <button type="button" class="stay-cell" data-panel="guests" aria-expanded="false">
+            <svg class="icon" aria-hidden="true"><use href="#icon-user"></use></svg>
+            <span><b>Khách</b><span id="stay-guests"></span></span>
+          </button>
+          <button type="button" class="stay-cell" data-panel="dates" data-pick="in" aria-expanded="false">
+            <svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg>
+            <span><b>Nhận phòng</b><span id="stay-in"></span></span>
+          </button>
+          <button type="button" class="stay-cell" data-panel="dates" data-pick="out" aria-expanded="false">
+            <svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg>
+            <span><b>Trả phòng</b><span id="stay-out"></span></span>
+          </button>
 
-            <!-- Chú thích màu -->
-            <div class="legend">
-              <div class="legend-item">
-                <div class="legend-box" style="background:var(--avail-bg);border-color:var(--avail-border)"></div>
-                <span>Phòng trống</span>
-              </div>
-              <div class="legend-item">
-                <div class="legend-box" style="background:var(--booked-bg);border-color:var(--booked-border)"></div>
-                <span>Đã đặt</span>
-              </div>
-              <div class="legend-item">
-                <div class="legend-box" style="background:var(--highlight-bg);border-color:var(--highlight-border)"></div>
-                <span>Được gợi ý</span>
-              </div>
+          <!-- Bảng chọn số khách -->
+          <div class="stay-panel" id="panel-guests" hidden>
+            <div class="guest-row">
+              <span>Người lớn</span>
+              <button type="button" data-guest="adults" data-step="-1" aria-label="Bớt người lớn">−</button>
+              <output id="count-adults"></output>
+              <button type="button" data-guest="adults" data-step="1" aria-label="Thêm người lớn">+</button>
             </div>
-
-            <!-- UI-02: renderHotelMap() sẽ điền nội dung vào đây -->
-            <div id="hotel-map"></div>
-
+            <div class="guest-row">
+              <span>Trẻ em</span>
+              <button type="button" data-guest="children" data-step="-1" aria-label="Bớt trẻ em">−</button>
+              <output id="count-children"></output>
+              <button type="button" data-guest="children" data-step="1" aria-label="Thêm trẻ em">+</button>
+            </div>
           </div>
+
+          <!-- Lịch – renderCalendar() vẽ các tháng vào đây -->
+          <div class="stay-panel" id="panel-dates" hidden>
+            <div class="calendar-head">
+              <button type="button" id="btn-month-prev" aria-label="Tháng trước">‹</button>
+              <span id="calendar-hint" role="status"></span>
+              <button type="button" id="btn-month-next" aria-label="Tháng sau">›</button>
+            </div>
+            <div id="calendar-months"></div>
+            <p class="calendar-note"><s>15</s> Ngày gạch ngang đã hết phòng</p>
+          </div>
+
+          <!-- ADM-03: mã giới thiệu. form="booking-form" để ô này vẫn thuộc form bên phải -->
+          <details class="stay-code">
+            <summary>Mã giới thiệu</summary>
+            <div class="form-row">
+              <label for="inp-ref-id">Mã người giới thiệu</label>
+              <input type="text" id="inp-ref-id" form="booking-form" placeholder="Ví dụ CUS-001" autocomplete="off" aria-describedby="inp-ref-id-error ref-hint" />
+              <small class="field-error" id="inp-ref-id-error" role="alert"></small>
+              <small class="form-hint" id="ref-hint" role="status"></small>
+            </div>
+          </details>
         </div>
 
-        <!-- LOG-03: Gợi ý phòng liền kề -->
-        <div class="card">
-          <div class="card-head">🔍 Gợi Ý Phòng Liền Kề</div>
-          <div class="card-body">
-            <!-- Hàng form 2 cột: tầng và số phòng -->
-            <div class="form-row-inline">
-              <div class="form-row">
-                <label>Chọn tầng (1–3)</label>
-                <input type="number" id="inp-floor" min="1" max="3" value="1" />
-              </div>
-              <div class="form-row">
-                <label>Số phòng liền kề</label>
-                <input type="number" id="inp-qty" min="1" max="5" value="2" />
-              </div>
-            </div>
-
-            <!-- Nút gợi ý – sự kiện gắn trong app.js -->
-            <button id="btn-suggest" class="btn btn-outline btn-block">
-              🔍 Tìm Phòng Liền Kề
-            </button>
-
-            <!-- Kết quả gợi ý – renderAdjacentRooms() cập nhật vào đây -->
-            <div id="suggest-result"></div>
+        <!-- Bộ lọc – room-filter.js. Đổi ô nào thì danh sách bên dưới lọc lại ngay -->
+        <form id="room-filter" aria-label="Lọc phòng">
+          <div class="form-row">
+            <label for="flt-type">Loại phòng</label>
+            <select id="flt-type"><option value="">Tất cả</option></select>
           </div>
+          <div class="form-row">
+            <label for="flt-price">Giá mỗi phòng</label>
+            <select id="flt-price">
+              <option value="0">Không giới hạn</option>
+              <option value="1000000">Dưới 1 triệu/đêm</option>
+              <option value="2000000">Dưới 2 triệu/đêm</option>
+              <option value="3000000">Dưới 3 triệu/đêm</option>
+              <option value="4000000">Dưới 4 triệu/đêm</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="flt-wing">Hướng nhìn</label>
+            <select id="flt-wing"><option value="">Tất cả</option></select>
+          </div>
+          <div class="form-row">
+            <label for="flt-outdoor">Ngoài trời</label>
+            <select id="flt-outdoor">
+              <option value="">Không yêu cầu</option>
+              <option value="balcony">Có ban công</option>
+              <option value="terrace">Có sân hiên riêng</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="flt-quantity">Số phòng</label>
+            <!-- data-adults: số người lớn tối thiểu, limitQuantity() khóa lựa chọn chưa đủ người -->
+            <select id="flt-quantity">
+              <option value="1" data-adults="1">1 phòng</option>
+              <option value="2" data-adults="2">2 phòng cạnh nhau</option>
+              <option value="3" data-adults="3">3 phòng cạnh nhau</option>
+              <option value="4" data-adults="4">4 phòng cạnh nhau</option>
+              <option value="mix" data-adults="2">Tự ghép nhiều phòng</option>
+            </select>
+          </div>
+          <button type="reset" class="btn">Xóa bộ lọc</button>
+        </form>
+
+        <div class="book-head">
+          <h2>Phòng gợi ý cho bạn</h2>
+          <p id="offer-count" role="status"></p>
         </div>
+
+        <!-- renderOffers() vẽ các thẻ gợi ý vào đây -->
+        <div id="offer-list"></div>
+
+        <!-- Màn hình hẹp: giỏ phòng nằm dưới danh sách nên có thanh tóm tắt bám đáy màn hình -->
+        <button type="button" id="cart-bar" hidden><span></span><b>Xem giỏ phòng</b></button>
 
       </div><!-- end CỘT TRÁI -->
 
 
-      <!-- CỘT PHẢI: Form đặt phòng -->
-      <div>
-        <div class="card">
-          <div class="card-head">📋 Form Đặt Phòng</div>
-          <div class="card-body">
+      <!-- CỘT PHẢI: giỏ phòng và form đặt phòng -->
+      <aside class="cart">
+        <h2 id="cart-title"></h2>
+        <p id="cart-stay"></p>
 
-            <!-- LOG-01: form với id để addEventListener("submit") trong app.js -->
-            <form id="booking-form">
-
-              <div class="form-row">
-                <label>Mã phòng (ví dụ: 101, 202, 305)</label>
-                <!-- id="inp-room-id": app.js đọc giá trị khi submit -->
-                <input type="text" id="inp-room-id" placeholder="Nhấp vào sơ đồ hoặc nhập tay..." />
-              </div>
-
-              <div class="form-row">
-                <label>Tên khách hàng</label>
-                <input type="text" id="inp-cust-name" placeholder="Nguyễn Văn A..." />
-              </div>
-
-              <div class="form-row">
-                <label>Số điện thoại</label>
-                <input type="tel" id="inp-cust-phone" placeholder="09xxxxxxxx" />
-              </div>
-
-              <div class="form-row">
-                <label>Mã người giới thiệu (không bắt buộc)</label>
-                <!-- ADM-03: nếu nhập mã CUS-xxx có đủ điểm → giảm 5% -->
-                <input type="text" id="inp-ref-id" placeholder="CUS-001, CUS-002, ..." />
-                <small style="color:var(--text-sub);font-size:12px">
-                  Từ 20 điểm giới thiệu → được giảm 5%
-                </small>
-              </div>
-
-              <!-- Thông báo lỗi – app.js gán textContent vào đây khi validate thất bại -->
-              <div id="form-error" class="form-error"></div>
-
-              <!-- Nút submit – type="submit" để bắt sự kiện "submit" của form -->
-              <button type="submit" class="btn btn-primary btn-block">
-                🔑 Đặt Phòng Ngay
-              </button>
-
-            </form><!-- end form#booking-form -->
-
-          </div>
+        <!-- renderCart() điền danh sách phòng đã chọn -->
+        <ul id="cart-list"></ul>
+        <div id="cart-total" hidden>
+          <div id="cart-discount"><span id="cart-discount-name"></span><span id="cart-discount-value"></span></div>
+          <div class="cart-sum"><span>Tổng cộng</span><strong id="cart-total-value"></strong></div>
         </div>
+        <div id="cart-warning" class="alert alert-warning" role="status"></div>
 
-        <!-- Thông tin giá theo loại phòng -->
-        <div class="card">
-          <div class="card-head">💰 Bảng Giá Phòng</div>
-          <div class="card-body">
-            <table>
-              <thead>
-                <tr>
-                  <th>Tầng</th>
-                  <th>Loại phòng</th>
-                  <th>Giá/đêm</th>
-                </tr>
-              </thead>
-              <tbody>
-                <!-- Bảng giá tĩnh – không cần JS render -->
-                <tr>
-                  <td>Tầng 1</td>
-                  <td><span class="tag tag-standard">Standard</span></td>
-                  <td>800.000 VNĐ</td>
-                </tr>
-                <tr>
-                  <td>Tầng 2</td>
-                  <td><span class="tag tag-vip">VIP</span></td>
-                  <td>1.500.000 VNĐ</td>
-                </tr>
-                <tr>
-                  <td>Tầng 3</td>
-                  <td><span class="tag tag-president">President</span></td>
-                  <td>3.000.000 VNĐ</td>
-                </tr>
-              </tbody>
-            </table>
+        <!-- LOG-01: form với id để addEventListener("submit") trong app.js -->
+        <!-- novalidate: tắt khung báo lỗi của trình duyệt, validate.js kiểm tra và ghi lỗi vào các thẻ .field-error -->
+        <form id="booking-form" autocomplete="off" novalidate>
+
+          <div class="form-row">
+            <label for="inp-room-id" class="required">Mã phòng</label>
+            <!-- Nhiều phòng thì cách nhau dấu phẩy: "A201, A202".
+                 readonly: chỉ đổi bằng nút Chọn bên trái hoặc nút Bỏ trong giỏ, không gõ tay -->
+            <input type="text" id="inp-room-id" placeholder="Chưa chọn phòng" readonly aria-describedby="inp-room-id-error" />
+            <small class="field-error" id="inp-room-id-error" role="alert"></small>
           </div>
-        </div>
 
-      </div><!-- end CỘT PHẢI -->
+          <div class="form-row">
+            <label for="inp-cust-name" class="required">Tên khách hàng</label>
+            <input type="text" id="inp-cust-name" placeholder="Nguyễn Văn A" maxlength="50" aria-describedby="inp-cust-name-error" />
+            <small class="field-error" id="inp-cust-name-error" role="alert"></small>
+          </div>
+
+          <div class="form-row">
+            <label for="inp-cust-phone" class="required">Số điện thoại</label>
+            <input type="tel" id="inp-cust-phone" placeholder="09xxxxxxxx" maxlength="16" aria-describedby="inp-cust-phone-error" />
+            <small class="field-error" id="inp-cust-phone-error" role="alert"></small>
+          </div>
+
+          <div class="form-row">
+            <label for="inp-cust-email" class="required">Email</label>
+            <input type="email" id="inp-cust-email" placeholder="ten@gmail.com" maxlength="100" aria-describedby="inp-cust-email-error" />
+            <small class="field-error" id="inp-cust-email-error" role="alert"></small>
+          </div>
+
+          <!-- Mã giảm giá theo hạng hoặc tặng riêng – loyalty.js -->
+          <div class="form-row">
+            <label for="inp-promo">Mã giảm giá</label>
+            <input type="text" id="inp-promo" placeholder="Không bắt buộc" maxlength="12" autocomplete="off" aria-describedby="inp-promo-error promo-hint" />
+            <small class="field-error" id="inp-promo-error" role="alert"></small>
+            <small class="form-hint" id="promo-hint" role="status"></small>
+            <div id="promo-offers"></div> <!-- renderPromoOffers() điền các mã khách dùng được -->
+          </div>
+
+          <!-- Nút submit – type="submit" để bắt sự kiện "submit" của form -->
+          <button type="submit" class="btn btn-primary btn-block">Đặt phòng</button>
+
+        </form><!-- end form#booking-form -->
+      </aside><!-- end CỘT PHẢI -->
 
     </div><!-- end client-layout -->
 
-  </section><!-- end #view-client -->
+  </section><!-- end #view-booking -->
+
+
+  <!-- ============================================================
+       TRANG LOẠI PHÒNG – id="view-tier"
+       Một khung dùng chung cho tám loại, openTierPage() trong tier-page.js điền nội dung.
+       ============================================================ -->
+  <section id="view-tier" class="view-section">
+
+    <!-- Mở đầu: cột be bên trái, ảnh lớn tràn ra mép phải -->
+    <div class="wrap tier-top" data-scroll="leave">
+      <div class="tier-side">
+        <a href="#" class="tier-back">loại phòng</a>
+        <div data-reveal="image"><img id="tier-detail" alt="" /></div>
+      </div>
+      <div class="tier-main">
+        <h1 id="tier-name" data-reveal="words"></h1>
+        <p class="tier-tagline" id="tier-tagline"></p>
+        <div class="tier-hero"><img id="tier-hero" alt="" /></div>
+        <h2 id="tier-headline" data-reveal="words"></h2>
+        <p class="prose" id="tier-text" data-reveal="fade"></p>
+        <p class="tier-cost" data-reveal="fade"><strong id="tier-price"></strong><span id="tier-free"></span></p>
+        <a class="btn btn-primary btn-arrow" id="tier-choose" href="#dat-phong"></a>
+      </div>
+    </div>
+
+    <!-- Ảnh đứng yên và nở ra toàn màn hình theo thanh cuộn -->
+    <div class="expand" data-scroll="pin">
+      <div class="expand-stage"><img id="tier-wide" alt="" /></div>
+    </div>
+
+    <!-- Không gian: mặt bằng và diện tích, trượt lên đè ảnh phía trên -->
+    <div class="wrap slide-over">
+      <div class="tier-space">
+        <svg id="tier-plan-box" class="plan-box" viewBox="0 54 400 246" role="img" aria-label="Mặt bằng phòng nhìn từ trên xuống">
+          <use id="tier-plan" href="#plan-standard" y="0" width="400" height="320" />
+        </svg>
+        <dl>
+          <dt>Diện tích</dt><dd id="tier-area"></dd>
+          <dt>Sức chứa</dt><dd id="tier-sleeps"></dd>
+          <dt>Vị trí</dt><dd id="tier-floor"></dd>
+        </dl>
+        <div class="tier-word" data-reveal="letters" aria-hidden="true">Không gian</div>
+      </div>
+    </div>
+
+    <!-- Tiện nghi -->
+    <div class="wrap tier-amenities">
+      <h2 data-reveal="words">Tiện nghi trong phòng</h2>
+      <ul id="tier-features"></ul>
+      <div class="tier-bath" data-reveal="image"><img id="tier-bath" alt="Góc phòng tắm" /></div>
+    </div>
+
+    <!-- Dải ảnh chạy ngang khi cuộn dọc -->
+    <div class="gallery" data-scroll="pin">
+      <div class="gallery-stage">
+        <h2 data-reveal="words">Từng góc phòng</h2>
+        <div class="gallery-row" id="tier-gallery"></div>
+      </div>
+    </div>
+
+    <div class="wrap others">
+      <div id="tier-others"></div>
+      <h2 class="others-title">Loại phòng khác</h2>
+    </div>
+
+  </section><!-- end #view-tier -->
 
 
   <!-- ============================================================
@@ -202,140 +777,644 @@
   <section id="view-admin" class="view-section">
 
     <!-- Tiêu đề dashboard -->
-    <div class="hero">
-      <h1>📊 Admin Dashboard</h1>
-      <p>Quản lý giao dịch, thống kê doanh thu và điểm giới thiệu</p>
+    <div class="page-title">
+      <h1>Quản trị</h1>
+      <p>Sơ đồ phòng, doanh thu, giao dịch, hạng khách hàng và mã giảm giá.</p>
     </div>
 
-    <!-- Hủy đặt phòng -->
-    <div class="card admin-full-width" style="margin-bottom:20px">
-      <div class="card-head">❌ Hủy Đặt Phòng</div>
-      <div class="card-body" style="display:flex;gap:10px;align-items:flex-end">
-        <div class="form-row" style="flex:1;margin-bottom:0">
-          <label>Mã phòng cần hủy</label>
-          <input type="text" id="inp-cancel-room" placeholder="101, 203, 301..." />
-        </div>
-        <!-- id="btn-cancel-room": gắn sự kiện trong app.js -->
-        <button id="btn-cancel-room" class="btn btn-danger">🗑 Hủy Phòng</button>
-      </div>
-    </div>
-
-    <!-- Layout 2 cột Admin -->
     <div class="admin-layout">
 
-      <!-- Thống kê tổng quan (ADM-01) -->
+      <!-- Menu quản trị: #quan-tri-so-do mở khối id="admin-so-do" – showAdminPanel() trong app.js -->
+      <nav class="admin-menu" aria-label="Chức năng quản trị">
+        <ul>
+          <li><a href="#quan-tri-tong-quan"><svg class="icon" aria-hidden="true"><use href="#icon-chart"></use></svg> Tổng quan</a></li>
+          <li><a href="#quan-tri-so-do"><svg class="icon" aria-hidden="true"><use href="#icon-hotel"></use></svg> Sơ đồ phòng</a></li>
+          <li><a href="#quan-tri-dat-phong"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg> Đặt phòng</a></li>
+          <li><a href="#quan-tri-khach-hang"><svg class="icon" aria-hidden="true"><use href="#icon-user"></use></svg> Khách hàng</a></li>
+        </ul>
+      </nav>
+
+      <!-- Mỗi lần chỉ hiện một khối -->
       <div>
-        <div class="card">
-          <div class="card-head">📈 Thống Kê Tổng Quan</div>
-          <div class="card-body">
-            <div class="stats-grid">
+        <section class="admin-panel" id="admin-tong-quan" aria-label="Tổng quan">
+          <!-- Số liệu chính (ADM-01) – renderStats() trong dashboard.js cập nhật -->
+          <div class="stats-grid">
+            <!-- reduce() – cộng tiền mọi hóa đơn -->
+            <div class="stat-box">
+              <div class="stat-label">Tổng doanh thu</div>
+              <div class="stat-value" id="stat-total"></div>
+              <div class="stat-note" id="stat-total-note"></div>
+            </div>
 
-              <!-- ADM-01: filter() – hóa đơn > 2 triệu -->
-              <div class="stat-box">
-                <div class="stat-label">Hóa đơn &gt; 2 triệu</div>
-                <!-- id="stat-high": renderAdminStats() cập nhật -->
-                <div class="stat-value" id="stat-high">0 hóa đơn</div>
+            <!-- filter() – phòng có khách đêm nay -->
+            <div class="stat-box">
+              <div class="stat-label">Công suất đêm nay</div>
+              <div class="stat-value" id="stat-occupancy"></div>
+              <div class="stat-note" id="stat-occupancy-note"></div>
+            </div>
+
+            <!-- filter() – khách đến và đi hôm nay -->
+            <div class="stat-box">
+              <div class="stat-label">Nhận, trả phòng hôm nay</div>
+              <div class="stat-value" id="stat-moves"></div>
+              <div class="stat-note" id="stat-moves-note"></div>
+            </div>
+
+            <!-- doanh thu chia số đêm đã bán -->
+            <div class="stat-box">
+              <div class="stat-label">Giá trung bình mỗi đêm</div>
+              <div class="stat-value" id="stat-average"></div>
+              <div class="stat-note" id="stat-average-note"></div>
+            </div>
+          </div>
+
+          <!-- ADM-05: ba biểu đồ Canvas – charts.js vẽ, dashboard.js đưa số liệu -->
+          <!-- Cột: các đêm, tuần hoặc tháng quanh hôm nay -->
+          <div class="card">
+            <div class="card-head">
+              <h2>Doanh thu theo thời gian</h2>
+              <div class="segmented" id="time-units" role="group" aria-label="Xem theo">
+                <button type="button" data-value="day" aria-pressed="true" class="active">Ngày</button>
+                <button type="button" data-value="week" aria-pressed="false">Tuần</button>
+                <button type="button" data-value="month" aria-pressed="false">Tháng</button>
+              </div>
+            </div>
+            <div class="card-body chart">
+              <p class="chart-headline" id="time-chart-headline"></p>
+              <p class="card-note" id="time-chart-note"></p>
+              <ul class="chart-legend">
+                <li class="is-main">Đêm đã qua</li>
+                <li class="is-light">Khách đã đặt trước</li>
+                <li>Số trên cột là công suất phòng</li>
+              </ul>
+              <canvas id="time-chart" role="img"></canvas>
+              <div class="chart-tip" hidden></div> <!-- khung số liệu khi rê chuột -->
+            </div>
+          </div>
+
+          <!-- Đường: 24 giờ trong ngày, kèm đường so sánh -->
+          <div class="card">
+            <div class="card-head">
+              <h2>Doanh thu theo giờ đặt phòng</h2>
+              <div class="segmented" id="hour-ranges" role="group" aria-label="Khoảng thời gian">
+                <button type="button" data-value="1" aria-pressed="false">Hôm nay</button>
+                <button type="button" data-value="7" aria-pressed="false">7 ngày</button>
+                <button type="button" data-value="30" aria-pressed="true" class="active">30 ngày</button>
+              </div>
+            </div>
+            <div class="card-body chart">
+              <p class="chart-headline" id="hour-chart-headline"></p>
+              <p class="card-note" id="hour-chart-note"></p>
+              <ul class="chart-legend">
+                <li class="is-line" id="hour-legend-main"></li>
+                <li class="is-dash" id="hour-legend-compare"></li>
+              </ul>
+              <canvas id="hour-chart" role="img"></canvas>
+              <div class="chart-tip" hidden></div> <!-- khung số liệu khi rê chuột -->
+            </div>
+          </div>
+
+          <!-- Cột: tám loại phòng -->
+          <div class="card">
+            <div class="card-head">
+              <h2>Doanh thu theo loại phòng</h2>
+            </div>
+            <div class="card-body chart">
+              <p class="chart-headline" id="type-chart-headline"></p>
+              <p class="card-note" id="type-chart-note"></p>
+              <canvas id="type-chart" role="img"></canvas>
+              <div class="chart-tip" hidden></div> <!-- khung số liệu khi rê chuột -->
+            </div>
+          </div>
+        </section>
+
+        <section class="admin-panel" id="admin-so-do" aria-label="Sơ đồ phòng" hidden>
+          <!-- Phòng trống, đã đặt, đã hủy – renderRoomStats() trong dashboard.js -->
+          <div class="room-range">
+            <div class="segmented" id="room-ranges" role="group" aria-label="Khoảng thời gian">
+              <button type="button" data-value="today" aria-pressed="true" class="active">Hôm nay</button>
+              <button type="button" data-value="tomorrow" aria-pressed="false">Ngày mai</button>
+              <button type="button" data-value="week" aria-pressed="false">1 tuần tới</button>
+              <button type="button" data-value="month" aria-pressed="false">1 tháng tới</button>
+            </div>
+            <span id="room-range-text" role="status"></span>
+          </div>
+          <div class="stats-grid stats-grid-3">
+            <!-- tổng số trừ đã đặt -->
+            <div class="stat-box">
+              <div class="stat-label"><span class="dot dot-free"></span>Trống</div>
+              <div class="stat-value" id="stat-free"></div>
+              <div class="stat-note" id="stat-free-note"></div>
+            </div>
+
+            <!-- filter() – lượt đặt trong khoảng ngày -->
+            <div class="stat-box">
+              <div class="stat-label"><span class="dot"></span>Đã đặt</div>
+              <div class="stat-value" id="stat-booked"></div>
+              <div class="stat-note" id="stat-booked-note"></div>
+            </div>
+
+            <!-- filter() – lượt đã hủy trong khoảng ngày -->
+            <div class="stat-box">
+              <div class="stat-label"><span class="dot dot-cancelled"></span>Đã hủy</div>
+              <div class="stat-value" id="stat-cancelled"></div>
+              <div class="stat-note" id="stat-cancelled-note"></div>
+            </div>
+          </div>
+
+          <!-- Sơ đồ khách sạn: Tầng → Dãy → Phòng -->
+          <div class="card">
+            <div class="card-head">
+              <h2>Sơ đồ khách sạn</h2>
+              <div class="legend">
+                <span class="legend-item"><span class="dot"></span>Trống</span>
+                <span class="legend-item"><span class="dot dot-booked"></span>Đã đặt</span>
+                <span class="legend-item"><span class="dot dot-suggested"></span>Liền kề</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <!-- Ngày đang xem: đổi ngày thì cả sơ đồ đổi theo – setMapDate() trong app.js -->
+              <div class="map-date">
+                <label for="inp-map-date">Xem ngày</label>
+                <button type="button" id="btn-day-prev" class="btn" aria-label="Ngày trước">‹</button>
+                <div class="form-row"><input type="date" id="inp-map-date" /></div>
+                <button type="button" id="btn-day-next" class="btn" aria-label="Ngày sau">›</button>
+                <strong id="map-summary" role="status"></strong>
               </div>
 
-              <!-- ADM-01: reduce() – tổng doanh thu -->
-              <div class="stat-box">
-                <div class="stat-label">Tổng doanh thu</div>
-                <div class="stat-value" id="stat-total">0 VNĐ</div>
+              <!-- LOG-03: tìm phòng liền kề, kết quả tô sáng trên sơ đồ -->
+              <div class="form-inline">
+                <div class="form-row">
+                  <label for="inp-floor">Tầng</label>
+                  <select id="inp-floor"></select> <!-- fillSuggestOptions() điền số tầng -->
+                </div>
+                <div class="form-row">
+                  <label for="inp-qty">Số phòng cần đặt</label>
+                  <select id="inp-qty"></select>
+                </div>
+                <button type="button" id="btn-suggest" class="btn">Tìm phòng liền kề</button>
+              </div>
+              <!-- showSuggestResult() ghi kết quả vào đây -->
+              <div id="suggest-result" class="alert" role="status"></div>
+
+              <!-- UI-02: renderHotelMap() vẽ sơ đồ vào đây -->
+              <div id="hotel-map"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="admin-panel" id="admin-dat-phong" aria-label="Đặt phòng" hidden>
+          <!-- Lịch sử giao dịch – chiếm toàn chiều rộng -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Lịch sử đặt phòng</h2>
+                <p>Bấm vào một dòng để sửa thông tin khách, đổi phòng hoặc hủy</p>
+              </div>
+              <!-- ADM-02: Nhóm nút sắp xếp theo giá – id="btn-sort-*" gắn sự kiện trong app.js -->
+              <div class="segmented" role="group" aria-label="Sắp xếp theo giá">
+                <button type="button" id="btn-sort-default" class="active">Mới nhất</button>
+                <button type="button" id="btn-sort-asc">Giá tăng</button>
+                <button type="button" id="btn-sort-desc">Giá giảm</button>
+              </div>
+            </div>
+            <div class="card-body card-body-flush">
+
+              <!-- ADM-01: lọc hóa đơn bằng filter() -->
+              <div class="history-filter">
+                <div class="form-row">
+                  <input type="search" id="flt-guest" placeholder="Tìm tên, số điện thoại, mã" aria-label="Tìm trong lịch sử" autocomplete="off" />
+                </div>
+                <label><input type="checkbox" id="flt-high" /> Chỉ hóa đơn trên 2 triệu</label>
+                <span id="history-count" role="status"></span>
               </div>
 
-              <!-- ADM-01: map() – danh sách khách -->
-              <div class="stat-box" style="grid-column:span 1">
-                <div class="stat-label">Khách đã đặt</div>
-                <div class="stat-value" id="stat-customers" style="font-size:13px;font-weight:normal">Chưa có</div>
+              <!-- Bảng lịch sử -->
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Mã HĐ</th>
+                      <th>Phòng</th>
+                      <th>Khách hàng</th>
+                      <th>Liên hệ</th>
+                      <th>Ngày ở</th>
+                      <th class="col-number">Thành tiền</th>
+                    </tr>
+                  </thead>
+                  <!-- id="history-tbody": renderHistory() điền nội dung vào đây -->
+                  <tbody id="history-tbody"></tbody>
+                </table>
               </div>
+              <button type="button" class="btn-link" id="btn-history-more">Xem thêm</button>
 
             </div>
           </div>
-        </div>
+        </section>
 
-        <!-- ADM-03: Điểm giới thiệu -->
-        <div class="card">
-          <div class="card-head">🎯 Điểm Giới Thiệu (Đệ Quy)</div>
-          <div class="card-body">
-            <p style="font-size:12px;color:var(--text-sub);margin-bottom:12px">
-              Mỗi người được giới thiệu (trực tiếp hoặc gián tiếp) = 10 điểm.<br>
-              Từ 20 điểm → được giảm 5% khi đặt phòng.
-            </p>
-            <!-- renderReferralPoints() điền danh sách vào đây -->
-            <ul id="referral-list"></ul>
+        <section class="admin-panel" id="admin-khach-hang" aria-label="Khách hàng" hidden>
+          <!-- Hạng khách – renderRanks() trong customers.js -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Hạng khách hàng</h2>
+                <p>Đủ điểm thì khách tự lên hạng. Ở xong mỗi 100.000 VNĐ được 1 điểm, mỗi người được giới thiệu (trực tiếp hoặc gián tiếp) được 10 điểm.</p>
+              </div>
+            </div>
+            <div class="card-body" id="rank-cards"></div>
           </div>
-        </div>
-      </div>
 
-      <!-- Biểu đồ Canvas (ADM-05) -->
-      <div>
-        <div class="card">
-          <div class="card-head">📊 Biểu Đồ Doanh Thu Theo Loại Phòng</div>
-          <div class="card-body" style="text-align:center">
-            <!-- ADM-05: Canvas – drawRevenueChart() vẽ vào đây -->
-            <canvas id="revenue-chart" width="400" height="280"></canvas>
+          <!-- Mã giảm giá -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Mã giảm giá</h2>
+                <p>Khách nhập mã khi đặt phòng, mỗi khách dùng mỗi mã một lần. Bấm vào một dòng để sửa hoặc xóa.</p>
+              </div>
+              <button type="button" class="btn btn-primary" id="btn-promo-new">Tạo mã mới</button>
+            </div>
+            <div class="card-body card-body-flush table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Mã</th><th>Giảm</th><th>Dành cho</th><th>Dùng đến</th><th>Đã dùng</th><th>Trạng thái</th></tr>
+                </thead>
+                <tbody id="promo-tbody"></tbody>
+              </table>
+            </div>
           </div>
-        </div>
+
+          <!-- Danh sách khách (ADM-03: điểm giới thiệu tính bằng đệ quy) -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Danh sách khách</h2>
+                <p>Bấm vào một khách để xem điểm và tặng mã riêng</p>
+              </div>
+              <div class="segmented" id="customer-ranks" role="group" aria-label="Lọc theo hạng">
+                <button type="button" data-value="" aria-pressed="true" class="active">Tất cả</button>
+              </div>
+            </div>
+            <div class="card-body card-body-flush">
+              <div class="history-filter">
+                <div class="form-row">
+                  <input type="search" id="flt-customer" placeholder="Tìm tên, số điện thoại, mã khách" aria-label="Tìm khách" autocomplete="off" />
+                </div>
+                <span id="customer-count" role="status"></span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Khách hàng</th><th>Điện thoại</th><th>Hạng</th>
+                      <th class="col-number">Điểm</th><th class="col-number">Lượt đã ở</th><th class="col-number">Đã chi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="customer-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
 
     </div><!-- end admin-layout -->
-
-    <!-- Lịch sử giao dịch – chiếm toàn chiều rộng -->
-    <div class="card">
-      <div class="card-head">📋 Lịch Sử Đặt Phòng</div>
-      <div class="card-body">
-
-        <!-- ADM-02: Nhóm nút sắp xếp -->
-        <div class="btn-group">
-          <span style="font-size:13px;color:var(--text-sub);align-self:center">Sắp xếp theo giá:</span>
-          <!-- id="btn-sort-*": gắn sự kiện trong app.js -->
-          <button id="btn-sort-default" class="btn btn-outline btn-sm">📅 Mặc định</button>
-          <button id="btn-sort-asc"     class="btn btn-outline btn-sm">⬆ Thấp → Cao</button>
-          <button id="btn-sort-desc"    class="btn btn-outline btn-sm">⬇ Cao → Thấp</button>
-        </div>
-
-        <!-- Bảng lịch sử -->
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Mã HD</th>
-                <th>Phòng (Loại)</th>
-                <th>Khách hàng</th>
-                <th>Điện thoại</th>
-                <th>Giá gốc</th>
-                <th>Giảm giá</th>
-                <th>Thực trả</th>
-              </tr>
-            </thead>
-            <!-- id="history-tbody": renderHistory() điền nội dung vào đây -->
-            <tbody id="history-tbody">
-              <tr>
-                <td colspan="7" style="text-align:center;color:#999;padding:20px">
-                  Chưa có hóa đơn nào
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-      </div>
-    </div>
 
   </section><!-- end #view-admin -->
 
 </main><!-- end .app-body -->
 
+<!-- Chân trang – ẩn ở trang Quản trị -->
+<footer class="app-footer">
+  <!-- Màn kết: bố cục giống đầu trang chủ. Video nhỏ bấm vào mới mở,
+       video dải dài tự mở toàn màn hình khi cuộn tới cuối.
+       data-videos: mỗi lần tải trang lấy ngẫu nhiên một video trong danh sách (footer.js) -->
+  <div class="footer-stage">
+    <div class="hero">
+      <h2 data-reveal="mask">
+        <span class="hero-top">
+          <span class="hero-phrase">
+            <span class="hero-pale"><span class="mask"><span>Yêu</span></span></span>
+            <span class="hero-over"><span class="mask"><span>thêm một chiều</span></span></span>
+          </span>
+          <button type="button" class="film-slot" id="wave-slot" aria-label="Phát video toàn màn hình">
+            <span class="play"><svg class="icon" aria-hidden="true"><use href="#icon-play" /></svg></span>
+          </button>
+        </span>
+        <span class="hero-mid">
+          <span class="hero-wide-photo" id="sunset-slot"></span>
+          <span class="hero-pale"><span class="mask"><span>Hẹn</span></span></span>
+        </span>
+        <span class="hero-main"><span class="mask"><span>ngày mình trở lại</span></span></span>
+      </h2>
+    </div>
+    <video class="film-video is-docked" id="sunset-video" muted loop playsinline preload="metadata" tabindex="-1" aria-hidden="true"
+      data-videos="video_4 video_6"></video>
+    <video class="film-video is-docked" id="wave-video" muted loop playsinline preload="metadata" tabindex="-1" aria-hidden="true"
+      data-videos="video_3 video_7"></video>
+    <!-- Nhạc nền: mỗi khung một bài, video nào được chọn cũng dùng bài của khung đó -->
+    <audio id="wave-audio" loop preload="none" src="assets/audio/audio_1.mp3"></audio>
+    <audio id="sunset-audio" loop preload="none" src="assets/audio/audio_4.mp3"></audio>
+    <button type="button" id="wave-close" aria-label="Đóng video">
+      <svg class="icon" aria-hidden="true"><use href="#icon-close" /></svg>
+    </button>
+  </div>
+
+  <div class="footer-end">
+    <button type="button" class="to-top">Trở về nơi bắt đầu</button>
+    <div class="footer-row">
+      <div class="footer-logo">LuxeStay</div>
+      <nav aria-label="Chân trang">
+        <a href="#phong-grand-de-luxe">Grand De Luxe</a>
+        <a href="#phong-terrace">Terrace</a>
+        <a href="#phong-romantic">Romantic</a>
+        <a href="#dat-phong">Đặt phòng</a>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Loa đi theo con trỏ, dùng chung cho cả hai video ở trên -->
+  <button type="button" class="sound" aria-label="Bật tiếng">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+      <use href="#icon-sound" />
+      <path class="sound-waves" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" />
+      <path class="sound-cross" d="M16 9.5l5 5M21 9.5l-5 5" />
+    </svg>
+  </button>
+</footer>
+
+<!-- ================================================================
+     KHUNG "BƯỚC VÀO PHÒNG" – openRoomDetail() trong room-detail.js điền nội dung
+     <dialog> là khung nổi có sẵn của trình duyệt
+     ================================================================ -->
+<dialog id="room-detail" class="room-detail" aria-labelledby="detail-title">
+  <div class="detail-inner">
+    <div class="detail-head">
+      <h2 id="detail-title"></h2>
+      <button type="button" class="detail-close" data-close aria-label="Đóng">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
+      </button>
+    </div>
+
+    <div class="detail-body">
+      <!-- CỘT TRÁI: mặt bằng và danh sách nội thất -->
+      <div>
+        <h3>Mặt bằng nội thất</h3>
+        <svg class="detail-plan" viewBox="0 0 400 320" role="img" aria-label="Mặt bằng phòng nhìn từ trên xuống">
+          <use id="detail-outside" href="#outside-sea" />
+          <rect class="dusk-55" width="400" height="62" fill="#141a38" />
+          <use id="detail-plan" href="#plan-standard" />
+          <text x="200" y="314" class="plan-text">Hành lang</text>
+          <!-- La bàn: kim đỏ chỉ hướng Bắc -->
+          <g transform="translate(374 27)">
+            <circle r="20" fill="#fff" stroke="#d9d9d9" />
+            <g id="detail-north">
+              <path d="M0-6l6 18-6-4-6 4z" fill="#ff4d4f" />
+              <text id="detail-north-label" class="plan-north">B</text>
+            </g>
+          </g>
+          <g id="detail-markers"></g>
+        </svg>
+        <ul id="detail-furniture"></ul>
+      </div>
+
+      <!-- CỘT PHẢI: cảnh nhìn từ cửa sổ, thông tin, vị trí trên tầng -->
+      <div>
+        <div class="detail-subhead">
+          <h3>Nhìn từ cửa sổ</h3>
+          <div class="segmented" role="group" aria-label="Thời điểm trong ngày">
+            <button type="button" id="btn-detail-day" class="active">Ngày</button>
+            <button type="button" id="btn-detail-night">Đêm</button>
+          </div>
+        </div>
+        <svg class="detail-window" viewBox="0 0 80 42" aria-hidden="true">
+          <rect class="fill-sky" width="80" height="42" />
+          <circle class="show-day" cx="66" cy="8" r="4" fill="#ffc53d" />
+          <use href="#part-moon" x="66" y="7" />
+          <use href="#part-scenery" y="12" />
+          <path d="M27 0v42M53 0v42" stroke="#fff" stroke-width="1.2" />
+          <rect x="1" y="1" width="78" height="40" fill="none" stroke="#fff" stroke-width="2" />
+        </svg>
+
+        <dl class="detail-info">
+          <div><dt>Cửa sổ</dt><dd id="detail-view"></dd></div>
+          <div><dt>Giá</dt><dd id="detail-price"></dd></div>
+          <div><dt>Trạng thái</dt><dd id="detail-status"></dd></div>
+        </dl>
+
+        <h3>Vị trí trên tầng</h3>
+        <svg id="detail-floor" class="detail-floor" viewBox="0 0 160 88" role="img" aria-label="Sơ đồ tầng: dãy A quay ra biển ở phía Bắc, dãy B quay ra vườn ở phía Nam">
+          <rect width="160" height="17" fill="#bfe6f5" />
+          <rect y="71" width="160" height="17" fill="#d3edb8" />
+          <text x="80" y="11.5">Biển</text><text x="80" y="82.5">Vườn</text>
+          <rect x="8" y="21" width="144" height="46" fill="#f0f0f0" />
+          <text x="80" y="46.5">Hành lang</text>
+          <g id="detail-rooms"></g>  <!-- renderFloorPlan() vẽ các phòng của tầng -->
+        </svg>
+      </div>
+    </div>
+
+    <div class="detail-foot">
+      <button type="button" class="btn" data-close>Đóng</button>
+      <button type="button" id="btn-detail-choose" class="btn btn-primary">Chọn phòng này</button>
+    </div>
+  </div>
+</dialog>
+
+
+<!-- ================================================================
+     TUA PHIM VỀ ĐẦU TRANG – nút "Trở về nơi bắt đầu" ở chân trang (rewind.js)
+     ================================================================ -->
+<dialog id="rewind" aria-label="Đang tua về đầu trang">
+  <canvas aria-hidden="true"></canvas>
+  <p class="rewind-mark" aria-hidden="true">
+    <svg viewBox="0 0 24 24"><path d="M12 5v14L2 12zM22 5v14l-10-7z" /></svg> Tua lại
+  </p>
+  <p id="rewind-time" aria-hidden="true"></p>
+  <button type="button" class="rewind-skip">Bỏ qua</button>
+</dialog>
+
+
+<!-- ================================================================
+     KHUNG QUẢN LÝ ĐẶT PHÒNG – bấm vào một lượt đặt ở trang Quản trị (booking-edit.js)
+     ================================================================ -->
+<dialog id="booking-edit" class="modal" aria-labelledby="edit-title">
+  <!-- novalidate: tắt khung báo lỗi của trình duyệt, validate.js tự kiểm tra -->
+  <form id="booking-edit-form" class="detail-inner" novalidate>
+    <div class="detail-head">
+      <h2><span id="edit-title"></span> <span class="tag" id="edit-status"></span></h2>
+      <button type="button" class="detail-close" data-close aria-label="Đóng"><svg class="icon" aria-hidden="true"><use href="#icon-close" /></svg></button>
+    </div>
+
+    <div class="edit-summary">
+      <div id="edit-room"></div>
+      <dl>
+        <div><dt>Ngày ở</dt><dd id="edit-dates"></dd><dd id="edit-nights"></dd></div>
+        <div><dt>Thành tiền</dt><dd id="edit-total"></dd><dd id="edit-discount"></dd></div>
+      </dl>
+    </div>
+
+    <div class="segmented" id="edit-tabs" role="group" aria-label="Việc cần làm">
+      <button type="button" data-tab="guest">Thông tin khách</button>
+      <button type="button" data-tab="room">Đổi phòng</button>
+      <button type="button" data-tab="cancel">Hủy đặt phòng</button>
+    </div>
+
+    <div class="detail-body">
+      <div class="edit-panel" id="edit-panel-guest">
+        <p id="guest-rank"></p>
+        <div class="form-row">
+          <label for="edit-name" class="required">Tên khách hàng</label>
+          <input type="text" id="edit-name" maxlength="50" autocomplete="off" aria-describedby="edit-name-error" autofocus />
+          <small class="field-error" id="edit-name-error" role="alert"></small>
+        </div>
+        <div class="form-row">
+          <label for="edit-phone" class="required">Số điện thoại</label>
+          <input type="tel" id="edit-phone" maxlength="16" autocomplete="off" aria-describedby="edit-phone-error" />
+          <small class="field-error" id="edit-phone-error" role="alert"></small>
+        </div>
+        <div class="form-row">
+          <label for="edit-email" class="required">Email</label>
+          <input type="email" id="edit-email" maxlength="100" autocomplete="off" aria-describedby="edit-email-error" />
+          <small class="field-error" id="edit-email-error" role="alert"></small>
+        </div>
+        <p id="guest-note"></p>
+      </div>
+
+      <div class="edit-panel" id="edit-panel-room">
+        <div id="change-tools">
+          <h3>Phòng trống trong những ngày này</h3>
+          <div class="form-row"><select id="change-type" aria-label="Lọc theo loại phòng"></select></div>
+        </div>
+        <div id="change-list"></div> <!-- renderFreeRooms() điền các thẻ phòng vào đây -->
+        <p id="change-empty" class="alert alert-warning" hidden>Không còn phòng trống trong những ngày này.</p>
+      </div>
+
+      <div class="edit-panel" id="edit-panel-cancel">
+        <p class="alert alert-error">Hủy xong thì phòng mở bán lại ngay và không khôi phục được lượt đặt này.</p>
+      </div>
+    </div>
+
+    <div class="detail-foot">
+      <p id="edit-note" role="status"></p>
+      <button type="button" class="btn" data-close>Đóng</button>
+      <button type="submit" class="btn btn-primary" id="btn-edit-save"></button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Thông báo nổi góc phải trên – showNotice() thêm vào đây -->
+<div id="notice-box" role="status"></div>
+
 
 <!-- ================================================================
      SCRIPTS
-     Thứ tự quan trọng: models → utils → app
+     Thứ tự quan trọng: room-types → models → utils → ... → app → tier-page
      defer: tải song song với HTML nhưng chạy SAU khi HTML parse xong
      (tránh lỗi "Cannot read properties of null" khi JS tìm DOM)
      ================================================================ -->
+<!-- ================================================================
+     KHUNG XEM KHÁCH HÀNG – bấm vào một khách (customers.js)
+     ================================================================ -->
+<dialog id="customer-detail" class="modal modal-small" aria-labelledby="customer-name">
+  <div class="detail-inner">
+    <div class="detail-head">
+      <div>
+        <h2><span id="customer-name"></span> <span id="customer-rank"></span></h2>
+        <p id="customer-contact"></p>
+      </div>
+      <button type="button" class="detail-close" data-close aria-label="Đóng"><svg class="icon" aria-hidden="true"><use href="#icon-close" /></svg></button>
+    </div>
+    <div class="detail-body">
+      <p id="customer-points"></p>
+      <progress id="customer-progress" max="1" aria-labelledby="customer-next"></progress>
+      <p id="customer-next"></p>
+
+      <dl class="point-list">
+        <div><dt>Đã ở</dt><dd id="customer-stays"></dd><dd id="customer-stay-pts"></dd></div>
+        <div><dt>Giới thiệu</dt><dd id="customer-refs"></dd><dd id="customer-ref-pts"></dd></div>
+      </dl>
+
+      <h3>Mã khách này dùng được</h3>
+      <ul id="customer-codes"></ul>
+    </div>
+    <div class="detail-foot">
+      <button type="button" class="btn" id="btn-customer-bookings">Xem các lượt đặt</button>
+      <button type="button" class="btn btn-primary" id="btn-customer-gift">Tặng mã riêng</button>
+    </div>
+  </div>
+</dialog>
+
+
+<!-- ================================================================
+     KHUNG TẠO, SỬA MÃ GIẢM GIÁ (customers.js)
+     ================================================================ -->
+<dialog id="promo-edit" class="modal modal-small" aria-labelledby="promo-title">
+  <form id="promo-form" class="detail-inner" novalidate>
+    <div class="detail-head">
+      <h2 id="promo-title"></h2>
+      <button type="button" class="detail-close" data-close aria-label="Đóng"><svg class="icon" aria-hidden="true"><use href="#icon-close" /></svg></button>
+    </div>
+    <div class="detail-body">
+      <div class="form-row">
+        <label for="promo-code" class="required">Mã</label>
+        <div class="code-field"><input type="text" id="promo-code" maxlength="12" autocomplete="off" aria-describedby="promo-code-error" /> <button type="button" class="btn" id="btn-promo-random">Mã khác</button></div>
+        <small class="field-error" id="promo-code-error" role="alert"></small>
+      </div>
+      <div class="form-row">
+        <label for="promo-percent" class="required">Giảm bao nhiêu %</label>
+        <input type="number" id="promo-percent" min="1" max="50" aria-describedby="promo-percent-error" />
+        <small class="field-error" id="promo-percent-error" role="alert"></small>
+      </div>
+      <div class="form-row">
+        <label for="promo-audience">Dành cho</label>
+        <select id="promo-audience"></select>
+      </div>
+      <div class="form-row" id="promo-phone-row">
+        <label for="promo-phone" class="required">Số điện thoại của khách</label>
+        <input type="tel" id="promo-phone" maxlength="16" autocomplete="off" aria-describedby="promo-phone-error" />
+        <small class="field-error" id="promo-phone-error" role="alert"></small>
+      </div>
+      <div class="form-row">
+        <label for="promo-until" class="required">Dùng đến hết ngày</label>
+        <input type="date" id="promo-until" aria-describedby="promo-until-error" />
+        <small class="field-error" id="promo-until-error" role="alert"></small>
+      </div>
+      <div class="form-row" id="promo-limit-row">
+        <label for="promo-limit">Số khách được dùng</label>
+        <input type="number" id="promo-limit" min="0" placeholder="Để trống nếu không giới hạn" aria-describedby="promo-limit-error" />
+        <small class="field-error" id="promo-limit-error" role="alert"></small>
+      </div>
+      <label class="check-row"><input type="checkbox" id="promo-active" /> Đang chạy, khách dùng được ngay</label>
+    </div>
+    <div class="detail-foot">
+      <button type="button" class="btn btn-danger" id="btn-promo-delete">Xóa mã</button>
+      <button type="button" class="btn" data-close>Đóng</button>
+      <button type="submit" class="btn btn-primary">Lưu mã</button>
+    </div>
+  </form>
+</dialog>
+
+
+<script src="js/room-types.js" defer></script>   <!-- Tám loại phòng, sơ đồ Tầng → Dãy → Phòng -->
 <script src="js/models.js" defer></script>  <!-- Room, Customer, BookingSystem -->
 <script src="js/utils.js"  defer></script>  <!-- formatCurrency, filter/reduce, đệ quy, localStorage -->
-<script src="js/app.js"    defer></script>  <!-- renderHotelMap, handleBooking, drawChart... -->
+<script src="js/room-detail.js" defer></script>  <!-- Khung xem mặt bằng, hướng cửa sổ -->
+<script src="js/motion.js" defer></script>       <!-- Hiện chữ, ảnh và chuyển động theo cuộn -->
+<script src="js/film.js" defer></script>         <!-- Phim mở đầu, bật tắt tiếng -->
+<script src="js/slides.js" defer></script>       <!-- Bộ ảnh khách sạn bấm qua lại -->
+<script src="js/rewind.js" defer></script>       <!-- Tua phim về đầu trang -->
+<script src="js/footer.js" defer></script>       <!-- Màn kết ở chân trang -->
+<script src="js/loyalty.js" defer></script>      <!-- Điểm, hạng khách, mã giảm giá -->
+<script src="js/booking.js" defer></script>      <!-- Ngày ở, số khách, giỏ phòng -->
+<script src="js/validate.js" defer></script>     <!-- Kiểm tra ô nhập -->
+<script src="js/room-filter.js" defer></script>  <!-- Bộ lọc, phòng gợi ý -->
+<script src="js/demo-data.js" defer></script>    <!-- Lượt đặt mẫu, hai đêm hết phòng -->
+<script src="js/charts.js" defer></script>       <!-- Vẽ biểu đồ cột, đường bằng Canvas -->
+<script src="js/dashboard.js" defer></script>    <!-- Số liệu và biểu đồ trang Quản trị -->
+<script src="js/customers.js" defer></script>    <!-- Mục Khách hàng của trang Quản trị -->
+<script src="js/booking-edit.js" defer></script> <!-- Khung sửa, đổi phòng, hủy đặt phòng -->
+<script src="js/app.js"    defer></script>  <!-- renderHotelMap, handleBookingSubmit, renderHistory... -->
+<script src="js/tier-page.js" defer></script>    <!-- Thẻ và trang từng loại phòng -->
 
 </body>
 </html>

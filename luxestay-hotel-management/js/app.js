@@ -1,206 +1,266 @@
 /* ============================================================
-   app.js  –  UI-01 / UI-02 / LOG-01 / ADM-05
-   Kết nối DOM: render giao diện, bắt sự kiện, vẽ biểu đồ Canvas.
+   app.js  –  UI-01 / UI-02 / LOG-01
+   Kết nối DOM: render giao diện, bắt sự kiện.
    Tải sau models.js và utils.js (nhờ script defer trong HTML).
    ============================================================ */
 
 /* ===== Khởi tạo hệ thống ===== */
-var system = new BookingSystem(); // tạo hệ thống mới (ma trận 3×5 mặc định)
+var system = new BookingSystem(); // tạo hệ thống mới (4 tầng × 2 dãy, lấy từ HOTEL_PLAN)
 
 /* ADM-04: Thử khôi phục dữ liệu đã lưu từ lần trước */
 var restored = loadFromStorage(system); // trả về true nếu có dữ liệu
+loadDemoData(system);                   // lượt đặt mẫu, xem demo-data.js
+loadDemoLoyalty(system);                // mã giảm giá mẫu
 
+var mapDate = toDateText(new Date());   // đêm đang xem trên sơ đồ ở trang Quản trị
+syncPeriod();
 
-/* ===========================================================
-   UI-02: renderHotelMap
-   Duyệt ma trận 2 chiều và vẽ sơ đồ phòng ra DOM.
-   =========================================================== */
-function renderHotelMap() {
-  var container = document.getElementById("hotel-map"); // lấy phần tử cha
-  container.innerHTML = ""; // xóa nội dung cũ trước khi vẽ lại
-
-  /* Duyệt từng tầng trong ma trận */
-  for (var i = 0; i < system.hotelMatrix.length; i++) {
-    var floor = system.hotelMatrix[i]; // mảng Room[] của tầng i
-
-    /* Tạo thẻ div cho mỗi tầng */
-    var floorDiv = document.createElement("div");
-    floorDiv.className = "floor-row"; // dùng CSS flexbox
-
-    /* Nhãn tầng */
-    var label = document.createElement("span");
-    label.className = "floor-label";
-    label.textContent = "Tầng " + floor[0].floor; // lấy số tầng từ phòng đầu tiên
-    floorDiv.appendChild(label); // thêm nhãn vào hàng tầng
-
-    /* Duyệt từng phòng trong tầng */
-    for (var j = 0; j < floor.length; j++) {
-      var room = floor[j]; // đối tượng Room
-
-      /* Tạo ô phòng */
-      var cell = document.createElement("div");
-      cell.className = "room-cell"; // class cơ bản
-
-      /* Thêm class màu theo trạng thái */
-      if (room.isBooked) {
-        cell.classList.add("booked"); // đã đặt → màu đỏ
-      } else {
-        cell.classList.add("available"); // còn trống → màu xanh
-      }
-
-      /* Nội dung ô phòng */
-      cell.innerHTML =
-        "<strong>" + room.id + "</strong>" + // mã phòng
-        "<br>" + room.type +                 // loại phòng
-        "<br>" + formatCurrency(room.basePrice); // giá
-
-      /* LOG-01: Gắn sự kiện click – chọn phòng vào form
-         Dùng closure để giữ đúng room.id tại thời điểm vòng lặp */
-      (function(roomId) {
-        cell.addEventListener("click", function() {
-          selectRoom(roomId); // điền mã phòng vào form
-        });
-      })(room.id);
-
-      floorDiv.appendChild(cell); // thêm ô phòng vào hàng tầng
-    }
-
-    container.appendChild(floorDiv); // thêm hàng tầng vào sơ đồ
+/* Trạng thái phòng tính theo ngày: Quản trị xem đêm mapDate, phía khách xem những ngày khách chọn */
+function syncPeriod() {
+  if (document.getElementById("view-admin").classList.contains("active")) {
+    system.setPeriod(mapDate, addDays(mapDate, 1));
+  } else {
+    system.setPeriod(stay.checkIn, stay.checkOut); // stay nằm trong booking.js
   }
 }
 
 
 /* ===========================================================
-   selectRoom – Điền mã phòng vào ô input của form
+   showNotice – Thông báo nổi góc phải trên (thay cho alert)
+   type: "success" | "error"
    =========================================================== */
-function selectRoom(roomId) {
-  document.getElementById("inp-room-id").value = roomId; // gán giá trị vào input
+function showNotice(type, title, desc) {
+  var notice = document.createElement("div");
+  notice.className = "notice notice-" + type;
+  notice.innerHTML =
+    '<svg class="icon" aria-hidden="true"><use href="#icon-' + type + '"></use></svg>' +
+    '<div><div class="notice-title"></div><div class="notice-desc"></div></div>';
 
-  /* Cuộn trang đến form đặt phòng */
-  document.getElementById("booking-form").scrollIntoView({ behavior: "smooth" });
+  /* Dùng textContent vì nội dung có thể chứa tên khách do người dùng nhập */
+  notice.querySelector(".notice-title").textContent = title;
+  notice.querySelector(".notice-desc").textContent  = desc || "";
+
+  /* Chỉ giữ thông báo mới nhất để không che form */
+  var box = document.getElementById("notice-box");
+  box.innerHTML = "";
+  box.appendChild(notice);
+  setTimeout(function() { notice.remove(); }, 4500); // tự đóng sau 4,5 giây
+}
+
+/* Tạo HTML cho nhãn loại phòng, ví dụ "terrace" → <span class="tag">Terrace</span> */
+function roomTypeTag(type) {
+  return '<span class="tag">' + roomTypeName(type) + "</span>";
+}
+
+
+/* ===========================================================
+   UI-02: renderHotelMap – Sơ đồ khách sạn ở trang Quản trị
+   Duyệt mảng ba chiều  Tầng → Dãy → Phòng  bằng ba vòng lặp lồng nhau.
+   =========================================================== */
+function renderHotelMap() {
+  var container = document.getElementById("hotel-map");
+  container.innerHTML = ""; // xóa nội dung cũ trước khi vẽ lại
+  renderMapDate();
+
+  /* Chiều 1 – tầng. Duyệt ngược để tầng cao nằm trên, giống nhìn tòa nhà thật */
+  for (var i = system.hotelMatrix.length - 1; i >= 0; i--) {
+    var wings    = system.hotelMatrix[i];
+    var allRooms = wings.flat();
+    var free     = allRooms.filter(function(room) { return !room.isBooked; }).length;
+
+    var floorDiv = document.createElement("section");
+    floorDiv.className = "floor-row";
+    floorDiv.innerHTML = "<h3>Tầng " + (i + 1) + " <small>Trống " + free + "/" + allRooms.length + " phòng</small></h3>";
+
+    /* Chiều 2 – dãy */
+    for (var j = 0; j < wings.length; j++) {
+      var wingDiv = document.createElement("div");
+      wingDiv.className = "wing";
+      wingDiv.innerHTML = "<h4>" + WINGS[j].name + " <small>" + WINGS[j].viewText + "</small></h4>";
+
+      var roomsDiv = document.createElement("div");
+      roomsDiv.className = "wing-rooms";
+
+      /* Chiều 3 – phòng */
+      for (var k = 0; k < wings[j].length; k++) {
+        roomsDiv.appendChild(createRoomCell(wings[j][k]));
+      }
+
+      wingDiv.appendChild(roomsDiv);
+      floorDiv.appendChild(wingDiv);
+    }
+
+    container.appendChild(floorDiv);
+  }
+}
+
+/* Ô chọn ngày và dòng tóm tắt phía trên sơ đồ */
+function renderMapDate() {
+  var rooms = system.hotelMatrix.flat(2);
+  var free  = rooms.filter(function(room) { return !room.isBooked; }).length;
+  document.getElementById("inp-map-date").value = mapDate;
+  document.getElementById("map-summary").textContent =
+    "Đêm " + formatDayMonth(mapDate) + ": trống " + free + "/" + rooms.length + " phòng, đã đặt " + (rooms.length - free);
+}
+
+/* Đổi ngày xem sơ đồ */
+function setMapDate(dateText) {
+  if (dateText) mapDate = dateText;         // xóa trắng ô ngày thì giữ ngày cũ
+  syncPeriod();
+  renderHotelMap();
+  clearSuggestResult();                     // kết quả phòng liền kề là của ngày trước
+}
+
+/* Một ô phòng trên sơ đồ. Dùng <button> để mở được bằng bàn phím */
+function createRoomCell(room) {
+  var look = ROOM_TYPES[room.type].look; // kiểu tranh, ví dụ "vip" → #room-vip trong index.html
+  var cell = document.createElement("button");
+  cell.type = "button";
+  cell.dataset.room = room.id;
+  cell.className = "room-cell type-" + look + " tone-" + room.type +  // kiểu tranh và màu riêng của loại
+    " view-" + getRoomView(room) +                                    // cảnh ngoài cửa sổ
+    (room.isBooked ? " booked" : " available");                       // đã đặt → ban đêm, còn trống → ban ngày
+
+  cell.innerHTML =
+    '<span class="room-scene" aria-hidden="true">' +
+      '<svg viewBox="0 0 160 90"><use href="#room-' + look + '"></use></svg>' +
+      (room.isBooked ? '<span class="room-zzz"><i>z</i><i>z</i><i>z</i></span>' : "") + // khách đang ngủ
+    "</span>" +
+    '<span class="room-info">' +
+      "<strong>" + room.id + "</strong>" +
+      '<span class="room-type">' + roomShortName(room.type) + "</span>" +
+      '<span class="room-price">' + formatCurrency(room.basePrice) + "</span>" +
+      '<span class="room-status"><span class="dot"></span>' +
+        (room.isBooked ? bookedText(room.id) : "Trống") + "</span>" + // bookedText trong room-detail.js
+    "</span>";
+
+  cell.addEventListener("click", function() {
+    if (room.isBooked) openBooking(system.findInvoice(room.id)); // có khách: sửa, đổi phòng, hủy (booking-edit.js)
+    else               openRoomDetail(room, cell, false);        // phòng trống: xem mặt bằng
+  });
+  return cell;
+}
+
+/* Gọi sau mỗi lần đặt hoặc hủy phòng: vẽ lại mọi nơi có trạng thái phòng rồi lưu */
+function refreshAll() {
+  syncPeriod();          // tính lại phòng nào trống
+  renderHotelMap();      // sơ đồ ở trang Quản trị
+  renderOffers();        // danh sách gợi ý của khách
+  renderCart();          // giỏ phòng
+  renderHistory();       // bảng lịch sử
+  renderCustomers();     // hạng khách, mã giảm giá (customers.js)
+  renderDashboard();     // số liệu và biểu đồ (dashboard.js)
+  saveToStorage(system); // ADM-04: lưu vào localStorage
 }
 
 
 /* ===========================================================
    LOG-01: Xử lý submit form đặt phòng
    - Dùng event.preventDefault() để ngăn trang tải lại
-   - Kiểm tra dữ liệu và hiển thị lỗi trên DOM
+   - Kiểm tra dữ liệu và hiển thị lỗi trên DOM (validate.js)
    - Gọi system.bookRoom() để đặt phòng
    =========================================================== */
 function handleBookingSubmit(event) {
   event.preventDefault(); // ngăn form gửi lên server (tải lại trang)
 
-  /* Lấy giá trị từ các ô input */
-  var roomId     = document.getElementById("inp-room-id").value.trim();
-  var custName   = document.getElementById("inp-cust-name").value.trim();
-  var custPhone  = document.getElementById("inp-cust-phone").value.trim();
-  var refId      = document.getElementById("inp-ref-id").value.trim() || null;
-  var errorDiv   = document.getElementById("form-error"); // ô hiển thị lỗi
+  if (!checkForm(BOOKING_FIELDS)) return; // có ô sai: lỗi đã hiện dưới từng ô, dừng lại
 
-  /* Validation – kiểm tra từng trường */
-  if (!roomId) {
-    errorDiv.textContent = "Vui lòng nhập mã phòng!"; // hiển thị lỗi trên DOM
-    return; // dừng lại, không xử lý tiếp
-  }
-  if (!custName) {
-    errorDiv.textContent = "Vui lòng nhập tên khách hàng!";
-    return;
-  }
-  if (!custPhone || !/^\d{9,11}$/.test(custPhone)) {
-    // Regex: số điện thoại phải có 9–11 chữ số
-    errorDiv.textContent = "Số điện thoại không hợp lệ (9–11 chữ số)!";
-    return;
-  }
+  var roomIds = getChosenIds();    // một hoặc nhiều phòng, ví dụ ["A201", "A202"]
+  var guest   = readGuest();       // { name, phone, email, referredBy }
 
-  errorDiv.textContent = ""; // xóa thông báo lỗi cũ nếu validation qua
+  /* Mã giảm giá hoặc mã giới thiệu (ADM-03), cái nào giảm nhiều hơn thì dùng */
+  var deal        = getBestDiscount(guest);
+  var discountPct = deal.percent;
+  var period = {
+    checkIn:  stay.checkIn,
+    checkOut: stay.checkOut,
+    nights:   countNights(stay.checkIn, stay.checkOut),
+  };
 
-  /* Tính giảm giá dựa trên điểm giới thiệu (ADM-03) */
-  var refCustomer = system.customers.find(function(c) { return c.id === refId; });
-  var discountPct = 0; // mặc định không giảm
-
-  if (refCustomer) {
-    var pts = calculateReferralPoints(refCustomer.id, system.customers); // tính điểm đệ quy
-    if (pts >= 20) discountPct = 5; // từ 20 điểm → giảm 5%
-  }
-
-  /* Thực hiện đặt phòng */
-  var result = system.bookRoom(roomId, custName, custPhone, refId, discountPct);
-
-  if (!result.ok) {
-    errorDiv.textContent = result.error; // hiển thị lỗi từ BookingSystem
-    return;
-  }
+  /* Đặt từng phòng, mỗi phòng một hóa đơn */
+  var invoices = roomIds.map(function(id) {
+    var invoice = system.bookRoom(id, guest, discountPct, period).invoice;
+    invoice.promoCode = deal.promoCode;  // ghi lại để biết mã đã dùng bao nhiêu lần
+    return invoice;
+  });
 
   /* Thành công – thông báo và cập nhật giao diện */
-  var msg = "✅ Đặt phòng thành công!\n" +
-    "Hóa đơn: " + result.invoice.id + "\n" +
-    "Phòng: "   + result.invoice.roomId + " (" + result.invoice.roomType + ")\n" +
-    "Khách: "   + result.invoice.customerName + "\n" +
-    "Giá: "     + formatCurrency(result.invoice.finalPrice) +
-    (discountPct > 0 ? " (giảm " + discountPct + "%)" : "");
-  alert(msg); // thông báo đơn giản bằng alert
+  showNotice("success", "Đặt phòng thành công",
+    "Hóa đơn: " + invoices.map(function(inv) { return inv.id; }).join(", ") + "\n" +
+    "Phòng: "   + roomIds.join(", ") + "\n" +
+    "Khách: "   + invoices[0].customerName + "\n" +
+    "Ngày ở: "  + formatDayMonth(period.checkIn) + " – " + formatDayMonth(period.checkOut) + " (" + period.nights + " đêm)\n" +
+    "Tổng: "    + formatCurrency(getTotalRevenue(invoices)) +
+    (discountPct > 0 ? " (" + deal.name + " giảm " + discountPct + "%)" : ""));
 
   /* Reset form */
   document.getElementById("booking-form").reset();
 
-  /* Cập nhật lại giao diện */
-  renderHotelMap();      // vẽ lại sơ đồ phòng
-  renderHistory();       // cập nhật bảng lịch sử
-  renderAdminStats();    // cập nhật thống kê
-  drawRevenueChart();    // vẽ lại biểu đồ
-
-  saveToStorage(system); // ADM-04: lưu vào localStorage
+  refreshAll();
 }
 
 
 /* ===========================================================
    LOG-03: handleSuggestAdjacentRooms
-   Gợi ý phòng liền kề theo tầng và số lượng người dùng nhập.
+   Tìm phòng trống liền kề theo tầng và số lượng, rồi tô sáng trên sơ đồ.
+   Hai phòng chỉ tính là liền kề khi cùng một dãy, nên xét từng dãy của tầng.
    =========================================================== */
 function handleSuggestAdjacentRooms() {
-  var floorNum  = parseInt(document.getElementById("inp-floor").value);  // số tầng (1–3)
-  var qty       = parseInt(document.getElementById("inp-qty").value);    // số phòng liền kề
-  var resultDiv = document.getElementById("suggest-result");
+  var floorNum = Number(document.getElementById("inp-floor").value);  // số tầng
+  var qty      = Number(document.getElementById("inp-qty").value);    // số phòng liền kề
 
-  /* Kiểm tra đầu vào */
-  if (isNaN(floorNum) || floorNum < 1 || floorNum > system.hotelMatrix.length) {
-    resultDiv.textContent = "Tầng không hợp lệ (nhập 1–" + system.hotelMatrix.length + ")";
-    return;
-  }
-  if (isNaN(qty) || qty < 1) {
-    resultDiv.textContent = "Số phòng phải lớn hơn 0";
-    return;
-  }
+  /* Mỗi dãy cho ra một nhóm (hoặc mảng rỗng), bỏ các nhóm rỗng */
+  var groups = system.hotelMatrix[floorNum - 1]
+    .map(function(wingRooms) { return suggestAdjacentRooms(wingRooms, qty); })
+    .filter(function(group) { return group.length > 0; });
 
-  var floorRooms = system.hotelMatrix[floorNum - 1]; // mảng Room[] của tầng (index từ 0)
-  var adjacent   = suggestAdjacentRooms(floorRooms, qty); // LOG-03: tìm phòng liền kề
-
-  if (adjacent.length === 0) {
-    resultDiv.textContent = "Không tìm được " + qty + " phòng trống liền kề ở tầng " + floorNum;
-    resultDiv.style.color = "var(--error)"; // màu đỏ cảnh báo
+  if (groups.length === 0) {
+    showSuggestResult("warning", "Không tìm được " + qty + " phòng trống liền kề ở tầng " + floorNum);
   } else {
-    var ids = adjacent.map(function(r) { return r.id; }).join(", "); // "201, 202"
-    resultDiv.textContent = "Gợi ý phòng liền kề: " + ids;
-    resultDiv.style.color = "var(--success)"; // màu xanh thành công
-
-    /* Làm nổi bật các phòng được gợi ý trên sơ đồ */
-    highlightRooms(adjacent.map(function(r) { return r.id; }));
+    showSuggestResult("success", "Phòng liền kề còn trống: " + groups.map(function(group) {
+      return group.map(function(room) { return room.id; }).join(", ") + " (dãy " + group[0].wing + ")";
+    }).join("; "));
   }
+  highlightRooms(groups.flat().map(function(room) { return room.id; })); // mảng rỗng → xóa gợi ý lần trước
+}
+
+/* Điền hai danh sách chọn theo sơ đồ: đổi HOTEL_PLAN thì danh sách tự đổi theo.
+   Liền kề cần từ 2 phòng, nhiều nhất bằng số phòng của dãy dài nhất */
+function fillSuggestOptions() {
+  var longestWing = Math.max.apply(null, system.hotelMatrix.flat().map(function(wingRooms) { return wingRooms.length; }));
+
+  document.getElementById("inp-floor").innerHTML = system.hotelMatrix.map(function(wings, i) {
+    return '<option value="' + (i + 1) + '">Tầng ' + (i + 1) + "</option>";
+  }).join("");
+
+  var html = "";
+  for (var qty = 2; qty <= longestWing; qty++) html += '<option value="' + qty + '">' + qty + " phòng</option>";
+  document.getElementById("inp-qty").innerHTML = html;
+}
+
+/* Hiện kết quả tìm phòng. type: "success" | "warning" | "error" → màu khung */
+function showSuggestResult(type, message) {
+  var resultDiv = document.getElementById("suggest-result");
+  resultDiv.className = "alert alert-" + type;
+  resultDiv.textContent = message;
+}
+
+function clearSuggestResult() {
+  showSuggestResult("success", ""); // khung rỗng thì CSS ẩn đi
 }
 
 /* Làm nổi bật danh sách phòng trên sơ đồ bằng class CSS */
 function highlightRooms(roomIds) {
-  /* Xóa highlight cũ */
-  document.querySelectorAll(".room-cell.highlighted").forEach(function(el) {
-    el.classList.remove("highlighted");
+  document.querySelectorAll(".room-cell").forEach(function(cell) {
+    cell.classList.toggle("highlighted", roomIds.includes(cell.dataset.room));
   });
+}
 
-  /* Thêm highlight cho các phòng được gợi ý */
-  document.querySelectorAll(".room-cell").forEach(function(el) {
-    var cellId = el.querySelector("strong").textContent; // lấy mã phòng từ thẻ <strong>
-    if (roomIds.includes(cellId)) {
-      el.classList.add("highlighted"); // thêm class để CSS làm nổi bật
-    }
+
+/* Hóa đơn có chứa chữ đang tìm không: tên, số điện thoại, mã hóa đơn hoặc mã phòng */
+function matchesSearch(invoice, text) {
+  return [invoice.customerName, invoice.customerPhone, invoice.id, invoice.roomId].some(function(value) {
+    return value.toLowerCase().includes(text);
   });
 }
 
@@ -208,167 +268,58 @@ function highlightRooms(roomIds) {
 /* ===========================================================
    renderHistory – Hiển thị lịch sử đặt phòng (ADM-01 / ADM-02)
    =========================================================== */
-function renderHistory(sortMode) {
+var HISTORY_STEP = 50;         // mỗi lần hiện thêm bao nhiêu hóa đơn
+var historySort  = "default";  // "default" (mới nhất trước) | "asc" | "desc"
+var historyLimit = HISTORY_STEP;
+
+function renderHistory() {
   var tbody = document.getElementById("history-tbody");
   var history = system.bookingHistory; // lấy mảng gốc
 
-  /* ADM-02: Sắp xếp theo nút bấm (nếu có) */
-  if (sortMode === "asc")  history = sortByPriceAsc(history);  // tăng dần
-  if (sortMode === "desc") history = sortByPriceDesc(history); // giảm dần
+  /* ADM-01: lọc theo chữ đang tìm và theo giá trị hóa đơn */
+  var text = readInput("flt-guest").toLowerCase(); // hàm trong validate.js
+  if (text) history = history.filter(function(inv) { return matchesSearch(inv, text); });
+  if (document.getElementById("flt-high").checked) history = getHighValueInvoices(history); // trên 2 triệu
+  document.getElementById("history-count").textContent = history.length + " lượt đặt của " +
+    new Set(getCustomerNames(history)).size + " khách, " + formatCurrency(getTotalRevenue(history)); // Set bỏ tên trùng
 
+  /* ADM-02: Sắp xếp theo nút đang chọn */
+  if (historySort === "default") history = history.slice().reverse(); // hóa đơn mới nằm cuối mảng → đảo lại
+  if (historySort === "asc")  history = sortByPriceAsc(history);  // tăng dần
+  if (historySort === "desc") history = sortByPriceDesc(history); // giảm dần
+
+  /* Đánh dấu nút sắp xếp đang chọn */
+  ["default", "asc", "desc"].forEach(function(mode) {
+    document.getElementById("btn-sort-" + mode)
+      .classList.toggle("active", mode === historySort);
+  });
+
+  document.getElementById("btn-history-more").hidden = history.length <= historyLimit;
   if (history.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#999">Chưa có hóa đơn nào</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-cell">Không có lượt đặt nào</td></tr>';
     return;
   }
 
   /* Dùng map() để tạo chuỗi HTML cho từng hàng */
-  tbody.innerHTML = history.map(function(inv) {
-    return "<tr>" +
-      "<td>" + inv.id + "</td>" +
-      "<td>" + inv.roomId + " (" + inv.roomType + ")</td>" +
+  tbody.innerHTML = history.slice(0, historyLimit).map(function(inv) {
+    return '<tr data-invoice="' + inv.id + '">' +                 // bấm vào dòng → openBooking() trong booking-edit.js
+      '<td><button type="button" class="btn-link">' + inv.id + "</button><small>" + formatDayMonth(inv.date) + (inv.time ? " " + inv.time : "") + "</small></td>" + // lúc đặt
+      "<td>" + inv.roomId + ' <span class="tag">' + roomShortName(inv.roomType) + "</span></td>" +
       "<td>" + inv.customerName + "</td>" +
-      "<td>" + inv.customerPhone + "</td>" +
-      "<td>" + formatCurrency(inv.basePrice) + "</td>" +
-      "<td>" + (inv.discount > 0 ? "-" + inv.discount + "%" : "–") + "</td>" +
-      "<td><strong>" + formatCurrency(inv.finalPrice) + "</strong></td>" +
+      "<td>" + inv.customerPhone + (inv.customerEmail ? "<small>" + inv.customerEmail + "</small>" : "") + "</td>" +
+      "<td>" + formatDayMonth(inv.checkIn) + " – " + formatDayMonth(inv.checkOut) + "<small>" + inv.nights + " đêm</small></td>" +
+      '<td class="col-number"><strong>' + formatCurrency(inv.finalPrice) + "</strong>" +
+        "<small>" + formatCurrency(inv.basePrice) + "/đêm" + (inv.discount > 0 ? ", -" + inv.discount + "%" : "") + (inv.promoCode ? " " + inv.promoCode : "") + "</small></td>" +
     "</tr>";
   }).join(""); // nối tất cả hàng thành 1 chuỗi HTML
 }
 
 
-/* ===========================================================
-   renderAdminStats – Thống kê tổng hợp (ADM-01)
-   =========================================================== */
-function renderAdminStats() {
-  var history = system.bookingHistory;
-
-  /* ADM-01: filter() – lọc hóa đơn > 2 triệu */
-  var highValue = getHighValueInvoices(history);
-  document.getElementById("stat-high").textContent = highValue.length + " hóa đơn";
-
-  /* ADM-01: reduce() – tổng doanh thu */
-  var total = getTotalRevenue(history);
-  document.getElementById("stat-total").textContent = formatCurrency(total);
-
-  /* ADM-01: map() – danh sách tên khách */
-  var names = getCustomerNames(history);
-  document.getElementById("stat-customers").textContent =
-    names.length > 0 ? names.join(", ") : "Chưa có khách";
-
-  /* ADM-03: Điểm giới thiệu của từng khách hàng mẫu */
-  renderReferralPoints();
+/* Đổi cách lọc hoặc sắp xếp → xem lại từ hóa đơn đầu tiên */
+function showHistoryFromTop() {
+  historyLimit = HISTORY_STEP;
+  renderHistory();
 }
-
-/* Tính và hiển thị điểm giới thiệu (ADM-03) */
-function renderReferralPoints() {
-  var container = document.getElementById("referral-list");
-  container.innerHTML = ""; // xóa nội dung cũ
-
-  system.customers.forEach(function(cus) {
-    var pts = calculateReferralPoints(cus.id, system.customers); // đệ quy tính điểm
-    var discountNote = pts >= 20 ? " 🎁 Đủ điều kiện giảm 5%" : ""; // kiểm tra ngưỡng
-
-    var li = document.createElement("li");
-    li.textContent = cus.name + " – " + pts + " điểm" + discountNote;
-    container.appendChild(li);
-  });
-}
-
-
-/* ===========================================================
-   ADM-05: drawRevenueChart
-   Vẽ biểu đồ cột doanh thu theo loại phòng bằng Canvas API.
-   =========================================================== */
-function drawRevenueChart() {
-  var canvas  = document.getElementById("revenue-chart"); // lấy phần tử <canvas>
-  var ctx     = canvas.getContext("2d");                   // lấy ngữ cảnh 2D để vẽ
-
-  /* Lấy dữ liệu doanh thu theo loại phòng */
-  var data    = getRevenueByType(system.bookingHistory);  // { Standard, VIP, President }
-  var types   = ["Standard", "VIP", "President"];        // 3 cột biểu đồ
-  var colors  = ["#1677ff", "#d48806", "#722ed1"];        // màu từng cột
-
-  /* Thông số vẽ */
-  var W       = canvas.width;    // chiều rộng canvas (px)
-  var H       = canvas.height;   // chiều cao canvas (px)
-  var padding = 50;              // khoảng trống xung quanh biểu đồ
-  var maxVal  = Math.max(data.Standard, data.VIP, data.President, 1); // giá trị lớn nhất (tối thiểu 1 để tránh chia 0)
-  var barW    = (W - padding * 2) / types.length;  // chiều rộng mỗi cột
-
-  ctx.clearRect(0, 0, W, H); // xóa canvas trước khi vẽ lại
-
-  /* Vẽ nền trắng */
-  ctx.fillStyle = "#fff";
-  ctx.fillRect(0, 0, W, H);
-
-  /* Vẽ tiêu đề */
-  ctx.fillStyle = "#333";
-  ctx.font = "bold 14px sans-serif";       // font chữ
-  ctx.textAlign = "center";               // căn giữa
-  ctx.fillText("Doanh thu theo loại phòng", W / 2, 20); // vẽ chữ
-
-  /* Vẽ từng cột */
-  for (var i = 0; i < types.length; i++) {
-    var val     = data[types[i]];                            // doanh thu của loại này
-    var barH    = (val / maxVal) * (H - padding * 2);       // chiều cao cột (tỉ lệ)
-    var x       = padding + i * barW;                        // tọa độ x góc trái
-    var y       = H - padding - barH;                        // tọa độ y đỉnh cột
-
-    /* Vẽ cột */
-    ctx.fillStyle = colors[i];                   // màu cột
-    ctx.fillRect(x + 10, y, barW - 20, barH);   // vẽ hình chữ nhật (x, y, width, height)
-
-    /* Giá trị trên đỉnh cột */
-    ctx.fillStyle = "#333";
-    ctx.font = "11px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(
-      val > 0 ? formatCurrency(val) : "0",    // hiển thị số tiền
-      x + barW / 2,                             // căn giữa cột
-      y - 5                                     // 5px trên đỉnh cột
-    );
-
-    /* Tên loại phòng bên dưới cột */
-    ctx.fillText(types[i], x + barW / 2, H - padding + 15);
-  }
-
-  /* Trục Y (đường kẻ dọc bên trái) */
-  ctx.beginPath();
-  ctx.strokeStyle = "#ccc";       // màu trục
-  ctx.moveTo(padding, padding);   // điểm bắt đầu
-  ctx.lineTo(padding, H - padding); // điểm kết thúc
-  ctx.stroke();                   // vẽ đường
-
-  /* Trục X (đường kẻ ngang bên dưới) */
-  ctx.beginPath();
-  ctx.moveTo(padding, H - padding);
-  ctx.lineTo(W - padding, H - padding);
-  ctx.stroke();
-}
-
-
-/* ===========================================================
-   handleCancelRoom – Xử lý hủy đặt phòng
-   =========================================================== */
-function handleCancelRoom() {
-  var roomId = document.getElementById("inp-cancel-room").value.trim();
-  if (!roomId) { alert("Nhập mã phòng cần hủy!"); return; }
-
-  var result = system.cancelRoom(roomId); // gọi phương thức hủy
-
-  if (!result.ok) {
-    alert("Lỗi: " + result.error);
-  } else {
-    alert("✅ Đã hủy đặt phòng " + roomId);
-    document.getElementById("inp-cancel-room").value = ""; // xóa input
-    renderHotelMap();     // cập nhật sơ đồ
-    renderHistory();      // cập nhật lịch sử
-    renderAdminStats();   // cập nhật thống kê
-    drawRevenueChart();   // vẽ lại biểu đồ
-    saveToStorage(system); // lưu localStorage
-  }
-}
-
 
 /* ===========================================================
    Điều hướng giữa Client View và Admin Dashboard
@@ -382,16 +333,45 @@ function switchView(view) {
   /* Hiện view được chọn */
   document.getElementById("view-" + view).classList.add("active");
 
+  /* client.css áp dụng cho phía khách (client, tier, booking); sang admin thì tắt, còn lại kiểu Ant Design */
+  document.getElementById("client-css").sheet.disabled = (view === "admin");
+  window.scrollTo({ top: 0, behavior: "instant" }); // hai trang dài ngắn khác nhau → về đầu trang
+
+  /* Hai phía xem ngày khác nhau → tính lại phòng trống rồi vẽ phía đang mở */
+  syncPeriod();
+  if (view === "admin") {
+    renderHotelMap();
+    clearSuggestResult();
+  } else {
+    renderOffers();
+  }
+
+  requestProgress(); // hàm trong motion.js: trang vừa hiện ra cần tính lại vị trí
+
   /* Cập nhật trạng thái nav link */
-  document.querySelectorAll("nav a").forEach(function(a) {
-    a.classList.toggle("active", a.dataset.view === view); // thêm/xóa class active
+  document.querySelectorAll("nav a[data-view]").forEach(function(a) {
+    a.classList.toggle("active", a.dataset.view === (view === "tier" ? "client" : view)); // trang loại phòng thuộc mục Trang chủ
   });
 
-  /* Nếu chuyển sang admin → cập nhật stats và vẽ biểu đồ */
-  if (view === "admin") {
-    renderAdminStats();
-    drawRevenueChart();
-  }
+}
+
+/* Mở trang Quản trị ở một chức năng. name khớp với id="admin-..." trong index.html.
+   Tên trống hoặc sai → mở Tổng quan */
+function showAdminPanel(name) {
+  var panel = document.getElementById("admin-" + name) || document.getElementById("admin-tong-quan");
+  switchView("admin");
+
+  document.querySelectorAll(".admin-panel").forEach(function(item) {
+    item.hidden = item !== panel;
+  });
+  document.querySelectorAll(".admin-menu a").forEach(function(a) {
+    var isCurrent = a.hash === panel.id.replace("admin-", "#quan-tri-");
+    if (isCurrent) a.setAttribute("aria-current", "page"); // CSS tô xanh mục này
+    else a.removeAttribute("aria-current");
+  });
+
+  renderCustomers();
+  renderDashboard(); // biểu đồ chỉ đo được bề rộng khi khối của nó đang hiện
 }
 
 
@@ -408,32 +388,39 @@ document.addEventListener("DOMContentLoaded", function() {
     handleBookingSubmit(event); // truyền event để gọi preventDefault()
   });
 
+  /* Chọn ngày xem sơ đồ, hoặc lùi / tiến một ngày */
+  document.getElementById("inp-map-date").addEventListener("change", function(event) {
+    setMapDate(event.target.value);
+  });
+  document.getElementById("btn-day-prev").addEventListener("click", function() { setMapDate(addDays(mapDate, -1)); });
+  document.getElementById("btn-day-next").addEventListener("click", function() { setMapDate(addDays(mapDate, 1)); });
+
   /* Gắn sự kiện gợi ý phòng liền kề */
+  fillSuggestOptions();
   document.getElementById("btn-suggest").addEventListener("click", function() {
     handleSuggestAdjacentRooms();
   });
 
-  /* Gắn sự kiện hủy phòng */
-  document.getElementById("btn-cancel-room").addEventListener("click", function() {
-    handleCancelRoom();
-  });
-
   /* Gắn sự kiện sắp xếp lịch sử */
-  document.getElementById("btn-sort-asc").addEventListener("click", function() {
-    renderHistory("asc"); // sắp xếp tăng dần
-  });
-  document.getElementById("btn-sort-desc").addEventListener("click", function() {
-    renderHistory("desc"); // sắp xếp giảm dần
-  });
-  document.getElementById("btn-sort-default").addEventListener("click", function() {
-    renderHistory(); // thứ tự mặc định (theo thời gian đặt)
+  ["default", "asc", "desc"].forEach(function(mode) {
+    document.getElementById("btn-sort-" + mode).addEventListener("click", function() {
+      historySort = mode;
+      showHistoryFromTop();
+    });
   });
 
-  /* Gắn sự kiện điều hướng nav */
-  document.querySelectorAll("nav a").forEach(function(a) {
-    a.addEventListener("click", function(e) {
-      e.preventDefault();             // ngăn trang chuyển hướng
-      switchView(a.dataset.view);     // chuyển view theo data-view attribute
-    });
+  /* Tìm và lọc lịch sử, xem thêm hóa đơn */
+  document.getElementById("flt-guest").addEventListener("input", showHistoryFromTop);
+  document.getElementById("flt-high").addEventListener("change", showHistoryFromTop);
+  document.getElementById("btn-history-more").addEventListener("click", function() {
+    historyLimit += HISTORY_STEP;
+    renderHistory();
+  });
+
+  /* Mục Trang chủ. Mục Quản trị là liên kết #quan-tri, do handleRoute() trong tier-page.js mở */
+  document.querySelector('nav a[data-view="client"]').addEventListener("click", function(e) {
+    e.preventDefault();                  // ngăn trang chuyển hướng
+    history.replaceState(null, "", "#"); // xóa #phong-terrace... trên địa chỉ
+    switchView("client");
   });
 });
