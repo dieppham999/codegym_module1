@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechCinema – OOP Refactoring</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- Header -->
+<header class="app-header">
+  🎬 TechCinema
+  <span>Mini Project 4 – OOP Refactoring</span>
+</header>
+
+<div class="app-body">
+
+  <!-- ============ CỘT TRÁI: Chọn phim + Khách hàng ============ -->
+  <div class="left-col">
+
+    <!-- Danh sách phim -->
+    <div class="card">
+      <div class="card-head">🎥 Chọn Phim</div>
+      <div class="card-body">
+        <div id="movie-list"></div>
+      </div>
+    </div>
+
+    <!-- Thông tin khách hàng -->
+    <div class="card">
+      <div class="card-head">👤 Khách Hàng</div>
+      <div class="card-body">
+        <div id="customer-info">Chưa có thông tin khách hàng</div>
+
+        <div class="form-row">
+          <label>Tên khách hàng</label>
+          <input id="inp-name" class="inp" type="text" placeholder="Nhập tên..." />
+        </div>
+        <div class="form-row">
+          <label>Loại khách</label>
+          <select id="sel-type" class="inp">
+            <option value="NORMAL">Thường</option>
+            <option value="VIP">VIP (×1.5)</option>
+            <option value="KID">Trẻ em (×0.7)</option>
+          </select>
+        </div>
+        <button id="btn-create-customer" class="btn btn-primary btn-block">Xác nhận</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ============ CỘT GIỮA: Sơ đồ ghế ============ -->
+  <div class="center-col">
+    <div class="card">
+      <div class="card-head">
+        💺 Chọn Ghế
+        <span id="seat-stats"></span>
+      </div>
+      <div class="card-body">
+        <!-- Tab chọn phòng -->
+        <div class="tab-row" id="room-tabs"></div>
+
+        <!-- Chú thích -->
+        <div class="legend">
+          <div class="legend-item">
+            <div class="legend-box" style="background:var(--primary-bg);border-color:var(--primary-border)"></div>
+            <span>Trống</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-box" style="background:#ebebeb;border-color:#ccc"></div>
+            <span>Đã đặt</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-box" style="background:var(--primary);border-color:var(--primary)"></div>
+            <span>Đang chọn</span>
+          </div>
+        </div>
+
+        <!-- Lưới ghế -->
+        <div class="seat-wrap">
+          <div id="seat-grid"></div>
+          <div id="seat-stats"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Đặt vé -->
+    <div class="card">
+      <div class="card-head">🎟 Đặt Vé</div>
+      <div class="card-body">
+        <div id="book-preview">Chọn phim, ghế và nhập thông tin khách</div>
+        <button id="btn-book" class="btn btn-primary btn-block" disabled style="margin-top:10px">
+          Đặt Vé
+        </button>
+      </div>
+    </div>
+
+    <!-- Lịch sử giao dịch -->
+    <div class="card">
+      <div class="card-head">📋 Lịch Sử Giao Dịch</div>
+      <div class="card-body" style="padding:0;overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Mã GD</th><th>Phim</th><th>Phòng / Ghế</th>
+              <th>Khách</th><th>Giá</th><th>Ngày</th>
+            </tr>
+          </thead>
+          <tbody id="txn-tbody">
+            <tr><td colspan="6" class="empty-cell">Chưa có giao dịch</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ CỘT PHẢI: Báo cáo ============ -->
+  <div class="right-col">
+    <div class="card">
+      <div class="card-head">📊 Báo Cáo Doanh Thu</div>
+      <div class="card-body">
+        <div class="stat-row">
+          <div class="stat-box">
+            <div class="stat-label">Hôm nay (<span id="report-date"></span>)</div>
+            <div class="stat-value" id="report-count">0 vé</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Doanh thu hôm nay</div>
+            <div class="stat-value" id="report-revenue">0 VNĐ</div>
+          </div>
+        </div>
+        <div class="stat-box" style="margin-top:10px;grid-column:span 2">
+          <div class="stat-label">Tổng doanh thu (tất cả ngày)</div>
+          <div class="stat-value" id="report-total">0 VNĐ</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hướng dẫn OOP -->
+    <div class="card">
+      <div class="card-head">📚 Kiến trúc OOP</div>
+      <div class="card-body" style="font-size:12px;color:var(--text-sub);line-height:1.8">
+        <strong>Luồng đặt vé:</strong><br/>
+        Customer → BookingSystem<br/>
+        → Room.bookSeat() [OOP-03]<br/>
+        → new Ticket() + new Transaction()<br/><br/>
+        <strong>Encapsulation:</strong><br/>
+        • Room: <code>#seatMap</code> private<br/>
+        • BookingSystem: <code>#transactions</code> private<br/>
+        • Movie: <code>#basePrice</code> + setter validate<br/>
+        • Customer: <code>#type</code> enum-safe<br/><br/>
+        <strong>OOP-06 (filter + reduce):</strong><br/>
+        getDailyReport() lọc giao dịch theo ngày rồi cộng dồn doanh thu.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Toast thông báo -->
+<div id="toast" class="toast"></div>
+
+<!-- Scripts: load models trước, services sau, main cuối -->
+<script src="js/models/Movie.js"></script>
+<script src="js/models/Room.js"></script>
+<script src="js/models/Customer.js"></script>
+<script src="js/models/Ticket.js"></script>
+<script src="js/models/Transaction.js"></script>
+<script src="js/services/BookingSystem.js"></script>
+<script src="js/main.js"></script>
+
+</body>
+</html>
