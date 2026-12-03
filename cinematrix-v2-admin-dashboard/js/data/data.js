@@ -31,7 +31,7 @@ const CINEMAS = {
 
 // Sinh ~1000 giao dịch mock
 function generateTransactions(count = 1000) {
-  const customerTypes = ["NORMAL", "VIP"];
+  const customerTypes = ["NORMAL", "VIP", "KID"];
   const today = new Date();
   const transactions = [];
 

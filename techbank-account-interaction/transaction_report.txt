@@ -1,0 +1,56 @@
+===================================================
+  TECHBANK – NHẬT KÝ GIAO DỊCH
+===================================================
+
+--- SỐ DƯ BAN ĐẦU ---
+  Alice   : 5.000.000 VND
+  Bob     : 2.000.000 VND
+  Charlie : 1.000.000 VND
+  TỔNG    : 8.000.000 VND
+
+--- LỊCH SỬ GIAO DỊCH ---
+
+[1] Alice → Bob  |  1.000.000 VND  |  KẾT QUẢ: THÀNH CÔNG
+    Alice:   5.000.000 → 4.000.000 VND
+    Bob  :   2.000.000 → 3.000.000 VND
+
+[2] Bob → Charlie  |  500.000 VND  |  KẾT QUẢ: THÀNH CÔNG
+    Bob    : 3.000.000 → 2.500.000 VND
+    Charlie: 1.000.000 → 1.500.000 VND
+
+[3] Charlie → Alice  |  5.000.000 VND  |  KẾT QUẢ: TỪ CHỐI
+    Lý do : Số dư không đủ (Charlie có 1.500.000, cần 5.000.000)
+    Không có thay đổi số dư.
+
+[4] Alice → Alice  |  100.000 VND  |  KẾT QUẢ: TỪ CHỐI
+    Lý do : Không thể tự chuyển tiền vào chính tài khoản nguồn.
+
+[5] Bob → Charlie  |  0 VND  |  KẾT QUẢ: TỪ CHỐI
+    Lý do : Số tiền chuyển phải lớn hơn 0.
+
+[6] Bob → Charlie  |  -500.000 VND  |  KẾT QUẢ: TỪ CHỐI
+    Lý do : Số tiền chuyển phải lớn hơn 0.
+
+[7] Alice → {object lạ}  |  100.000 VND  |  KẾT QUẢ: TỪ CHỐI
+    Lý do : Tài khoản đích không phải BankAccount.
+
+[8a] Alice → Bob  |  200.000 VND  |  KẾT QUẢ: THÀNH CÔNG
+    Alice: 4.000.000 → 3.800.000 VND
+    Bob  : 2.500.000 → 2.700.000 VND
+
+[8b] Bob → Charlie  |  300.000 VND  |  KẾT QUẢ: THÀNH CÔNG
+    Bob    : 2.700.000 → 2.400.000 VND
+    Charlie: 1.500.000 → 1.800.000 VND
+
+--- SỐ DƯ CUỐI ---
+  Alice   : 3.800.000 VND
+  Bob     : 2.400.000 VND
+  Charlie : 1.800.000 VND
+  TỔNG    : 8.000.000 VND
+
+--- ĐỐI CHIẾU TOÀN VẸN ---
+  Tổng ban đầu : 8.000.000 VND
+  Tổng cuối    : 8.000.000 VND
+  Chênh lệch   : 0 VND
+  KẾT LUẬN     : PASS ✓ – Không có tiền bị mất hoặc sinh ra
+===================================================

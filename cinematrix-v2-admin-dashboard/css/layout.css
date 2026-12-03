@@ -1,0 +1,168 @@
+/* ============================================================
+   layout.css – Bố cục tổng thể: Sidebar + Header + Content
+   Dựa trên pattern Layout của Ant Design (Sider + Layout)
+   ============================================================ */
+
+/* ----- Khung ngoài cùng: sidebar bên trái, nội dung bên phải ----- */
+.ant-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ===== SIDEBAR ===== */
+.ant-sider {
+  width: 220px;
+  min-width: 220px;
+  background: #001529;   /* màu Ant Design dark sidebar */
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 100;
+  transition: width 0.2s;
+}
+
+/* Logo / tên hệ thống */
+.ant-sider-logo {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--spacing-md);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  gap: var(--spacing-sm);
+}
+
+.ant-sider-logo .logo-icon {
+  font-size: 22px;
+}
+
+.ant-sider-logo .logo-text {
+  color: #fff;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+/* Menu điều hướng */
+.ant-menu {
+  flex: 1;
+  padding: var(--spacing-sm) 0;
+  overflow-y: auto;
+}
+
+/* Mỗi mục menu */
+.ant-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: 10px var(--spacing-md);
+  color: rgba(255,255,255,0.65);
+  cursor: pointer;
+  font-size: var(--font-size-md);
+  border-radius: 0;
+  transition: background 0.2s, color 0.2s;
+  user-select: none;
+}
+
+.ant-menu-item:hover {
+  color: #fff;
+  background: rgba(255,255,255,0.08);
+}
+
+/* Mục menu đang được chọn */
+.ant-menu-item.active {
+  color: #fff;
+  background: var(--color-primary);  /* xanh Ant Design */
+}
+
+.ant-menu-item .menu-icon {
+  font-size: 16px;
+  width: 18px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+/* ===== KHU VỰC NỘI DUNG (bên phải sidebar) ===== */
+.ant-layout-content-wrap {
+  margin-left: 220px;    /* bằng đúng độ rộng sidebar */
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Header nằm trên cùng */
+.ant-header {
+  height: 64px;
+  background: var(--bg-elevated);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--spacing-lg);
+  box-shadow: var(--shadow-sm);
+  border-bottom: 1px solid var(--border-color);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  gap: var(--spacing-md);
+}
+
+.ant-header .page-title {
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.ant-header .header-extra {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  color: var(--text-secondary);
+  font-size: var(--font-size-md);
+}
+
+/* Vùng cuộn được, chứa các trang */
+.ant-content {
+  flex: 1;
+  padding: var(--spacing-lg);
+  overflow-y: auto;
+}
+
+/* ===== TRANG (mỗi section = 1 trang, ẩn/hiện qua JS) ===== */
+.page-section {
+  display: none;          /* ẩn mặc định */
+  animation: fadeIn 0.15s ease;
+}
+
+.page-section.active {
+  display: block;         /* hiện khi được chọn */
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Tiêu đề mỗi trang */
+.page-title-row {
+  margin-bottom: var(--spacing-lg);
+}
+
+.page-title-row h2 {
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+}
+
+/* Lưới 2 cột dùng cho stat cards */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-md); }
+.grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: var(--spacing-md); }
+.grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: var(--spacing-md); }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .ant-sider { width: 0; overflow: hidden; }
+  .ant-layout-content-wrap { margin-left: 0; }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+}

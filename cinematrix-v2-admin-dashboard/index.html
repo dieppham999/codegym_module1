@@ -3,122 +3,289 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CineMatrix Admin</title>
-  <link rel="stylesheet" href="css/style.css" />
+  <title>Cinematrix Admin Dashboard</title>
+
+  <!-- CSS theo thứ tự: tokens → layout → components -->
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
 </head>
 <body>
-  <aside class="sider" id="sider">
-    <a class="logo" href="#dashboard"><span class="logo-mark" aria-hidden="true">C</span><span class="menu-text">CineMatrix</span></a>
-    <nav class="menu" id="menu" aria-label="Menu quản trị"></nav>
-  </aside>
-  <div class="mask" id="mask"></div>
 
-  <div class="layout">
-    <header class="header">
-      <button type="button" class="btn-icon" id="siderToggle" aria-label="Thu gọn hoặc mở menu">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
-      </button>
-      <h1 id="pageTitle"></h1>
-      <span class="user"><span class="avatar" aria-hidden="true">A</span>Admin</span>
+<!-- ============================================================
+     LAYOUT CHÍNH: Sidebar + Header + Content
+     ============================================================ -->
+<div class="ant-layout">
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="ant-sider">
+    <!-- Logo / tiêu đề ứng dụng -->
+    <div class="ant-sider-logo">
+      <span class="logo-icon">🎬</span>
+      <span class="logo-text">Cinematrix</span>
+    </div>
+
+    <!-- Menu điều hướng -->
+    <ul class="ant-menu">
+      <li class="ant-menu-item" data-page="dashboard">
+        <span class="menu-icon">📊</span>
+        <span>Dashboard</span>
+      </li>
+      <li class="ant-menu-item" data-page="pos">
+        <span class="menu-icon">🎟️</span>
+        <span>Bán Vé (POS)</span>
+      </li>
+      <li class="ant-menu-item" data-page="transactions">
+        <span class="menu-icon">📋</span>
+        <span>Giao Dịch</span>
+      </li>
+      <li class="ant-menu-item" data-page="referral">
+        <span class="menu-icon">🏆</span>
+        <span>Giới Thiệu</span>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- ===== NỘI DUNG CHÍNH ===== -->
+  <div class="ant-layout-content-wrap">
+
+    <!-- Header cố định -->
+    <header class="ant-header">
+      <span class="header-title">Cinematrix Admin</span>
+      <span class="header-sub">Module 1 – Mini Project 3</span>
     </header>
 
-    <main class="content">
-      <!-- TỔNG QUAN -->
-      <section class="page" id="page-dashboard" hidden>
-        <div class="stats" id="stats"></div>
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-head"><h2>Doanh thu 7 ngày gần nhất</h2></div>
-            <div class="card-body"><div class="chart" id="revenueChart"></div></div>
+    <!-- Vùng cuộn nội dung -->
+    <main class="ant-content">
+
+      <!-- ======================================================
+           TRANG 1: DASHBOARD – ADM-04 / ADM-05
+           ====================================================== -->
+      <section id="page-dashboard" class="page-section">
+        <h2 class="page-title">Dashboard</h2>
+
+        <!-- Thẻ thống kê tóm tắt -->
+        <div class="stat-row">
+          <div class="ant-card stat-card">
+            <div class="stat-label">Tổng giao dịch</div>
+            <div class="stat-value" id="summary-txn">–</div>
           </div>
-          <div class="card">
-            <div class="card-head"><h2>Doanh thu theo phim</h2></div>
-            <div class="card-body"><ul class="ranking" id="movieRanking"></ul></div>
+          <div class="ant-card stat-card">
+            <div class="stat-label">Doanh thu (toàn bộ)</div>
+            <div class="stat-value" id="summary-revenue">–</div>
+          </div>
+          <div class="ant-card stat-card">
+            <div class="stat-label">Số vé VIP</div>
+            <div class="stat-value" id="summary-vip">–</div>
+          </div>
+          <div class="ant-card stat-card">
+            <div class="stat-label">Số phim</div>
+            <div class="stat-value" id="summary-movies">–</div>
           </div>
         </div>
-      </section>
 
-      <!-- PHIM -->
-      <section class="page" id="page-movies" hidden>
-        <div class="card">
-          <div class="card-head">
-            <h2>Danh sách phim</h2>
-            <input class="input" id="movieSearch" type="search" placeholder="Tìm theo tên phim" aria-label="Tìm theo tên phim" />
-          </div>
-          <div class="table-wrap" id="movieTable"></div>
-        </div>
-      </section>
-
-      <!-- PHÒNG CHIẾU -->
-      <section class="page" id="page-rooms" hidden>
-        <div class="card">
-          <div class="card-head">
-            <h2>Sơ đồ ghế</h2>
-            <select class="input" id="roomSelect" aria-label="Chọn phòng chiếu"></select>
-          </div>
-          <div class="card-body room">
-            <div class="theater">
-              <div class="screen">Màn hình</div>
-              <div class="seat-map" id="seatMap"></div>
-              <ul class="legend">
-                <li><span class="swatch"></span>Còn trống</li>
-                <li><span class="swatch swatch-taken"></span>Đã đặt</li>
-              </ul>
+        <!-- Danh sách phim – ADM-04 -->
+        <div class="ant-card" style="margin-top:16px">
+          <div class="ant-card-head">
+            <span>Danh Sách Phim</span>
+            <div class="card-actions">
+              <!-- Tìm kiếm phim -->
+              <input id="search-input" class="ant-input" placeholder="Tìm phim..." style="width:200px" />
+              <button class="btn btn-primary" onclick="handleSearchMovies()">Tìm</button>
+              <button class="btn" onclick="renderMoviesTable(MOVIES)">Tất cả</button>
+              <!-- Sắp xếp -->
+              <button class="btn" onclick="handleSortMovies('price')">↑ Giá</button>
+              <button class="btn" onclick="handleSortMovies('revenue')">↓ Doanh thu</button>
             </div>
-            <div class="room-info" id="roomInfo"></div>
+          </div>
+          <div class="ant-card-body">
+            <table class="ant-table">
+              <thead>
+                <tr>
+                  <th>#</th><th>Tên phim</th><th>Thể loại</th><th>Giá vé</th>
+                </tr>
+              </thead>
+              <tbody id="movies-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Báo cáo doanh thu 7 ngày – ADM-05 -->
+        <div class="ant-card" style="margin-top:16px">
+          <div class="ant-card-head">
+            <span>Doanh Thu 7 Ngày Gần Nhất</span>
+            <span id="total-revenue" style="font-size:16px;font-weight:600;color:var(--color-primary)"></span>
+          </div>
+          <div class="ant-card-body">
+            <table class="ant-table">
+              <thead>
+                <tr><th>Ngày</th><th>Doanh thu</th></tr>
+              </thead>
+              <tbody id="revenue-tbody"></tbody>
+            </table>
           </div>
         </div>
       </section>
 
-      <!-- GIAO DỊCH -->
-      <section class="page" id="page-transactions" hidden>
-        <form class="card filters" id="txnFilters">
-          <label>Từ khóa<input class="input" name="keyword" type="search" placeholder="Mã giao dịch hoặc khách hàng" /></label>
-          <label>Phim<select class="input" name="movie"><option value="">Tất cả</option></select></label>
-          <label>Loại khách
-            <select class="input" name="type">
-              <option value="">Tất cả</option>
-              <option value="VIP">VIP</option>
-              <option value="NORMAL">Thường</option>
-            </select>
-          </label>
-          <label>Ngày<select class="input" name="date"><option value="">Tất cả</option></select></label>
-          <button type="reset" class="btn">Đặt lại</button>
-        </form>
-        <div class="card">
-          <div class="card-head">
-            <h2>Danh sách giao dịch</h2>
-            <button type="button" class="btn btn-primary" id="exportButton">Xuất CSV in vé</button>
+      <!-- ======================================================
+           TRANG 2: BÁN VÉ (POS) – ADM-01 / ADM-02 / ADM-03
+           ====================================================== -->
+      <section id="page-pos" class="page-section">
+        <h2 class="page-title">Bán Vé (POS)</h2>
+
+        <div class="pos-layout">
+          <!-- Cột trái: chọn phim + chọn phòng + ghế -->
+          <div class="pos-left">
+            <!-- Danh sách phim -->
+            <div class="ant-card">
+              <div class="ant-card-head"><span>Chọn Phim</span></div>
+              <div class="ant-card-body" id="movie-list"></div>
+            </div>
+
+            <!-- Phòng chiếu -->
+            <div class="ant-card" style="margin-top:12px">
+              <div class="ant-card-head">
+                <span>Sơ đồ ghế</span>
+                <!-- Select chọn phòng -->
+                <select class="ant-select" onchange="handleSwitchRoom(this.value)">
+                  <option value="room1">Phòng 1</option>
+                  <option value="room2">Phòng 2</option>
+                  <option value="room3">Phòng 3</option>
+                </select>
+              </div>
+              <div class="ant-card-body" style="display:flex;flex-direction:column;align-items:center">
+                <!-- Chú thích màu ghế -->
+                <div class="seat-legend">
+                  <div class="legend-item">
+                    <div class="legend-box" style="background:var(--color-primary-bg);border-color:var(--color-primary-border)"></div>
+                    <span>Trống</span>
+                  </div>
+                  <div class="legend-item">
+                    <div class="legend-box" style="background:#e8e8e8;border-color:#ccc"></div>
+                    <span>Đã đặt</span>
+                  </div>
+                  <div class="legend-item">
+                    <div class="legend-box" style="background:var(--color-primary);border-color:var(--color-primary-active)"></div>
+                    <span>Đang chọn</span>
+                  </div>
+                </div>
+                <!-- seat-grid tự căn giữa vì dùng inline-flex -->
+                <div id="seat-grid" class="seat-grid"></div>
+              </div>
+            </div>
           </div>
-          <div class="table-wrap" id="txnTable"></div>
-          <div class="pagination" id="txnPagination"></div>
+
+          <!-- Cột phải: giỏ hàng -->
+          <div class="pos-right">
+            <div class="ant-card">
+              <div class="ant-card-head">
+                <span>Giỏ Hàng</span>
+                <button class="btn btn-primary" onclick="handleAddToCart()">+ Thêm vé</button>
+              </div>
+              <div class="ant-card-body">
+                <table class="ant-table">
+                  <thead>
+                    <tr><th>Phim</th><th>Ghế</th><th>Giá</th><th></th></tr>
+                  </thead>
+                  <tbody id="cart-tbody"></tbody>
+                </table>
+                <div class="cart-footer">
+                  <strong>Tổng: <span id="cart-total">0 VND</span></strong>
+                  <button class="btn btn-primary" onclick="handleCheckout()">Thanh Toán</button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- ĐIỂM THƯỞNG -->
-      <section class="page" id="page-referral" hidden>
-        <div class="card">
-          <div class="card-head"><h2>Điểm giới thiệu thành viên</h2></div>
-          <div class="table-wrap" id="referralTable"></div>
+      <!-- ======================================================
+           TRANG 3: GIAO DỊCH – ADM-05
+           ====================================================== -->
+      <section id="page-transactions" class="page-section">
+        <h2 class="page-title">Lịch Sử Giao Dịch</h2>
+
+        <div class="ant-card">
+          <div class="ant-card-head">
+            <span>Danh Sách Giao Dịch</span>
+            <div class="card-actions">
+              <input id="txn-search" class="ant-input" placeholder="Tìm theo ID..." style="width:180px" />
+              <button class="btn btn-primary" onclick="handleTxnSearch()">Tìm</button>
+              <button class="btn" onclick="txnFiltered=transactions;txnPage=1;renderTransactionsTable()">Tất cả</button>
+            </div>
+          </div>
+          <div class="ant-card-body">
+            <table class="ant-table">
+              <thead>
+                <tr>
+                  <th>Mã GD</th><th>Khách hàng</th><th>Loại</th>
+                  <th>Phim</th><th>Ghế</th><th>Giá</th><th>Ngày</th>
+                </tr>
+              </thead>
+              <tbody id="txn-tbody"></tbody>
+            </table>
+            <!-- Phân trang -->
+            <div class="pagination">
+              <button id="btn-prev" class="btn" onclick="handleTxnPrev()">‹ Trước</button>
+              <span id="txn-info" style="margin:0 12px;color:var(--text-secondary)"></span>
+              <button id="btn-next" class="btn" onclick="handleTxnNext()">Sau ›</button>
+            </div>
+          </div>
         </div>
       </section>
-    </main>
-  </div>
 
-  <div class="messages" id="messages" aria-live="polite"></div>
+      <!-- ======================================================
+           TRANG 4: GIỚI THIỆU – ADM-07
+           ====================================================== -->
+      <section id="page-referral" class="page-section">
+        <h2 class="page-title">Hệ Thống Điểm Giới Thiệu</h2>
 
-  <!-- Thứ tự nạp: data → utils → modules → ui → pages → app -->
-  <script src="js/data/data.js"></script>
-  <script src="js/utils/mathUtils.js"></script>
-  <script src="js/modules/pos.js"></script>
-  <script src="js/modules/dashboard.js"></script>
-  <script src="js/modules/referral.js"></script>
-  <script src="js/ui/components.js"></script>
-  <script src="js/pages/dashboardPage.js"></script>
-  <script src="js/pages/moviesPage.js"></script>
-  <script src="js/pages/roomsPage.js"></script>
-  <script src="js/pages/transactionsPage.js"></script>
-  <script src="js/pages/referralPage.js"></script>
-  <script src="js/app.js"></script>
+        <!-- Tính điểm nhanh -->
+        <div class="ant-card">
+          <div class="ant-card-head"><span>Tra Cứu Điểm</span></div>
+          <div class="ant-card-body" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <input id="referral-name" class="ant-input" placeholder="Nhập tên (alice, bob…)" style="width:220px" />
+            <button class="btn btn-primary" onclick="handleCalcReferral()">Tính điểm</button>
+            <span id="referral-result" style="color:var(--color-primary);font-weight:500"></span>
+          </div>
+        </div>
+
+        <!-- Bảng toàn bộ cây -->
+        <div class="ant-card" style="margin-top:16px">
+          <div class="ant-card-head">
+            <span>Bảng Điểm Toàn Bộ</span>
+          </div>
+          <div class="ant-card-body">
+            <table class="ant-table">
+              <thead>
+                <tr>
+                  <th>Thành viên</th>
+                  <th>Điểm bản thân</th>
+                  <th>Số người giới thiệu trực tiếp</th>
+                  <th>Tổng điểm (kể cả gián tiếp)</th>
+                </tr>
+              </thead>
+              <tbody id="referral-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main><!-- /.ant-content -->
+  </div><!-- /.ant-layout-main -->
+</div><!-- /.ant-layout -->
+
+<!-- ============================================================
+     SCRIPT: load theo thứ tự phụ thuộc
+     data → utils → pos, cinema, dashboard, referral → app
+     ============================================================ -->
+<script src="js/data.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/pos.js"></script>
+<script src="js/cinema.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/referral.js"></script>
+<script src="js/app.js"></script>
+
 </body>
 </html>

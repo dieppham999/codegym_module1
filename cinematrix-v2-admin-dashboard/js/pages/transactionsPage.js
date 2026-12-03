@@ -8,7 +8,7 @@ let txnSort = { key: "date", direction: "desc" };
 const TXN_COLUMNS = [
   { key: "id", title: "Mã giao dịch", sortable: true },
   { key: "customer", title: "Khách hàng" },
-  { key: "customerType", title: "Loại khách", render: (t) => (t.customerType === "VIP" ? tag("VIP", "gold") : tag("Thường")) },
+  { key: "customerType", title: "Loại khách", render: (t) => t.customerType === "VIP" ? tag("VIP", "gold") : t.customerType === "KID" ? tag("Trẻ em", "blue") : tag("Thường") },
   { key: "movie", title: "Phim", sortable: true },
   { key: "seat", title: "Ghế" },
   { key: "date", title: "Ngày", sortable: true, render: (t) => formatDate(t.date) },
