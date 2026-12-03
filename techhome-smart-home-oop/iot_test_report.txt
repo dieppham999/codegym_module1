@@ -1,0 +1,45 @@
+--- Test 1: Kích hoạt khi chưa liên kết thiết bị ---
+  📡 [Cảm biến cửa chính] Phát hiện chuyển động!
+  ⚠️  [Cảm biến cửa chính] Chưa liên kết thiết bị – không làm gì
+  Trạng thái: Đèn phòng khách: TẮT 🌑 | Đèn hành lang: TẮT 🌑
+  KẾT QUẢ: PASS ✓
+
+--- Test 2: Liên kết sensor1 → light1, kích hoạt ---
+  🔗 [Cảm biến cửa chính] Liên kết với Đèn phòng khách
+  📡 [Cảm biến cửa chính] Phát hiện chuyển động!
+  💡 [Đèn phòng khách] BẬT
+  Trạng thái: Đèn phòng khách: SÁNG 💡 | Đèn hành lang: TẮT 🌑
+  KẾT QUẢ: PASS ✓
+
+--- Test 3: Đổi liên kết sensor1 → light2, kích hoạt lại ---
+  🔗 [Cảm biến cửa chính] Liên kết với Đèn hành lang
+  📡 [Cảm biến cửa chính] Phát hiện chuyển động!
+  💡 [Đèn hành lang] BẬT
+  Trạng thái: Đèn phòng khách: SÁNG 💡 | Đèn hành lang: SÁNG 💡
+  KẾT QUẢ: PASS ✓
+
+--- Test 4: Tắt light2, trigger lại → light2 bật ---
+  🌑 [Đèn hành lang] TẮT
+  📡 [Cảm biến cửa chính] Phát hiện chuyển động!
+  💡 [Đèn hành lang] BẬT
+  Trạng thái: Đèn phòng khách: SÁNG 💡 | Đèn hành lang: SÁNG 💡
+  KẾT QUẢ: PASS ✓
+
+--- Test 5: Kết nối object không hợp lệ (thiếu turnOn) ---
+  ⚠️  [Cảm biến cửa chính] Thiết bị không hợp lệ: thiếu phương thức turnOn()
+  linkedDevice sau khi kết nối sai: vẫn là light2 ✓
+  KẾT QUẢ: PASS ✓
+
+--- Test 6: Kết nối null → hủy liên kết ---
+  🔗 [Cảm biến cửa chính] Hủy liên kết thiết bị
+  📡 [Cảm biến cửa chính] Phát hiện chuyển động!
+  ⚠️  [Cảm biến cửa chính] Chưa liên kết thiết bị – không làm gì
+  Trạng thái: Đèn phòng khách: SÁNG 💡 | Đèn hành lang: SÁNG 💡
+  KẾT QUẢ: PASS ✓
+
+--- Test 7: Xác minh tham chiếu (reference) ---
+  🔗 [Cảm biến cửa chính] Liên kết với Đèn phòng khách
+  🌑 [Đèn phòng khách] TẮT
+  light1.isOn  : false
+  ref.isOn     : false (cùng object → giống nhau)
+  KẾT QUẢ: PASS ✓
