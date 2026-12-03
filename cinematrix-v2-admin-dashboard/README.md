@@ -32,7 +32,7 @@
 | **ADM-03** | Mảng lồng nhau | Quản lý tối thiểu 3 phòng chiếu; chuyển phòng không gây lỗi chỉ số. |
 | **ADM-04** | Tìm kiếm & sắp xếp | Tìm phim theo tên; sắp xếp giá/doanh thu với comparator số. |
 | **ADM-05** | Modern Array Methods | Báo cáo vé VIP, tổng doanh thu ngày và danh sách tên khách + số ghế. |
-| **ADM-06** | Utils & return | Tạo `mathUtils.js`, sử dụng default parameters và `return` đúng cách. |
+| **ADM-06** | Utils & return | Tạo `js/utils/mathUtils.js`, sử dụng default parameters và `return` đúng cách. |
 | **ADM-07** | Recursion | Tính điểm referral đa cấp với điều kiện dừng và xử lý vòng lặp dữ liệu nếu có. |
 
 ## 5. Yêu cầu hoàn thành (Definition of Done)
@@ -57,5 +57,42 @@
 - **HTML5**, **CSS3**, **JavaScript (ES6+)**
 - **DOM API**, **Web Storage API**
 - Git và GitHub để quản lý phiên bản
+
+## 8. Cấu trúc thư mục
+
+```text
+cinematrix-v2-admin-dashboard/
+├── index.html            # Trang chính
+├── css/
+│   └── style.css         # Giao diện
+├── js/
+│   ├── app.js            # Khởi tạo, menu và điều hướng trang
+│   ├── data/
+│   │   └── data.js       # Mock data: phim, phòng chiếu, giao dịch, referral
+│   ├── modules/
+│   │   ├── pos.js        # Giỏ hàng, thanh toán, phòng chiếu, ghế
+│   │   ├── dashboard.js  # Tìm kiếm, sắp xếp, báo cáo
+│   │   └── referral.js   # Điểm thưởng giới thiệu (đệ quy)
+│   ├── pages/            # Mỗi file là một trang quản trị
+│   │   ├── dashboardPage.js
+│   │   ├── moviesPage.js
+│   │   ├── roomsPage.js
+│   │   ├── transactionsPage.js
+│   │   └── referralPage.js
+│   ├── ui/
+│   │   └── components.js # Bảng, phân trang, tag, thông báo dùng chung
+│   └── utils/
+│       └── mathUtils.js  # Định dạng tiền tệ, hàm tính toán
+├── tests/
+│   └── test.js           # Kiểm thử logic, không cần DOM
+└── README.md
+```
+
+## 9. Cách chạy
+
+- **Giao diện:** mở `index.html` bằng trình duyệt.
+- **Kiểm thử:** chạy `node tests/test.js`.
+
+> Các file trong `js/` dùng chung phạm vi toàn cục, nên cần giữ thứ tự thẻ `<script>` trong `index.html`: data → utils → modules → ui → pages → app.
 
 > **Trạng thái:** README mô tả yêu cầu và kế hoạch triển khai. Các mục checklist chỉ đánh dấu sau khi tính năng được hoàn thành và kiểm thử.

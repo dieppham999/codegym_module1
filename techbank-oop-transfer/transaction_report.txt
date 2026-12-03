@@ -1,0 +1,57 @@
+TechBank – Nhật ký giao dịch và đối chiếu tổng số dư
+======================================================
+Ngày chạy: 2026-12-02
+
+--- 1. Tổng số dư ban đầu ---
+  Alice   : 5.000.000 đ
+  Bob     : 3.000.000 đ
+  Charlie : 1.000.000 đ
+  TỔNG    : 9.000.000 đ
+
+--- 2. Lịch sử giao dịch ---
+Ca 1 – Chuyển hợp lệ:
+  Alice → Bob    1.000.000 đ  : OK ✓
+  Bob   → Charlie  500.000 đ  : OK ✓
+
+Ca 2 – Chuyển quá số dư:
+  Charlie → Alice 9.999.999 đ : FAIL (không đủ số dư) ✓
+
+Ca 3 – Số tiền không hợp lệ:
+  Alice → Bob -1.000 đ        : FAIL (số tiền không hợp lệ) ✓
+  Alice → Bob 0 đ             : FAIL (số tiền không hợp lệ) ✓
+  Alice → Bob NaN             : FAIL (số tiền không hợp lệ) ✓
+  Alice → Bob "mười ngàn"     : FAIL (số tiền không hợp lệ) ✓
+
+Ca 4 – Tự chuyển cho chính mình:
+  Alice → Alice 100.000 đ     : FAIL (không tự chuyển) ✓
+
+Ca 5 – Đích không phải BankAccount:
+  Alice → "bob_string"        : FAIL (tài khoản đích không hợp lệ) ✓
+  Alice → 42                  : FAIL (tài khoản đích không hợp lệ) ✓
+
+Ca 6 – Mô phỏng deposit thất bại (rollback):
+  Alice → Bob 200.000 đ (Bob từ chối) : FAIL + hoàn tiền
+  Alice: 4.000.000 → 4.000.000 (không đổi) → PASS ✓
+
+--- 3. Số dư cuối từng tài khoản ---
+  Alice   : 4.000.000 đ
+  Bob     : 3.500.000 đ
+  Charlie : 1.500.000 đ
+
+--- 4. Đối chiếu tổng ---
+  Tổng ban đầu : 9.000.000 đ
+  Tổng cuối    : 9.000.000 đ
+  Kết luận     : Tổng tiền được BẢO TOÀN ✓
+
+--- TRẢ LỜI CÂU HỎI VẤN ĐÁP ---
+1. Trong alice.transferTo(bob, 1000): this = alice, targetAccount = bob.
+
+2. Dùng instanceof BankAccount: kiểm tra target có phải instance của class
+   BankAccount không → đảm bảo có phương thức deposit() đúng logic.
+
+3. Hàm toàn cục sửa trực tiếp balance có thể bỏ qua validation, bypass
+   kiểm tra số dư, tạo race condition. Đối tượng tự quản lý → chỉ có phương
+   thức public mới thay đổi được trạng thái nội bộ → encapsulation.
+
+4. Rút thành công nhưng nạp thất bại → tiền "biến mất" khỏi hệ thống.
+   Cần rollback bằng cách cộng lại số tiền đã rút để bảo toàn tổng số dư.

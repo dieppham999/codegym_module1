@@ -20,12 +20,16 @@ global.REFERRAL_TREE = {
   dave:  { points: 50,  referrals: [] },
 };
 
-// Load modules
-eval(require("fs").readFileSync("mathUtils.js", "utf8"));
-eval(require("fs").readFileSync("pos.js", "utf8"));
-eval(require("fs").readFileSync("dashboard.js", "utf8"));
-eval(require("fs").readFileSync("referral.js", "utf8"));
-eval(require("fs").readFileSync("data.js", "utf8"));
+// Load modules (đường dẫn tính từ thư mục js/, chạy được từ mọi nơi)
+const fs = require("fs");
+const path = require("path");
+const readSource = (file) => fs.readFileSync(path.join(__dirname, "..", "js", file), "utf8");
+
+eval(readSource("utils/mathUtils.js"));
+eval(readSource("modules/pos.js"));
+eval(readSource("modules/dashboard.js"));
+eval(readSource("modules/referral.js"));
+eval(readSource("data/data.js"));
 
 let pass = 0, fail = 0;
 function assert(label, cond) {

@@ -10,16 +10,28 @@ const MOVIES = [
   { id: 5, title: "Parasite",          price: 90000,  genre: "Drama"  },
 ];
 
-// 3 phòng chiếu, mỗi phòng 3 hàng × 5 ghế (true = còn trống)
+// 3 phòng chiếu, mỗi phòng 3 hàng × 5 ghế (true = còn trống, false = đã đặt)
 const CINEMAS = {
-  room1: Array.from({ length: 3 }, () => Array(5).fill(true)),
-  room2: Array.from({ length: 3 }, () => Array(5).fill(true)),
-  room3: Array.from({ length: 3 }, () => Array(5).fill(true)),
+  room1: [
+    [true, true, false, false, true],
+    [true, false, false, false, true],
+    [true, true, true, true, true],
+  ],
+  room2: [
+    [false, false, false, false, true],
+    [false, false, false, false, false],
+    [true, false, false, true, true],
+  ],
+  room3: [
+    [true, true, true, true, true],
+    [true, true, false, false, true],
+    [true, true, true, true, true],
+  ],
 };
 
 // Sinh ~1000 giao dịch mock
 function generateTransactions(count = 1000) {
-  const customerTypes = ["NORMAL", "VIP", "VIP", "NORMAL", "NORMAL"];
+  const customerTypes = ["NORMAL", "VIP"];
   const today = new Date();
   const transactions = [];
 
