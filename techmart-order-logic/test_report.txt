@@ -1,0 +1,46 @@
+===================================================
+  TECHMART ORDER LOGIC – KẾT QUẢ KIỂM THỬ
+===================================================
+
+--- Test 1: Dữ liệu mẫu (discount 10%) ---
+  Sản phẩm:
+    Chuột không dây: 200.000 × 2 = 400.000 VNĐ
+    Bàn phím cơ    : 800.000 × 1 = 800.000 VNĐ
+  Tổng tạm tính   : 1.200.000 VNĐ
+  Giảm giá (10%)  :  -120.000 VNĐ
+  Thuế VAT (10%)  :   108.000 VNĐ
+  Khách phải trả  : 1.188.000 VNĐ
+  Kỳ vọng         : 1.188.000 VNĐ
+  KẾT QUẢ: PASS ✓
+
+--- Test 2: Thêm sản phẩm mới ---
+  Trước khi thêm Màn hình 24": 1.188.000 VNĐ
+  Sau khi thêm Màn hình 24" (3.500.000 × 1):
+    Tổng tạm tính : 4.700.000 VNĐ
+    Giảm giá 10%  :  -470.000 VNĐ
+    VAT 10%       :   423.000 VNĐ
+    Khách phải trả: 4.653.000 VNĐ
+  → getFinalTotal() tự cập nhật khi items thay đổi ✓
+
+--- Test 3: Thay đổi discountRate ---
+  Cùng 2 sản phẩm (subtotal 1.200.000 VNĐ):
+    discountRate = 0.10 → 1.188.000 VNĐ
+    discountRate = 0.20 → 1.056.000 VNĐ
+    discountRate = 0.00 → 1.320.000 VNĐ
+  → Kết quả cập nhật đúng khi thay đổi tỷ lệ ✓
+
+--- Test 4: Sản phẩm không hợp lệ ---
+  quantity = 0    → Từ chối ✓
+  price âm        → Từ chối ✓
+  Thiếu name      → Từ chối ✓
+  Sản phẩm hợp lệ → Thêm được ✓
+  items.length sau: 1 (kỳ vọng 1)
+  KẾT QUẢ: PASS ✓
+
+--- Test 5: Đơn hàng rỗng ---
+  getFinalTotal() = 0 (kỳ vọng 0)
+  KẾT QUẢ: PASS ✓
+
+===================================================
+  TỔNG KẾT: 5/5 test PASS ✓
+===================================================
