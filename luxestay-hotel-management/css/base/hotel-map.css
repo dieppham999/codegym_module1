@@ -1,0 +1,121 @@
+/* ============================================================
+   hotel-map.css  –  Sơ đồ khách sạn: ngày xem, bộ lọc, tầng, dãy, ô phòng
+   ============================================================ */
+
+
+/* ===== Sơ đồ khách sạn (Tầng → Dãy → Phòng) ===== */
+#hotel-map {
+  margin-top: 24px;
+}
+
+/* Hàng chọn ngày xem sơ đồ */
+.map-date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.map-date .form-row {
+  width: 160px;
+  margin-bottom: 0;
+}
+
+.map-date .btn {
+  width: var(--control-h);
+  padding: 0;
+}
+
+.map-date strong {
+  margin-left: 8px;
+  font-weight: 600;
+}
+
+/* Ô lọc loại phòng nằm ở cuối hàng */
+.map-date .map-type {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  margin-left: auto;
+}
+
+.map-date .map-type label {
+  margin: 0;
+  white-space: nowrap;
+}
+
+/* Hai ô nhập số nên không cần trải hết thẻ */
+.card .form-inline {
+  max-width: 560px;
+}
+
+/* Một tầng: tên tầng ở trên, hai dãy nằm cạnh nhau */
+.floor-row {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 3fr); /* dãy A có 4 phòng, dãy B có 3 */
+  gap: 8px 24px;
+  padding: 16px 0 20px;
+  border-top: 1px solid var(--border-light);
+}
+
+.floor-row h3 {
+  grid-column: 1 / -1;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.floor-row h4 {
+  margin-bottom: 8px;
+  font-weight: 400;
+}
+
+.floor-row small {
+  margin-left: 8px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-sub);
+}
+
+.wing-rooms {
+  display: grid;
+  grid-auto-flow: column;                     /* dãy có mấy phòng thì chia bấy nhiêu cột */
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+/* Đang lọc: dãy chỉ còn một, hai phòng nên giữ ô phòng ở cỡ thường, không kéo giãn */
+.is-filtered .wing-rooms {
+  grid-auto-columns: minmax(0, 150px);
+}
+
+.room-cell {
+  display: flex;               /* nút tự căn giữa nội dung theo chiều dọc, xếp cột thì tranh luôn sát mép trên */
+  flex-direction: column;
+  align-items: stretch;
+  overflow: hidden;            /* tranh phòng bo góc theo ô */
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.room-cell strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.room-type,
+.room-price {
+  display: block;
+  font-size: 13px;
+}
+
+.room-price {
+  color: var(--text-sub);
+}

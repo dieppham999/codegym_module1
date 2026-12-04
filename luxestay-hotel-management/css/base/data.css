@@ -1,0 +1,276 @@
+/* ============================================================
+   data.css  –  Bảng, ô thống kê, hạng khách, nhãn, biểu đồ
+   ============================================================ */
+
+
+/* ===== Table ===== */
+.table-wrap {
+  max-height: 560px;           /* nhiều hóa đơn thì cuộn trong bảng */
+  overflow: auto;              /* màn hình nhỏ cuộn được cả chiều ngang */
+}
+
+.table-wrap th {
+  position: sticky;            /* hàng tiêu đề đứng yên khi cuộn */
+  top: 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--border-light);
+  text-align: left;
+  white-space: nowrap;
+}
+
+thead th {
+  background: var(--bg-subtle);
+  font-weight: 600;
+}
+
+tbody tr {
+  transition: background 0.2s;
+}
+
+tbody tr:hover {
+  background: var(--bg-subtle);
+}
+
+/* Dòng phụ trong ô, ví dụ email dưới số điện thoại */
+td small {
+  display: block;
+  font-size: 13px;
+  color: var(--text-sub);
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Dòng bấm được */
+tbody tr:is([data-invoice], [data-customer], [data-code])       { cursor: pointer; }
+tbody tr:is([data-invoice], [data-customer], [data-code]):hover { background: var(--primary-bg); }
+
+/* Cột số tiền: căn phải, chữ số rộng bằng nhau để dễ so sánh */
+.col-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bảng nằm sát mép card */
+.card-body-flush {
+  padding: 0;
+}
+
+.card-body-flush th:first-child,
+.card-body-flush td:first-child { padding-left: 24px; }
+
+.card-body-flush th:last-child,
+.card-body-flush td:last-child { padding-right: 24px; }
+
+/* Dòng "chưa có dữ liệu" */
+.empty-cell {
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--text-disabled);
+}
+
+tbody tr:hover .empty-cell {
+  background: var(--bg-card);
+}
+
+
+/* ===== Statistic – ô thống kê ===== */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: var(--gap);
+}
+
+.stats-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Hàng chọn khoảng thời gian phía trên ba thẻ phòng */
+.room-range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+  color: var(--text-sub);
+}
+
+.room-range .segmented {
+  background: rgba(0, 0, 0, 0.06);   /* nền trang cùng màu xám nên nhóm nút phải đậm hơn */
+}
+
+.stat-label .dot {
+  display: inline-block;
+  margin-right: 8px;
+  background: #bfbfbf;         /* đã đặt, cùng màu chú thích của sơ đồ */
+}
+
+.stat-label .dot-free      { background: var(--success); }
+.stat-label .dot-cancelled { background: var(--error); }
+
+.stat-box {
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+}
+
+.stat-label {
+  margin-bottom: 4px;
+  color: var(--text-sub);
+}
+
+.stat-value {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 32px;
+}
+
+/* Dòng giải thích dưới con số */
+.stat-note {
+  font-size: 13px;
+  color: var(--text-sub);
+}
+
+
+/* ===== Khách hàng ===== */
+/* Mỗi hạng một màu, dùng cho cả thẻ lẫn nhãn */
+.rank-member  { --rank: #595959; --rank-bg: #fafafa; --rank-line: #d9d9d9; }
+.rank-silver  { --rank: #3b5b7a; --rank-bg: #f0f5fa; --rank-line: #b5c7d9; }
+.rank-gold    { --rank: #874d00; --rank-bg: #fffbe6; --rank-line: #ffd666; }
+.rank-diamond { --rank: #391085; --rank-bg: #f9f0ff; --rank-line: #d3adf7; }
+
+#rank-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.rank-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  background: var(--rank-bg);
+  border: 1px solid var(--rank-line);
+  border-radius: var(--radius-lg);
+}
+
+.rank-card h3     { font-size: 14px; font-weight: 600; color: var(--rank); }
+.rank-card strong { font-size: 24px; font-weight: 600; line-height: 32px; }
+.rank-card p      { font-size: 13px; color: var(--text-sub); }
+.rank-card .btn   { margin-top: auto; padding: 4px 8px; }
+
+.tag[class*="rank-"] {
+  background: var(--rank-bg);
+  border-color: var(--rank-line);
+  color: var(--rank);
+}
+
+
+/* ===== Tag ===== */
+.tag {
+  display: inline-block;
+  padding: 0 7px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.tag-success { background: #f6ffed; border-color: #b7eb8f; color: #237804; } /* green */
+
+
+/* ===== Canvas biểu đồ ===== */
+.chart {
+  position: relative;          /* mốc để đặt .chart-tip */
+}
+
+.chart canvas {
+  display: block;
+  width: 100%;                 /* JS đọc kích thước này để vẽ cho nét */
+  height: 300px;
+}
+
+/* Khung số liệu khi rê chuột */
+.chart-tip {
+  position: absolute;
+  top: 12px;
+  display: grid;
+  padding: 8px 12px;
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-popup);
+  font-size: 13px;
+  color: var(--text-sub);
+  white-space: pre;            /* không tự xuống dòng, chỉ xuống ở ký tự 
+ */
+  pointer-events: none;        /* không chắn con trỏ */
+}
+
+/* "đêm T4 9/12" → "Đêm T4 9/12" */
+.chart-tip span::first-letter {
+  text-transform: uppercase;
+}
+
+.chart-tip[hidden] {
+  display: none;
+}
+
+.chart-headline {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-bottom: 8px;
+  list-style: none;
+  font-size: 13px;
+  color: var(--text-sub);
+}
+
+/* Mẫu màu trước mỗi chú thích, cùng màu với charts.js */
+.chart-legend li[class]::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border-radius: 2px;
+  vertical-align: -1px;
+}
+
+.chart-legend .is-main::before  { background: #1677ff; }
+.chart-legend .is-light::before { background: #91caff; }
+
+.chart-legend li:is(.is-line, .is-dash)::before {
+  width: 18px;
+  height: 0;
+  border-top: 2px solid #1677ff;
+  border-radius: 0;
+  vertical-align: 4px;
+}
+
+.chart-legend li.is-dash::before { border-top: 2px dashed #8c8c8c; }
+
+.chart-tip strong {
+  font-size: 14px;
+  color: var(--text);
+}

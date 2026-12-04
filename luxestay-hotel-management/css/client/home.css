@@ -1,0 +1,271 @@
+/* ============================================================
+   home.css  –  Phần còn lại của trang chủ: tám loại phòng, video biển, bộ ảnh
+   ============================================================ */
+
+
+/* ===== Tiêu đề khối: dòng nhỏ + chữ lớn nét mảnh ===== */
+.section-title {
+  margin-bottom: 40px;
+}
+
+.section-title > span {
+  display: block;
+  font-family: var(--font-text);
+  font-size: 20px;
+  color: var(--text-sub);
+}
+
+.section-title h2 {
+  font-size: clamp(34px, 5.4vw, 72px);
+  font-weight: 200;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--primary);
+  text-wrap: balance;      /* tránh rớt một chữ lẻ xuống dòng */
+}
+
+
+/* ===== Tám loại phòng ở trang chủ ===== */
+.tiers {
+  /* Nền be chỉ phủ phần trên, ảnh thò xuống nền trắng */
+  background: linear-gradient(var(--sand) 0 78%, var(--bg) 78%);
+  padding: 72px 0 24px;
+}
+
+.tiers .section-title {
+  margin-bottom: 32px;
+}
+
+.tier-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 32px;
+}
+
+/* Mỗi thẻ chiếm bốn hàng của lưới chung: ảnh, tên, mô tả, giá. Hàng nào cũng cao bằng thẻ nhiều chữ nhất
+   nên tên, mô tả, giá của bốn thẻ luôn thẳng hàng */
+.tier {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  margin-bottom: 64px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.tier-photo {
+  overflow: hidden;        /* ảnh phóng to không tràn khung */
+}
+
+.tier .tier-photo {
+  aspect-ratio: 4 / 5;
+}
+
+.tier h3 {
+  margin-top: 16px;
+  font-size: clamp(20px, 1.75vw, 32px);
+  font-weight: 300;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.tier .prose {
+  margin: 4px 0 12px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.tier-price {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-light);
+  font-weight: 500;
+}
+
+.tier-price span:last-child {
+  color: var(--text-sub);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+
+/* ===== Cuối trang chủ: video biển, bộ ảnh và lời mời ===== */
+
+/* Lời mời ở cuối trang chủ: chữ trắng nằm ở đáy ảnh khách sạn toàn màn hình.
+   Nền tối dần về phía đáy để chữ trắng dễ đọc */
+.home-cta {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px;
+  z-index: 2;
+  padding: 24vh 7.9vw 9vh;
+  pointer-events: none;        /* bấm xuyên qua nền tối để đổi ảnh */
+  background: linear-gradient(transparent, rgba(12, 24, 42, 0.75));
+}
+
+/* Câu chuyện cạnh video biển */
+.sea-story {
+  position: absolute;
+  top: 50%;
+  right: 7.9vw;
+  width: 29vw;
+  transform: translateY(-50%);
+}
+
+.sea-story h2 {
+  margin-bottom: 28px;
+  font-size: clamp(27px, min(3.4vw, 6.4vh), 92px);
+  font-weight: 300;
+  line-height: 1.25;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.sea-story h2 > span {
+  display: block;              /* mỗi cụm một dòng */
+}
+
+.sea-story .prose {
+  text-wrap: pretty;           /* dòng cuối không còn sót một chữ */
+  font-size: clamp(15px, min(1.3vw, 2.3vh), 30px);
+  line-height: 1.65;
+}
+
+.sea-story .prose + .prose {
+  margin-top: 0.8em;
+}
+
+/* Bộ ảnh: mọi ảnh chồng lên nhau, chỉ thấy ảnh đang xem */
+.slides img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  visibility: hidden;
+}
+
+.slides .is-last    { visibility: visible; }
+.slides .is-current { visibility: visible; z-index: 1; }
+
+/* Hai nút trong suốt, mỗi nút phủ một nửa màn hình */
+.slide-half {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: none;
+  border: none;
+  color: #fff;
+  cursor: pointer;
+}
+
+.slide-prev { left: 0; }
+.slide-next { right: 0; }
+
+.slide-half:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -8px;
+}
+
+/* Viên trắng có mũi tên, đi theo con trỏ */
+.slide-pill {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 72px;
+  height: 36px;
+  padding: 0 12px;
+  background: #fff;
+  border-radius: 18px;
+  color: var(--text);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.slide-pill::before {
+  content: "→";
+  font-size: 18px;
+}
+
+.expand-stage:has(.slide-prev:hover) .slide-pill         { justify-content: flex-start; }
+.expand-stage:has(.slide-prev:hover) .slide-pill::before { content: "←"; }
+
+@media (hover: hover) {
+  .slide-half { cursor: none; }
+  #invite.is-full .expand-stage:has(.slide-half:hover) .slide-pill { opacity: 1; }
+}
+
+/* Màn hình cảm ứng không có con trỏ: mũi tên đứng yên ở hai mép */
+@media (hover: none) {
+  .slide-half::before {
+    content: "→";
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    padding: 8px 14px;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 18px;
+    color: var(--text);
+  }
+
+  .slide-prev::before {
+    content: "←";
+    right: auto;
+    left: 12px;
+  }
+}
+
+.slide-count {
+  margin-left: auto;
+  align-self: flex-end;
+  line-height: 52px;           /* ngang hàng với nút bên cạnh */
+  color: #fff;
+}
+
+/* Nền tối nhẹ ở đỉnh ảnh để đọc được menu chữ trắng */
+#invite .expand-stage::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 24vh;
+  background: linear-gradient(rgba(12, 24, 42, 0.65), transparent);
+}
+
+.slides img:first-child {
+  object-position: 15% 60%;    /* màn hình hẹp vẫn thấy cả tòa nhà lẫn mặt biển */
+}
+
+.home-cta h2 {
+  font-size: clamp(27px, 5.4vw, 72px);
+  font-weight: 300;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.home-cta .btn {
+  pointer-events: auto;
+  background: #fff;
+  border-color: #fff;
+  color: var(--text);
+  height: 52px;
+  padding: 0 32px;
+  font-size: 15px;
+}

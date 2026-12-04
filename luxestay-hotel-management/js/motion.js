@@ -8,7 +8,7 @@
       JavaScript tính tiến độ 0 → 1 rồi ghi vào biến CSS --p,
       CSS dùng --p để di chuyển. Cuộn ngược thì --p giảm, hiệu ứng tự đảo chiều.
 
-   Kiểu dáng của từng hiệu ứng nằm trong css/motion.css.
+   Kiểu dáng của từng hiệu ứng nằm trong css/motion/.
    ============================================================ */
 
 /* Người dùng tắt hiệu ứng trong hệ điều hành → không tính chuyển động theo cuộn */

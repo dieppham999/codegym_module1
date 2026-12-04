@@ -1,0 +1,196 @@
+/* ============================================================
+   responsive.css  –  Trang Quản trị trên tablet (1024px) và điện thoại (768px)
+   Tải sau các file khác trong base/ để ghi đè được chúng.
+   ============================================================ */
+
+
+/* ===== Responsive: Tablet (≤ 1024px) ===== */
+@media (max-width: 1024px) {
+  .client-layout,
+  .admin-layout {
+    grid-template-columns: minmax(0, 1fr); /* về 1 cột */
+  }
+
+  #rank-cards,
+  .stats-grid:not(.stats-grid-3) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Menu quản trị nằm ngang phía trên */
+  .admin-menu {
+    position: static;
+    margin-bottom: var(--gap);
+  }
+
+  .admin-menu ul {
+    flex-direction: row;
+  }
+
+  .floor-row {
+    grid-template-columns: minmax(0, 1fr); /* dãy B xuống dưới dãy A */
+    gap: 12px;
+  }
+}
+
+
+/* ===== Responsive: Mobile (≤ 768px) ===== */
+@media (max-width: 768px) {
+  :root {
+    --gap: 16px;
+    --control-h: 40px;         /* nút, ô nhập cao hơn để dễ chạm */
+  }
+
+  /* Header: logo trên, menu dưới */
+  .header-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    height: auto;
+    padding: 12px 16px 0;
+  }
+
+  nav a {
+    height: 44px;
+  }
+
+  nav li {
+    flex: 1;                   /* 2 mục menu chia đôi chiều rộng */
+  }
+
+  nav a {
+    justify-content: center;
+  }
+
+  .app-body {
+    padding: 16px;
+  }
+
+  /* Chọn ngày xem sơ đồ: nhãn, ô ngày, tóm tắt mỗi thứ một hàng */
+  .map-date label,
+  .map-date strong {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .map-date .form-row {
+    flex: 1;
+  }
+
+  /* Menu quản trị: 2 mục mỗi hàng */
+  .admin-menu ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-menu a {
+    justify-content: flex-start;
+    padding: 0 10px;
+  }
+
+  .card-head {
+    padding: 10px 16px;
+  }
+
+  .card-body:not(.card-body-flush) {
+    padding: 16px;
+  }
+
+  .stat-box,
+  .history-filter {
+    padding: 16px;
+  }
+
+  .history-filter span {
+    margin-left: 0;
+  }
+
+  .card-body-flush th:first-child,
+  .card-body-flush td:first-child { padding-left: 16px; }
+
+  .card-body-flush th:last-child,
+  .card-body-flush td:last-child { padding-right: 16px; }
+
+  /* iOS tự phóng to trang nếu chữ trong ô nhập nhỏ hơn 16px */
+  .form-row :is(input, select) {
+    font-size: 16px;
+  }
+
+  /* Sơ đồ phòng: 2 phòng mỗi hàng, không phải cuộn ngang */
+  .wing-rooms {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .room-info {
+    padding: 6px 8px 8px;
+  }
+
+  .room-zzz {
+    font-size: 9px;
+  }
+
+  #rank-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stats-grid,
+  .stats-grid:not(.stats-grid-3) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  /* Form ngang: 2 ô nhập chung hàng, nút xuống hàng dưới */
+  .form-inline {
+    flex-wrap: wrap;
+  }
+
+  .form-inline .form-row {
+    min-width: 120px;
+  }
+
+  .form-inline .btn {
+    width: 100%;
+  }
+
+  .segmented button {
+    height: 36px;
+  }
+
+  /* Khung xem phòng: 1 cột, hai nút chia đôi chiều rộng */
+  .detail-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 12px 16px;
+  }
+
+  .detail-head,
+  .detail-foot {
+    padding: 12px 16px;
+  }
+
+  .detail-foot .btn {
+    flex: 1;
+  }
+
+  /* Khung quản lý đặt phòng */
+  .modal .detail-body { padding: 16px; }
+  .edit-summary       { flex-wrap: wrap; padding: 12px 16px; }
+  #edit-room img      { width: 96px; height: 64px; }
+  #edit-tabs          { margin: 12px 16px 0; }
+  #edit-tabs button   { padding: 0 4px; font-size: 13px; }
+  #change-tools       { flex-wrap: wrap; }
+  #change-list        { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .modal .detail-foot { flex-wrap: wrap; }
+  #edit-note:not(:empty) { flex: 1 0 100%; }
+  #edit-note:empty       { display: none; }
+
+  #detail-furniture button {
+    padding: 8px 4px;          /* dễ chạm hơn */
+  }
+
+  #notice-box {
+    top: 112px;
+    right: 16px;
+  }
+}

@@ -1,0 +1,272 @@
+/* ============================================================
+   controls.css  –  Form, thông báo, nút bấm, nhãn và khung xem phòng ở phía khách
+   ============================================================ */
+
+
+/* ===== Form ===== */
+.form-row {
+  margin-bottom: 20px;
+}
+
+.form-row label {
+  margin-bottom: 0;
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-sub);
+}
+
+/* Dấu * đỏ sau nhãn bắt buộc */
+.form-row label.required::before {
+  content: none;
+}
+
+.form-row label.required::after {
+  content: " *";
+  color: var(--error);
+}
+
+/* Ô nhập chỉ có đường kẻ dưới */
+.form-row :is(input, select) {
+  width: 100%;
+  height: var(--control-h);
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--primary);
+  border-radius: 0;
+  font-size: 15px;
+  outline: none;               /* thay bằng đường kẻ đậm ở :focus */
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-row input::placeholder {
+  color: var(--text-disabled);
+}
+
+/* Ô chỉ đọc: không có vẻ như gõ được */
+.form-row input:read-only {
+  border-bottom-color: var(--border-light);
+  cursor: default;
+}
+
+.form-row :is(input, select):focus {
+  border-color: var(--sea);
+  box-shadow: 0 1px 0 var(--sea);   /* đường kẻ dày thành 2px */
+}
+
+/* Ô nhập đang có lỗi */
+.form-row input.has-error,
+.form-row input.has-error:focus {
+  border-color: var(--error);
+  box-shadow: 0 1px 0 var(--error);
+}
+
+/* Câu báo lỗi dưới ô, trống thì không chiếm chỗ */
+.field-error {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--error);
+}
+
+.field-error:empty {
+  display: none;
+}
+
+.form-hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-sub);
+}
+
+/* Các ô nhập và nút nằm trên cùng một hàng */
+.form-inline {
+  display: flex;
+  align-items: flex-end;       /* nút thẳng đáy với ô nhập */
+  gap: 24px;
+}
+
+.form-inline .form-row {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+
+/* ===== Alert – khung thông báo trong trang ===== */
+.alert {
+  padding: 10px 14px;
+  border: 1px solid;
+}
+
+.alert:empty {
+  display: none;               /* chưa có nội dung thì không chiếm chỗ */
+}
+
+.alert-success { background: var(--success-bg); border-color: var(--success-border); }
+.alert-warning { background: var(--warning-bg); border-color: var(--warning-border); }
+.alert-error   { background: var(--error-bg);   border-color: var(--error-border); }
+
+#suggest-result { margin-top: 20px; }
+
+
+/* ===== Button – dạng viên thuốc ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--control-h);
+  padding: 0 20px;
+  background: transparent;
+  border: 1px solid var(--primary);
+  border-radius: 999px;
+  font-weight: 500;
+  color: var(--text-sub);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s, border-color 0.2s;
+}
+
+.btn:hover {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* Nút chính */
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+}
+
+.btn-primary:hover  { background: var(--primary-hover);  border-color: var(--primary-hover); }
+.btn-primary:active { background: var(--primary-active); border-color: var(--primary-active); }
+
+/* Nút bị khóa */
+.btn:disabled,
+.btn:disabled:hover {
+  background: var(--sand);
+  border-color: var(--sand);
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+
+/* Nút lớn, chiếm toàn chiều rộng */
+.btn-block {
+  width: 100%;
+  height: 48px;
+  font-size: 15px;
+}
+
+
+/* ===== Segmented – nhóm nút chọn một ===== */
+.segmented {
+  padding: 0;
+  gap: 20px;
+  background: transparent;
+}
+
+.segmented button {
+  height: 32px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  border-radius: 0;
+  border-bottom: 1px solid transparent;
+}
+
+.segmented button:hover,
+.segmented button.active {
+  border-bottom-color: currentColor;
+}
+
+.segmented button.active {
+  background: transparent;
+  box-shadow: none;
+  font-weight: 600;
+  color: var(--text);
+}
+
+
+/* ===== Tag ===== */
+.tag {
+  display: inline-block;
+  padding: 0 10px;
+  border: none;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 22px;
+  white-space: nowrap;
+}
+
+
+/* ===== Tông màu mặt bằng: cát, xanh ngọc, đỏ rượu ===== */
+.room-detail,
+.plan-box {
+  --wall:   #f3f0e9;
+  --floor:  #e3d7c3;
+  --wood:   #c2a37e;
+  --metal:  #b5aca0;
+  --shade:  #ddd6ca;
+  --sky:    #c3e0ee;
+  --accent: #d2b27a;
+}
+
+.type-vip {
+  --wall:   #dde9e7;
+  --floor:  #b99a78;
+  --wood:   #7b5a41;
+  --metal:  #8f7a63;
+  --shade:  #fbf6ec;
+  --accent: #2f8f97;
+}
+
+.type-president {
+  --wall:   #efe0e1;
+  --floor:  #f8f4ee;
+  --wood:   #93606d;
+  --metal:  #b8924a;
+  --shade:  #fbf6ec;
+  --accent: #7d3550;
+}
+
+
+/* ===== Khung xem phòng ===== */
+.room-detail.night {
+  --sky: #171c2c;
+}
+
+.detail-head h2 {
+  gap: 12px;
+  font-size: 26px;
+  font-weight: 200;
+}
+
+.detail-body h3 {
+  font-weight: 500;
+}
+
+.detail-info dd {
+  font-weight: 500;
+}
+
+.marker circle         { stroke: var(--sea); }
+.marker text           { fill: var(--sea); }
+.marker.active circle  { fill: var(--sea); stroke: #fff; }
+.marker.active text    { fill: #fff; }
+#detail-furniture b    { color: var(--sea); }
+.detail-floor g rect.active { fill: var(--sea); }
+
+
+/* ===== Thông báo nổi ===== */
+#notice-box {
+  top: 96px;
+}
+
+.notice {
+  background: var(--sand);
+}

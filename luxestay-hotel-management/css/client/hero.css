@@ -1,0 +1,240 @@
+/* ============================================================
+   hero.css  –  Phim mở đầu, chữ và ảnh ở đầu trang chủ
+   ============================================================ */
+
+
+/* ===== Phim mở đầu ===== */
+.film {
+  height: 150vh;                          /* dư nửa màn hình để phim đứng yên trong lúc chuyển cảnh */
+  margin-top: calc(-1 * var(--header-h)); /* phim nằm dưới header trong suốt */
+}
+
+.film-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;                         /* trừ thanh địa chỉ trên điện thoại */
+  min-height: 520px;
+  overflow: hidden;
+}
+
+.film-title {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  text-align: center;
+  pointer-events: none;
+}
+
+.film-logo {
+  font-family: var(--font-script);
+  font-size: clamp(72px, 11vw, 190px);
+  line-height: 1.2;
+}
+
+/* Lời nhắc cuộn kèm mũi tên, dùng ở phim mở đầu và video biển */
+.scroll-cue {
+  position: absolute;
+  right: 0;
+  bottom: 8%;
+  left: 0;
+  color: #fff;
+  text-align: center;
+  pointer-events: none;
+  text-transform: uppercase;
+}
+
+.scroll-cue::before {
+  content: "";
+  display: block;
+  width: 1px;
+  height: 40px;
+  margin: 0 auto 14px;
+  background: #fff;
+  transform-origin: top;
+  animation: scroll-cue 2.2s ease-in-out infinite;
+}
+
+/* Đầu mũi tên: ô vuông chỉ có viền phải và viền dưới, xoay 45 độ */
+.scroll-cue::after {
+  content: "";
+  position: absolute;
+  top: 29px;                              /* mũi nhọn trùng đầu dưới của vạch dài 40px */
+  left: calc(50% - 5.5px);
+  width: 10px;
+  height: 10px;
+  border: solid #fff;
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+  animation: scroll-cue-head 2.2s ease-in-out infinite;
+}
+
+/* Nút loa, vị trí đi theo con trỏ nằm trong motion/film.css */
+.sound {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: rgba(20, 24, 34, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+}
+
+.sound .icon {
+  font-size: 16px;
+  stroke-width: 1.4;
+}
+
+.sound .sound-waves  { display: none; }        /* sóng âm: chỉ hiện khi có tiếng */
+.sound.is-on .sound-waves { display: inline; }
+.sound.is-on .sound-cross { display: none; }   /* dấu X: chỉ hiện khi tắt tiếng */
+
+.is-docked .sound,
+#sea:not(.is-full) .sound,
+.app-footer:not(.is-full, .is-watching) .sound,
+#sea:not(.is-full) .scroll-cue {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Loa thay cho mũi tên chuột khi ở trên phim toàn màn hình */
+@media (hover: hover) {
+  .film-stage:not(.is-docked),
+  .film-stage:not(.is-docked) .sound,
+  #sea.is-full .expand-stage,
+  #sea.is-full .sound {
+    cursor: none;
+  }
+}
+
+/* Header khi nằm trên video toàn màn hình: nền trong, chữ trắng.
+   film-on = phim mở đầu, full-on = video biển, ảnh khách sạn hoặc chân trang */
+.film-on .app-header,
+.full-on .app-header {
+  background: transparent;
+}
+
+.film-on .header-logo {
+  visibility: hidden;                     /* tên đã hiện lớn giữa phim */
+}
+
+.full-on .header-logo,
+.film-on .app-header nav a,
+.film-on .app-header nav a.active,
+.full-on .app-header nav a,
+.full-on .app-header nav a.active {
+  color: #fff;
+}
+
+.film-on .header-cta,
+.full-on .header-cta {
+  background: #fff;
+  border-color: #fff;
+  color: var(--text);
+}
+
+
+/* ===== Bố cục chữ và ảnh sau khi phim thu nhỏ =====
+   Mọi cỡ tính theo --u. Trên màn hình thường --u = 1% bề ngang;
+   màn hình quá thấp thì --u nhỏ lại theo chiều cao để cả bố cục vẫn vừa */
+.hero {
+  --u: min(1vw, 1.8vh);
+  --left:  9.3vw;
+  --right: 7.9vw;
+  height: 100%;
+  padding: var(--header-h) var(--right) 6vh var(--left);
+}
+
+.hero :is(h1, h2) {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;              /* dồn xuống đáy, khoảng trắng nằm phía trên */
+  height: 100%;
+  font-weight: 300;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.hero-top,
+.hero-mid {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.hero-phrase {
+  position: relative;
+}
+
+.hero-pale {
+  display: block;
+  font-size: calc(var(--u) * 13.4);
+  line-height: 0.9;
+  color: var(--pale);
+  white-space: nowrap;
+}
+
+/* Dòng nhỏ đè lên chân chữ lớn */
+.hero-over {
+  position: absolute;
+  left: 36%;
+  bottom: 0.1em;
+  font-size: calc(var(--u) * 2.9);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.film-slot {
+  width: 38vw;
+  height: calc(var(--u) * 11);
+  background: none;
+  border: none;
+  cursor: zoom-in;
+}
+
+.hero-mid {
+  gap: calc(var(--u) * 1.4);
+  margin-top: calc(var(--u) * 2.5);
+}
+
+.hero-wide-photo {
+  width: 75vw;
+  min-width: 0;                           /* chữ bên cạnh cần chỗ thì ảnh hẹp lại */
+  height: calc(var(--u) * 11);
+  margin-left: calc(-1 * var(--left));    /* sát mép trái màn hình */
+  object-position: 50% 62%;
+}
+
+.hero-mid .hero-pale {
+  font-size: calc(var(--u) * 5);
+}
+
+.hero-main {
+  display: block;
+  margin-top: calc(var(--u) * 1.8);
+  font-size: calc(var(--u) * 6.1);
+  line-height: 1.2;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.intro {
+  padding-top: 12vh;
+  padding-bottom: 16vh;
+}
+
+.intro .prose {
+  max-width: 640px;
+  margin-left: auto;       /* đặt lệch sang phải */
+  font-size: clamp(20px, 1.9vw, 30px);
+  line-height: 1.6;
+}

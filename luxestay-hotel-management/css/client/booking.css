@@ -1,0 +1,265 @@
+/* ============================================================
+   booking.css  –  Trang đặt phòng: ảnh đầu trang, chọn khách và ngày, lịch, mã giảm giá
+   ============================================================ */
+
+
+/* Ảnh lớn, khung thông tin bám đáy bên trái */
+.book-banner {
+  display: flex;
+  align-items: flex-end;
+  height: min(52vh, 460px);
+  min-height: 320px;
+  background: url("../../assets/images/hoang-hon.jpg") center 70% / cover;
+}
+
+.book-banner .wrap {
+  width: 100%;
+  max-width: 1280px;
+}
+
+.book-about {
+  width: fit-content;
+  max-width: 100%;
+  padding: 20px 32px 24px 24px;
+  background: rgba(255, 255, 255, 0.84);
+}
+
+.book-about h1 {
+  margin-bottom: 12px;
+  font-size: 30px;
+  font-weight: 300;
+  line-height: 1.3;
+}
+
+.book-about p {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  line-height: 2.1;
+}
+
+.book-about .icon,
+.stay-cell .icon {
+  font-size: 22px;
+  stroke-width: 1.2;
+}
+
+.client-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px; /* trái co giãn, phải cố định */
+  gap: 24px;
+  align-items: start;
+  max-width: 1280px;                  /* form và lịch không cần trải rộng như ảnh */
+  padding-top: 24px;
+  padding-bottom: 96px;
+}
+
+/* Thanh chọn: ba ô một hàng, mã giới thiệu hàng dưới */
+.stay-bar {
+  position: relative;                /* làm mốc cho bảng chọn */
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--border-light);
+}
+
+.stay-cell {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 72px;
+  padding: 12px 20px;
+  background: var(--bg);
+  border: none;
+  border-right: 1px solid var(--border-light);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.stay-cell:nth-child(3) {
+  border-right: none;
+}
+
+.stay-cell:hover {
+  background: var(--sand-light);
+}
+
+.stay-cell[aria-expanded="true"] {
+  background: var(--sand);
+}
+
+.stay-cell b {
+  display: block;
+  font-weight: 600;
+  color: var(--text-sub);
+}
+
+/* Bảng chọn thả xuống, nằm trên sơ đồ phòng */
+.stay-panel {
+  position: absolute;
+  z-index: 5;
+  top: 72px;
+  left: -1px;
+  padding: 20px 24px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-popup);
+}
+
+.guest-row {
+  display: grid;
+  grid-template-columns: 120px 40px 36px 40px;
+  align-items: center;
+  text-align: center;
+}
+
+.guest-row + .guest-row {
+  margin-top: 12px;
+}
+
+.guest-row span {
+  text-align: left;
+}
+
+.guest-row button,
+.calendar-head button {
+  width: 40px;
+  height: 40px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.guest-row button:hover,
+.calendar-head button:hover {
+  border-color: var(--text);
+}
+
+.guest-row button:disabled,
+.calendar-head button:disabled {
+  border-color: var(--border-light);
+  color: var(--border);
+  cursor: not-allowed;
+}
+
+/* Lịch hai tháng */
+#panel-dates {
+  right: -1px;
+}
+
+.calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 500;
+}
+
+#calendar-months {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  margin-top: 12px;
+}
+
+.month h4 {
+  margin-bottom: 8px;
+  font-family: var(--font-text);
+  font-size: 19px;
+  font-weight: 400;
+  text-align: center;
+}
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 2px;
+  text-align: center;
+}
+
+.days span {
+  font-size: 12px;
+  line-height: 28px;
+  color: var(--text-sub);
+}
+
+.days button {
+  height: 40px;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.days button:hover     { box-shadow: inset 0 0 0 1px var(--primary); }
+.days button.between   { background: var(--sand); }
+.days button.picked    { background: var(--primary); color: #fff; }
+.days button:disabled  { box-shadow: none; color: var(--border); cursor: not-allowed; }
+
+/* Đêm hết phòng. Vẫn bấm được khi là ngày trả phòng */
+.days button.full,
+.calendar-note s {
+  text-decoration: line-through;
+  text-decoration-color: var(--error);
+}
+
+.calendar-note {
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--text-sub);
+}
+
+.calendar-note s {
+  margin-right: 6px;
+}
+
+/* Các mã giảm giá khách dùng được, bấm để điền */
+#promo-offers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+#promo-offers button {
+  padding: 6px 12px;
+  background: none;
+  border: 1px dashed var(--sea);
+  font: inherit;
+  font-size: 13px;
+  color: var(--sea);
+  cursor: pointer;
+}
+
+#promo-offers button:is(:hover, [aria-pressed="true"]) {
+  background: var(--sea);
+  color: #fff;
+}
+
+#inp-promo { text-transform: uppercase; }
+#inp-promo::placeholder { text-transform: none; }
+
+/* Mã giới thiệu: bấm để mở ô nhập */
+.stay-code {
+  grid-column: 1 / -1;
+  padding: 0 20px;
+  border-top: 1px solid var(--border-light);
+}
+
+.stay-code summary {
+  width: fit-content;
+  margin-left: auto;
+  line-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.stay-code .form-row {
+  max-width: 320px;
+  margin: 4px 0 20px auto;
+}

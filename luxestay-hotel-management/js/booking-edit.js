@@ -2,7 +2,7 @@
    booking-edit.js  –  Khung quản lý một lượt đặt phòng
    Mở bằng cách bấm vào một dòng ở bảng Đặt phòng, hoặc bấm vào phòng có khách trên sơ đồ.
    Khung có ba mục: thông tin khách, đổi phòng, hủy đặt phòng.
-   Phần đổi dữ liệu nằm trong BookingSystem (models.js), kiểm tra ô nhập nằm trong validate.js.
+   Phần đổi dữ liệu nằm trong BookingSystem (booking-system.js), kiểm tra ô nhập nằm trong validate.js.
    ============================================================ */
 
 var editingInvoice = null;     // hóa đơn đang mở trong khung

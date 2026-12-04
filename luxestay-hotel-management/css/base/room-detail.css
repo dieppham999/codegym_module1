@@ -1,0 +1,228 @@
+/* ============================================================
+   room-detail.css  –  Khung "bước vào phòng" xem mặt bằng
+   ============================================================ */
+
+
+/* ===== Khung "bước vào phòng" (Modal) ===== */
+.room-detail {
+  width: 920px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 48px);
+  margin: auto;                /* căn giữa màn hình */
+  border: none;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-popup);
+  color: var(--text);
+  overflow: hidden;
+}
+
+.room-detail[open] {
+  animation: step-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.room-detail::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+/* Cảnh ban đêm trong khung */
+.room-detail.night {
+  --sky: #141a38;
+  --day: 0;
+  --night: 1;
+}
+
+/* Phóng to từ ô phòng vừa bấm – JS đặt transform-origin */
+@keyframes step-in {
+  from { opacity: 0; transform: scale(0.2); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.detail-inner {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 48px); /* đầu và chân đứng yên, chỉ phần giữa cuộn */
+}
+
+.detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.detail-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.detail-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius);
+  color: var(--text-sub);
+  cursor: pointer;
+}
+
+.detail-close:hover {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.detail-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 24px;
+  padding: 16px 24px;
+  overflow-y: auto;
+}
+
+.detail-body h3 {
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 32px;           /* bằng chiều cao nút Ngày/Đêm để hai cột thẳng hàng */
+}
+
+.detail-subhead {
+  display: flex;
+  justify-content: space-between;
+}
+
+.detail-subhead .segmented {
+  align-self: flex-start;
+}
+
+.detail-plan,
+.detail-window,
+.detail-floor {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+}
+
+.detail-plan {
+  background: var(--bg-subtle);
+}
+
+.plan-text {
+  font-size: 12px;
+  text-anchor: middle;         /* căn giữa chữ trong SVG */
+  fill: var(--text-sub);
+}
+
+.plan-north {
+  font-size: 10px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+/* Số thứ tự trên mặt bằng */
+.marker circle {
+  fill: #fff;
+  stroke: var(--primary);
+  stroke-width: 1.5;
+}
+
+.marker text {
+  font-size: 12px;
+  font-weight: 600;
+  text-anchor: middle;
+  fill: var(--primary-active);
+}
+
+.marker.active circle {
+  fill: var(--primary);
+  stroke: #fff;
+  r: 14px;
+}
+
+.marker.active text {
+  fill: #fff;
+}
+
+/* Danh sách nội thất */
+#detail-furniture {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 8px;
+  margin-top: 12px;
+  list-style: none;
+}
+
+#detail-furniture button {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 8px;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  text-align: left;
+  cursor: pointer;
+}
+
+#detail-furniture button:hover {
+  background: var(--primary-bg);
+}
+
+#detail-furniture b {
+  min-width: 10px;
+  font-weight: 600;
+  color: var(--primary-active);
+}
+
+/* Thông tin phòng */
+.detail-info {
+  margin: 8px 0;
+}
+
+.detail-info div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.detail-info dt {
+  color: var(--text-sub);
+}
+
+/* Sơ đồ vị trí trên tầng */
+.detail-floor text {
+  font-size: 7px;
+  text-anchor: middle;
+  fill: var(--text);
+}
+
+.detail-floor g rect {
+  fill: #fff;
+  stroke: #8c8c8c;
+}
+
+.detail-floor g rect.active {
+  fill: var(--primary);
+}
+
+.detail-floor g rect.active + text {
+  fill: #fff;
+  font-weight: 600;
+}
+
+.detail-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 24px;
+  border-top: 1px solid var(--border-light);
+}

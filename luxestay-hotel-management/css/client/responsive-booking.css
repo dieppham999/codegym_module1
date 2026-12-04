@@ -1,0 +1,93 @@
+/* ============================================================
+   responsive-booking.css  –  Trang đặt phòng trên điện thoại (768px)
+   ============================================================ */
+
+
+@media (max-width: 768px) {
+  .client-layout {
+    gap: 40px;
+    padding-top: 20px;
+    padding-bottom: 56px;
+  }
+
+  /* Thanh chọn: khách một hàng, hai ngày hàng dưới */
+  .stay-bar {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .stay-cell {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .stay-cell:first-child {
+    grid-column: 1 / -1;
+    border-right: none;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .stay-cell[data-pick] .icon {
+    display: none;             /* nhường chỗ để ngày nằm trên một dòng */
+  }
+
+  #panel-dates {
+    top: 145px;
+    padding: 16px 12px;
+  }
+
+  #calendar-months {
+    grid-template-columns: 1fr;
+  }
+
+  .month + .month {
+    display: none;             /* chỉ hiện một tháng */
+  }
+
+  #room-filter {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    padding: 16px;
+  }
+
+  /* Thẻ gợi ý: ảnh trên, chữ dưới */
+  .offer-head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding-right: 0;
+  }
+
+  .offer-head img {
+    height: 180px;
+  }
+
+  .offer-head > div:not(.offer-price) {
+    padding: 0 16px;
+  }
+
+  .offer-price {
+    text-align: left;
+    padding: 0 16px 16px;
+  }
+
+  .offer-rooms .btn {
+    width: 100%;
+  }
+
+  /* iOS tự phóng to trang nếu chữ trong ô nhập nhỏ hơn 16px */
+  .form-row :is(input, select) {
+    font-size: 16px;
+  }
+
+  .segmented button {
+    height: 40px;
+  }
+
+  .detail-foot .btn {
+    padding: 0 8px;
+  }
+
+  #notice-box {
+    top: 112px;
+    right: 16px;
+  }
+}

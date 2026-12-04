@@ -1,0 +1,261 @@
+/* ============================================================
+   modal.css  –  Khung quản lý đặt phòng, khách hàng, mã giảm giá và thông báo nổi
+   ============================================================ */
+
+
+/* ===== Khung đổi phòng và sửa thông tin khách (Modal) ===== */
+.modal {
+  width: 760px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 48px);
+  margin: auto;
+  border: none;
+  border-radius: 12px;
+  box-shadow: var(--shadow-popup);
+  color: var(--text);
+  overflow: hidden;
+}
+
+.modal-small { width: 480px; }
+
+.modal[open]           { animation: modal-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.modal[open]::backdrop { background: rgba(0, 0, 0, 0.45); animation: backdrop-in 0.28s; }
+
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(24px) scale(0.97); }
+}
+
+@keyframes backdrop-in {
+  from { opacity: 0; }
+}
+
+.modal .detail-head {
+  padding: 16px 24px;
+}
+
+.modal .detail-body {
+  display: block;              /* một cột */
+  padding: 20px 24px;
+}
+
+.modal h3 {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-sub);
+}
+
+/* Phòng, ngày ở, tiền của lượt đặt */
+.edit-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 16px 24px;
+  background: var(--bg-subtle);
+}
+
+#edit-room {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+#edit-room img {
+  width: 128px;
+  height: 80px;
+  border-radius: var(--radius);
+  object-fit: cover;
+}
+
+.edit-summary dl             { display: flex; gap: 32px; }
+.edit-summary dt             { font-size: 13px; color: var(--text-sub); }
+.edit-summary dd             { font-weight: 600; white-space: nowrap; }
+.edit-summary dd:last-child  { min-height: 22px; font-size: 13px; font-weight: 400; color: var(--text-sub); }
+
+/* Ba mục: thông tin khách, đổi phòng, hủy */
+#edit-tabs                    { flex: none; margin: 16px 24px 0; }
+#edit-tabs button             { flex: 1; height: 32px; }
+#edit-tabs button:disabled    { color: var(--text-disabled); cursor: not-allowed; }
+#edit-panel-guest             { max-width: 440px; }
+#guest-note                   { color: var(--text-sub); }
+
+#guest-rank { margin-bottom: 16px; }
+
+/* Khung xem khách: điểm và thanh tiến độ lên hạng */
+#customer-contact,
+#customer-next { color: var(--text-sub); }
+#customer-points { font-size: 24px; font-weight: 600; }
+
+#customer-progress {
+  width: 100%;
+  height: 8px;
+  margin: 8px 0 4px;
+  accent-color: var(--primary);
+}
+
+.point-list               { margin: 20px 0; }
+.point-list div           { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border-light); }
+.point-list dt            { width: 80px; color: var(--text-sub); }
+.point-list dd:last-child { margin-left: auto; font-weight: 600; white-space: nowrap; }
+#customer-codes           { margin-top: 8px; list-style: none; }
+#customer-codes li        { padding: 4px 0; }
+
+/* Khung mã giảm giá */
+.code-field         { display: flex; gap: 8px; }
+.code-field input   { text-transform: uppercase; }
+.check-row          { display: flex; align-items: center; gap: 8px; }
+#btn-promo-delete   { margin-right: auto; }
+
+.pick-text small {
+  display: block;
+  font-size: 13px;
+  color: var(--text-sub);
+}
+
+/* Danh sách phòng trống */
+#change-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+#change-tools[hidden] { display: none; }
+
+#change-tools .form-row {
+  width: 220px;
+  margin: 0;
+}
+
+#change-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.pick-card {
+  position: relative;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  text-align: left;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.pick-card img {
+  display: block;
+  width: 100%;
+  height: 92px;
+  object-fit: cover;
+  transition: transform 0.4s;
+}
+
+.pick-card .pick-text {
+  display: block;
+  padding: 8px 12px 10px;
+}
+
+.pick-card:hover     { border-color: var(--primary-hover); }
+.pick-card:hover img { transform: scale(1.05); }
+
+.pick-card[aria-pressed="true"] {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary), 0 0 0 4px rgba(5, 145, 255, 0.15);
+}
+
+/* Chênh lệch giá mỗi đêm, nằm ở góc ảnh */
+.pick-gap {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 0 8px;
+  background: #fff;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--text);
+}
+
+.pick-gap.is-more { color: #ad4e00; }
+.pick-gap.is-less { color: #237804; }
+
+#edit-note {
+  flex: 1;                     /* đẩy hai nút sang phải */
+  align-self: center;
+}
+
+#edit-note small {
+  display: block;
+  font-size: 13px;
+  color: #ad4e00;
+}
+
+.btn-primary.is-danger {
+  background: var(--error);
+  border-color: var(--error);
+}
+
+.btn-primary.is-danger:hover { background: var(--error-hover); border-color: var(--error-hover); }
+
+
+/* ===== Notification – thông báo góc phải trên ===== */
+#notice-box {
+  position: fixed;
+  top: 80px;                   /* ngay dưới header */
+  right: 24px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 360px;
+  max-width: calc(100vw - 32px);
+}
+
+.notice {
+  display: flex;
+  gap: 12px;
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-popup);
+  animation: notice-in 0.2s ease-out;
+}
+
+.notice .icon {
+  margin-top: 1px;
+  font-size: 22px;
+}
+
+.notice-success .icon { color: var(--success); }
+.notice-error .icon   { color: var(--error); }
+
+.notice-title {
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.notice-desc {
+  margin-top: 4px;
+  color: var(--text-sub);
+  white-space: pre-line;       /* giữ ký tự xuống dòng \n */
+}
+
+.notice-desc:empty {
+  display: none;
+}
+
+@keyframes notice-in {
+  from { opacity: 0; transform: translateX(24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Người dùng tắt hiệu ứng trong hệ điều hành */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

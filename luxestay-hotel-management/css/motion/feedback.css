@@ -1,0 +1,108 @@
+/* ============================================================
+   feedback.css  –  Phản hồi nhỏ khi rê chuột (A08), chỉnh cho điện thoại và khi tắt hiệu ứng
+   ============================================================ */
+
+
+/* ===== A08 – Phản hồi nhỏ khi rê chuột hoặc Tab tới ===== */
+
+/* Mũi tên trong nút trượt sang phải */
+.btn-arrow::after {
+  content: "→";
+  display: inline-block;
+  transition: transform 0.4s var(--ease);
+}
+
+.btn-arrow:hover::after,
+.btn-arrow:focus-visible::after {
+  transform: translateX(6px);
+}
+
+/* Gạch chân chạy từ trái sang. Nền là một vạch 1px, hover thì rộng từ 0 lên 100% */
+nav a,
+.tier-back {
+  background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat;
+  transition: background-size 0.45s var(--ease);
+}
+
+nav a:hover,
+nav a:focus-visible,
+nav a.active,
+.tier-back:hover,
+.tier-back:focus-visible {
+  background-size: 100% 1px;
+}
+
+/* Ảnh phóng nhẹ trong khung. Thuộc tính scale tách riêng nên không đụng transform của parallax */
+.tier-photo img,
+.gallery-row img {
+  transition: scale 0.9s var(--ease);
+}
+
+.tier:hover .tier-photo img,
+.other:hover .tier-photo img,
+.gallery-row figure:hover img {
+  scale: 1.05;
+}
+
+/* Biểu tượng loa đi theo con trỏ */
+.sound {
+  transform: translate(var(--mouse-x, 50vw), var(--mouse-y, 72vh)) translate(-50%, -50%);
+  transition: transform 0.18s ease-out, opacity 0.3s;   /* trễ 0,18 giây tạo cảm giác bị kéo theo */
+}
+
+
+/* Loa ở chân trang đứng cao hơn khi không có chuột, để không đè nút về đầu trang */
+.app-footer .sound {
+  transform: translate(var(--mouse-x, 50vw), var(--mouse-y, 40vh)) translate(-50%, -50%);
+}
+
+
+/* ===== Điện thoại: quãng cuộn ngắn hơn ===== */
+@media (max-width: 768px) {
+  .expand     { height: 200vh; }
+
+  /* Video biển ở trên, câu chuyện ở dưới */
+  #sea video {
+    clip-path: inset(calc(var(--rest) * 18%) calc(var(--rest) * 16%) calc(var(--rest) * 61%) calc(var(--rest) * 5.4%));
+    transform: scale(calc(1 + var(--rest) * 0.12));
+  }
+
+  .slide-over { margin-top: -40vh; }
+  .gallery    { height: 220vh; }
+
+  .others-title {
+    position: static;
+  }
+}
+
+
+/* ===== Người dùng tắt hiệu ứng: hiện sẵn trạng thái cuối ===== */
+@media (prefers-reduced-motion: reduce) {
+  .mask > span,
+  .film-stage:not(.is-docked) .hero .mask > span,
+  [data-reveal]:not(.is-visible) .mask > span,
+  [data-reveal="fade"]:not(.is-visible) {
+    opacity: 1;
+    transform: none;
+  }
+
+  [data-reveal="image"]:not(.is-visible) > img { clip-path: none; }
+
+  /* Không còn quãng cuộn dài, ảnh nằm sẵn ở cỡ lớn nhất */
+  .expand,
+  #sea,
+  #invite,
+  .expand-stage,
+  .gallery,
+  .gallery-stage  { height: auto; position: static; }
+  .expand-stage > :is(img, video, .slides) { --open: 1; height: 80vh; }
+  .sea-story      { position: static; width: auto; padding: 72px 20px; transform: none; }
+  #invite .expand-stage { position: relative; }        /* lời mời bám đáy ảnh */
+  #invite:not(.is-full) .home-cta:not(:focus-within) { opacity: 1; transform: none; }
+  #invite         { margin-top: 72px; }
+  .tier-hero      { --open: 1; }
+  .tier-photo img { transform: none; }
+  .slide-over     { margin-top: -72px; }
+  .gallery-stage  { padding: 72px 0; }
+  .gallery-row    { width: auto; overflow-x: auto; }   /* kéo ngang bằng tay */
+}

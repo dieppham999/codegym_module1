@@ -1,0 +1,285 @@
+/* ============================================================
+   responsive.css  –  Phía khách trên tablet (1024px) và điện thoại (768px)
+   Tải sau các file khác trong client/ để ghi đè được chúng.
+   ============================================================ */
+
+
+/* ===== Responsive: Tablet (≤ 1024px) ===== */
+@media (max-width: 1024px) {
+  .client-layout {
+    grid-template-columns: minmax(0, 1fr); /* về 1 cột */
+  }
+
+  .cart {
+    position: static;
+    max-height: none;
+  }
+
+  #cart-bar {
+    position: sticky;
+    bottom: 12px;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 52px;
+    margin-top: 24px;
+    padding: 0 20px;
+    background: var(--text);
+    border: none;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  #cart-bar b {
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .tier-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+
+  .tier {
+    margin-bottom: 48px;
+  }
+}
+
+
+/* ===== Responsive: Mobile (≤ 768px) ===== */
+@media (max-width: 768px) {
+  :root {
+    --gap: 40px;
+    --control-h: 44px;         /* nút, ô nhập cao hơn để dễ chạm */
+    --header-h: 104px;
+  }
+
+  .wrap {
+    padding: 0 20px;
+  }
+
+  /* Header: logo và nút ở hàng trên, menu hàng dưới */
+  .header-inner {
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 8px 16px;
+    padding: 0 20px;
+  }
+
+  .header-logo {
+    font-size: 32px;
+  }
+
+  .header-cta {
+    height: 36px;
+    padding: 0 16px;
+  }
+
+  nav {
+    order: 3;                  /* xuống hàng dưới */
+    width: 100%;
+  }
+
+  /* Phim mở đầu: khung phim xuống dưới chữ */
+  .hero {
+    --u: min(1.75vw, 1vh);
+    --left:  20px;
+    --right: 20px;
+  }
+
+  .hero-top {
+    display: block;
+  }
+
+  .hero-phrase {
+    display: block;
+    width: fit-content;
+  }
+
+  .hero-over {
+    left: 40%;
+    font-size: calc(var(--u) * 3.6);
+  }
+
+  .film-slot {
+    display: block;
+    width: 78%;
+    height: 20vh;
+    margin: 28px 0 0 auto;
+  }
+
+  .hero-mid {
+    gap: 16px;
+  }
+
+  .hero-wide-photo {
+    flex: 1;
+    min-width: 0;
+    height: 20vh;
+  }
+
+  .hero-mid .hero-pale {
+    font-size: calc(var(--u) * 6);
+  }
+
+  .hero-main {
+    font-size: min(6.2vw, 6vh);
+  }
+
+  .film-stage,
+  #sea {
+    --mouse-y: 64vh;           /* màn hình cảm ứng: loa đứng yên, nằm trên mũi tên */
+  }
+
+  .scroll-cue {
+    bottom: 16%;
+  }
+
+  .intro {
+    padding-top: 64px;
+    padding-bottom: 72px;
+  }
+
+  /* Trang loại phòng: cột be thành dải hẹp bên trái */
+  .tier-top {
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 0 20px;
+    padding-left: 0;
+  }
+
+  .tier-back {
+    margin-top: 56px;
+    font-size: 16px;
+    writing-mode: vertical-rl;   /* chữ chạy dọc */
+  }
+
+  .tier-side img {
+    display: none;
+  }
+
+  .tier-main h1 {
+    margin-top: 32px;
+  }
+
+  .tier-hero {
+    width: calc(100% + 20px);
+    height: 56vh;
+    margin: 32px 0 40px;
+  }
+
+  .tier-main .btn {
+    margin-bottom: 72px;
+  }
+
+  .tier-space {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 24px 20px 0;
+  }
+
+  .tier-space dl {
+    text-align: left;
+  }
+
+  .tier-amenities {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding-top: 72px;
+    padding-bottom: 72px;
+  }
+
+  .tier-amenities ul {
+    padding-left: 0;
+  }
+
+  .tier-bath {
+    width: 62%;
+    margin-left: auto;
+  }
+
+  .gallery-row img {
+    height: 34vh;
+  }
+
+  .others {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    padding-top: 72px;
+    padding-bottom: 72px;
+  }
+
+  .others-title {
+    order: -1;                 /* tên khối lên trên ảnh */
+  }
+
+  #tier-others {
+    gap: 40px;
+  }
+
+  /* Tám loại phòng, hai thẻ mỗi hàng */
+  .tiers {
+    background: var(--sand);
+    padding: 56px 0;
+  }
+
+  .tier-list {
+    column-gap: 16px;
+  }
+
+  .tier {
+    margin-bottom: 36px;
+  }
+
+  .tier h3 {
+    font-size: 17px;
+  }
+
+  .tier .prose {
+    font-size: 14px;
+  }
+
+  .tier-price {
+    border-top-color: var(--border);
+  }
+
+  .home-cta {
+    padding: 24vh 20px 12vh;
+  }
+
+  .sea-story h2 {
+    margin-bottom: 14px;
+    font-size: min(6.8vw, 4vh);
+  }
+
+  .sea-story {
+    top: 41vh;
+    right: 20px;
+    left: 20px;
+    width: auto;
+    transform: none;
+  }
+
+  .sea-story .prose {
+    font-size: clamp(13px, 2.2vh, 20px);   /* theo chiều cao để cả bốn đoạn vừa màn hình */
+    line-height: 1.5;
+  }
+
+  .slide-count {
+    margin: 0 auto 0 0;
+  }
+
+  .footer-end {
+    padding: 40px 20px 32px;
+  }
+
+  .footer-row {
+    display: block;
+  }
+
+  .app-footer nav {
+    margin-top: 16px;
+  }
+}

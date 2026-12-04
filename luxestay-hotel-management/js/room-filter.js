@@ -15,7 +15,7 @@ function limitQuantity() {
   if (select.selectedOptions[0].disabled) select.value = "1"; // vừa giảm số người lớn
 }
 
-/* Đọc các ô lọc. Số khách lấy từ thanh chọn ngày ở trên (booking.js) */
+/* Đọc các ô lọc. Số khách lấy từ thanh chọn ngày ở trên (stay.js) */
 function readFilter() {
   var quantity = document.getElementById("flt-quantity").value;
   var isMix    = quantity === "mix"; // khách tự ghép: hiện mọi phòng trống, không đòi một phòng chứa đủ cả đoàn
@@ -168,10 +168,12 @@ document.addEventListener("DOMContentLoaded", function() {
   var form = document.getElementById("room-filter");
 
   /* Danh sách loại phòng và dãy lấy từ dữ liệu, thêm loại mới thì ô lọc tự có */
-  document.getElementById("flt-type").insertAdjacentHTML("beforeend",
-    Object.keys(ROOM_TYPES).map(function(type) {
-      return '<option value="' + type + '">' + ROOM_TYPES[type].name + "</option>";
-    }).join(""));
+  var typeOptions = Object.keys(ROOM_TYPES).map(function(type) {
+    return '<option value="' + type + '">' + ROOM_TYPES[type].name + "</option>";
+  }).join("");
+  document.querySelectorAll("#flt-type, #inp-map-type").forEach(function(select) { // ô của khách và ô ở sơ đồ Quản trị
+    select.insertAdjacentHTML("beforeend", typeOptions);
+  });
   document.getElementById("flt-wing").insertAdjacentHTML("beforeend",
     WINGS.map(function(wing) {
       return '<option value="' + wing.code + '">' + wing.name + ", " + wing.viewText + "</option>";

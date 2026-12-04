@@ -1,0 +1,172 @@
+/* ============================================================
+   footer.css  –  Chân trang
+   ============================================================ */
+
+
+/* ===== Chân trang ===== */
+
+/* Dạng gọn: trang đặt phòng, hoặc khi người dùng tắt hiệu ứng */
+.app-footer {
+  display: block;
+  background: var(--primary);
+  color: #fff;
+}
+
+.footer-stage {
+  position: relative;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+main:has(#view-booking.active) + .app-footer .footer-stage {
+  display: none;
+}
+
+/* Nút phát: thay cho mũi tên chuột khi rê vào khung video nhỏ.
+   Khung nằm trên video thu nhỏ (z-index 1) và dưới video đang mở (z-index 3) */
+#wave-slot {
+  position: relative;
+  z-index: 2;
+}
+
+.play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  background: rgba(20, 24, 34, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+  color: #fff;
+  pointer-events: none;
+}
+
+.play .icon {
+  font-size: 28px;
+}
+
+/* Nút X ở góc trên bên phải. Menu ẩn đi để nhường chỗ */
+#wave-close {
+  position: absolute;
+  z-index: 4;
+  top: 28px;
+  right: max(24px, 2.7vw);
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  background: rgba(20, 24, 34, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+}
+
+#wave-close:hover {
+  background: #fff;
+  color: var(--text);
+}
+
+#wave-close .icon {
+  font-size: 20px;
+}
+
+body:has(.is-watching) .app-header {
+  visibility: hidden;
+}
+
+/* Video đang mở che hết chữ và khung bên dưới, nên không cho bấm nhầm vào chúng */
+:is(.is-watching, .is-full) .footer-stage .hero {
+  pointer-events: none;
+}
+
+/* Loa nằm trên cả phần cuối trang nên neo theo màn hình */
+.app-footer .sound {
+  position: fixed;
+  z-index: 5;
+}
+
+@media (hover: hover) {
+  #wave-slot,
+  .app-footer:is(.is-watching, .is-full) {
+    cursor: none;
+  }
+
+  /* Loa không chắn chuột, nhờ vậy liên kết bên dưới vẫn bấm được.
+     Rê vào liên kết hoặc nút khác thì loa nhường chỗ cho bàn tay */
+  .app-footer .sound {
+    pointer-events: none;
+  }
+
+  .app-footer:has(a:hover, button:hover) .sound {
+    opacity: 0;
+  }
+}
+
+.footer-end {
+  padding: 40px 7.9vw 48px;
+}
+
+.footer-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.footer-logo {
+  font-family: var(--font-script);
+  font-size: 64px;
+  line-height: 1.2;
+}
+
+.app-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+}
+
+.app-footer nav a {
+  color: #fff;
+}
+
+/* Nút về đầu trang: mũi tên dài chỉ lên, giống mũi tên "Cuộn xuống" lật ngược */
+.to-top {
+  position: relative;
+  display: block;
+  margin: 0 auto 6vh;
+  padding: 58px 16px 8px;
+  background: none;
+  border: none;
+  font: inherit;
+  color: #fff;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.to-top::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 1px;
+  height: 40px;
+  background: #fff;
+  transform-origin: bottom;
+}
+
+.to-top::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: calc(50% - 4.5px);
+  width: 10px;
+  height: 10px;
+  border: solid #fff;
+  border-width: 1px 0 0 1px;
+  transform: rotate(45deg);
+}

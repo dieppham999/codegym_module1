@@ -138,7 +138,7 @@ function openCustomer(customer) {
 function showCustomerBookings() {
   document.getElementById("customer-detail").close();
   document.getElementById("flt-guest").value = viewedCustomer.phone;
-  showHistoryFromTop();                      // hàm trong app.js
+  showHistoryFromTop();                      // hàm trong history.js
   location.hash = "quan-tri-dat-phong";
 }
 

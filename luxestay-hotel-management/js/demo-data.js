@@ -20,7 +20,7 @@ var DEMO_HOURS = [2, 1, 0, 0, 0, 0, 1, 3, 6, 9, 11, 10, 6, 5, 6, 7, 6, 6, 8, 11,
 
 /* ===== Khách mẫu ===== */
 
-/* Năm khách đầu là khách mẫu trong models.js (nhận ra nhờ số điện thoại) */
+/* Năm khách đầu là khách mẫu trong booking-system.js (nhận ra nhờ số điện thoại) */
 var DEMO_GUESTS = [
   { name: "Nguyễn An",   phone: "0901111111", email: "an.nguyen@example.com" },
   { name: "Trần Bình",   phone: "0902222222", email: "binh.tran@example.com" },

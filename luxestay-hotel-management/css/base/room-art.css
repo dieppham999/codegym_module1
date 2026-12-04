@@ -1,0 +1,186 @@
+/* ============================================================
+   room-art.css  –  Tranh từng phòng trên sơ đồ, đổi ngày đêm theo trạng thái
+   ============================================================ */
+
+
+/* ----- Tranh phòng -----
+   Hình SVG nằm trong index.html, ở đây chỉ đổi biến để đổi cảnh */
+.room-cell,
+.room-detail,
+.plan-box {
+  --wall:  #f0f5ff;
+  --floor: #e8d5bd;
+  --trim:  #ffffff;
+  --wood:  #b98d63;
+  --metal: #bfbfbf;            /* chân đèn, khung cửa, dải trang trí */
+  --sheet: #ffffff;
+  --shade: #d9d9d9;            /* chụp đèn lúc tắt */
+  --sky:   #bae0ff;
+  --accent: #69b1ff;           /* chăn, rèm */
+  --day:   1;                  /* 1 = hiện mặt trời */
+  --night: 0;                  /* 1 = hiện trăng sao và khách ngủ */
+  --glow:  0;                  /* 1 = bật đèn */
+}
+
+/* Ba kiểu tranh: standard (mặc định), vip, president. ROOM_TYPES chọn kiểu qua thuộc tính look */
+/* VIP: tường vàng ấm, sàn và giường gỗ óc chó */
+.type-vip {
+  --wall:  #ffe7ba;
+  --floor: #a47148;
+  --wood:  #6b4226;
+  --metal: #8c6239;
+  --shade: #fff7e6;
+  --accent: #fa8c16;
+}
+
+/* President: tường tím, sàn đá sáng, chi tiết mạ vàng */
+.type-president {
+  --wall:  #e4ccfa;
+  --floor: #f9f0ff;
+  --wood:  #9254de;
+  --metal: #d9a514;
+  --shade: #fff7e6;
+  --accent: #722ed1;
+}
+
+/* Màu chăn, rèm và tường riêng của từng loại để phân biệt các loại dùng chung kiểu tranh */
+.tone-classic                { --wall: #e6f4e0; --accent: #73b34d; }
+.tone-relaxing               { --wall: #d6f1ee; --accent: #13a8a8; }
+.tone-terrace                { --wall: #ffe7ba; --accent: #fa8c16; }
+.tone-deluxe-corner-sea-view { --wall: #d6e4ff; --accent: #2f54eb; }
+.tone-grand-de-luxe          { --wall: #fff1b8; --accent: #ad6800; }
+.tone-romantic               { --wall: #ffe0ec; --accent: #eb2f96; --wood: #c06a8f; }
+
+/* Cảnh ngoài cửa sổ: 1 = hiện, 0 = ẩn */
+.view-sea    { --show-sea: 1; --show-garden: 0; }
+.view-garden { --show-sea: 0; --show-garden: 1; }
+
+/* Rê chuột hoặc được gợi ý → bật đèn */
+.room-cell.available:hover,
+.room-cell.available:focus-visible,
+.room-cell.highlighted {
+  --glow: 1;
+}
+
+/* Đã đặt → ban đêm, khách đang ngủ */
+.room-cell.booked {
+  --wall:  #3a4163;
+  --floor: #2b304b;
+  --trim:  #59618a;
+  --wood:  #5b4a4a;
+  --metal: #59618a;
+  --sheet: #a9b0cf;
+  --shade: #59618a;
+  --sky:   #141a38;
+  --accent: #5273ad;
+  --day:   0;
+  --night: 1;
+}
+
+.room-cell.booked.type-vip       { --accent: #a8682f; --metal: #7d6148; }
+.room-cell.booked.type-president { --accent: #70509f; --metal: #a68a3c; --wood: #4d3b78; }
+
+.room-scene {
+  display: block;
+  position: relative;          /* làm mốc cho chữ zzz */
+}
+
+.room-scene svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 160 / 90;
+}
+
+.room-glow {
+  transition: opacity 0.25s;   /* đèn sáng lên từ từ */
+}
+
+.room-info {
+  display: block;
+  padding: 8px 12px 12px;
+}
+
+/* Chữ z bay lên từ đầu khách */
+.room-zzz {
+  position: absolute;
+  left: 70%;
+  top: 34%;
+  color: #d6e4ff;
+  font-size: 12px;
+  line-height: 1;
+}
+
+/* Đầu khách nằm ở vị trí khác nhau tùy kiểu giường */
+.type-vip .room-zzz       { left: 62%; top: 34%; }
+.type-president .room-zzz { left: 46%; top: 34%; }
+
+.room-zzz i {
+  display: inline-block;
+  font-weight: 600;
+  animation: zzz 3s ease-in-out infinite;
+}
+
+.room-zzz i:nth-child(2) { animation-delay: 0.4s; }
+.room-zzz i:nth-child(3) { animation-delay: 0.8s; }
+
+@keyframes zzz {
+  0%, 100% { opacity: 0.2; transform: translateY(4px); }
+  50%      { opacity: 1;   transform: translateY(-2px); }
+}
+
+/* Dòng trạng thái: chấm tròn + chữ (Badge) */
+.room-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-sub);
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--success);   /* mặc định: phòng trống */
+}
+
+.dot-booked    { background: #bfbfbf; }
+.dot-suggested { background: var(--warning); }
+
+/* Phòng còn trống */
+.room-cell.available:hover {
+  border-color: var(--primary);
+}
+
+/* Phòng đã đặt – chữ mờ; vẫn bấm được để xem mặt bằng */
+.room-cell.booked {
+  background: var(--bg-subtle);
+  border-color: var(--border-light);
+}
+
+.room-cell.booked:hover {
+  border-color: var(--border);
+}
+
+.room-cell.booked strong,
+.room-cell.booked .room-type,
+.room-cell.booked .room-price,
+.room-cell.booked .room-status {
+  color: var(--text-disabled);
+}
+
+.room-cell.booked .dot {
+  background: #bfbfbf;
+}
+
+/* Phòng được gợi ý liền kề */
+.room-cell.highlighted {
+  background: var(--warning-bg);
+  border-color: var(--warning);
+}
+
+.room-cell.highlighted .dot {
+  background: var(--warning);
+}

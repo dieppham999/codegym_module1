@@ -2,7 +2,7 @@
    dashboard.js  –  Số liệu của trang Quản trị
    1. Mục Tổng quan: bốn ô số liệu và ba biểu đồ doanh thu
    2. Mục Sơ đồ phòng: ba thẻ phòng trống, đã đặt, đã hủy
-   Tính toán nằm trong utils.js, phần vẽ nằm trong charts.js.
+   Tính toán nằm trong stats.js, phần vẽ nằm trong charts.js.
    Doanh thu theo thời gian tính theo đêm khách ở, để biết đêm nào đông, đêm nào vắng.
    Doanh thu theo giờ tính theo lúc khách đặt phòng, để biết giờ nào nhiều khách mua.
    ============================================================ */
@@ -274,7 +274,7 @@ document.addEventListener("DOMContentLoaded", function() {
   setupSegment("room-ranges", function(value) {
     roomRange = value;
     renderRoomStats();
-    /* Chọn một đêm thì sơ đồ bên dưới chuyển sang đúng đêm đó (setMapDate trong app.js) */
+    /* Chọn một đêm thì sơ đồ bên dưới chuyển sang đúng đêm đó (setMapDate trong hotel-map.js) */
     if (ROOM_RANGES[value].nights === 1) setMapDate(addDays(toDateText(new Date()), ROOM_RANGES[value].from));
   });
 });

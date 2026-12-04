@@ -6,9 +6,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LuxeStay – Quản Lý Khách Sạn</title>
   <!-- Tải CSS trước khi JS chạy -->
-  <link rel="stylesheet" href="css/style.css" />   <!-- Nền chung + trang Quản trị -->
-  <link rel="stylesheet" href="css/motion.css" />  <!-- Chuyển động của phía khách -->
-  <link rel="stylesheet" href="css/client.css" id="client-css" />  <!-- Trang Đặt phòng, app.js tắt khi sang Quản trị -->
+  <!-- Thứ tự quan trọng: file sau ghi đè file trước -->
+
+  <!-- Nền chung và trang Quản trị -->
+  <link rel="stylesheet" href="css/base/base.css" />
+  <link rel="stylesheet" href="css/base/hotel-map.css" />
+  <link rel="stylesheet" href="css/base/room-art.css" />
+  <link rel="stylesheet" href="css/base/controls.css" />
+  <link rel="stylesheet" href="css/base/data.css" />
+  <link rel="stylesheet" href="css/base/room-detail.css" />
+  <link rel="stylesheet" href="css/base/modal.css" />
+  <link rel="stylesheet" href="css/base/responsive.css" />
+
+  <!-- Chuyển động của phía khách -->
+  <link rel="stylesheet" href="css/motion/scroll.css" />
+  <link rel="stylesheet" href="css/motion/film.css" />
+  <link rel="stylesheet" href="css/motion/feedback.css" />
+
+  <!-- Phía khách, navigation.js tắt cả nhóm này khi sang Quản trị -->
+  <link rel="stylesheet" href="css/client/base.css" />
+  <link rel="stylesheet" href="css/client/hero.css" />
+  <link rel="stylesheet" href="css/client/tier-page.css" />
+  <link rel="stylesheet" href="css/client/home.css" />
+  <link rel="stylesheet" href="css/client/booking.css" />
+  <link rel="stylesheet" href="css/client/offers.css" />
+  <link rel="stylesheet" href="css/client/controls.css" />
+  <link rel="stylesheet" href="css/client/footer.css" />
+  <link rel="stylesheet" href="css/client/responsive.css" />
+  <link rel="stylesheet" href="css/client/responsive-booking.css" />
 </head>
 <body>
 
@@ -32,7 +57,7 @@
 
   <!-- ===== Tranh minh họa phòng (khung 160 × 90) =====
        Màu và độ mờ lấy từ biến CSS (--wall, --sky, --glow...) nên cùng một
-       hình đổi được ngày/đêm, bật/tắt đèn – xem mục "Tranh phòng" trong style.css -->
+       hình đổi được ngày/đêm, bật/tắt đèn – xem mục "Tranh phòng" trong css/base/room-art.css -->
 
   <!-- Quầng sáng đèn: vàng ở giữa, nhạt dần ra ngoài -->
   <radialGradient id="lamp-light">
@@ -382,7 +407,7 @@
   <section id="view-client" class="view-section active">
 
     <!-- Phim mở đầu. Cuộn nhẹ: phim thu về .film-slot hoặc mở toàn màn hình (film.js).
-         <span class="mask"><span>: lớp mặt nạ và chữ trồi lên bên trong (motion.css, A04) -->
+         <span class="mask"><span>: lớp mặt nạ và chữ trồi lên bên trong (css/motion/scroll.css, A04) -->
     <div class="film" id="film">
       <div class="film-stage">
         <div class="hero">
@@ -531,7 +556,7 @@
       <!-- CỘT TRÁI: ngày ở, bộ lọc, phòng gợi ý -->
       <div>
 
-        <!-- Thanh chọn khách và ngày – booking.js -->
+        <!-- Thanh chọn khách và ngày – stay.js -->
         <div class="stay-bar" id="stay-bar">
           <button type="button" class="stay-cell" data-panel="guests" aria-expanded="false">
             <svg class="icon" aria-hidden="true"><use href="#icon-user"></use></svg>
@@ -784,7 +809,7 @@
 
     <div class="admin-layout">
 
-      <!-- Menu quản trị: #quan-tri-so-do mở khối id="admin-so-do" – showAdminPanel() trong app.js -->
+      <!-- Menu quản trị: #quan-tri-so-do mở khối id="admin-so-do" – showAdminPanel() trong navigation.js -->
       <nav class="admin-menu" aria-label="Chức năng quản trị">
         <ul>
           <li><a href="#quan-tri-tong-quan"><svg class="icon" aria-hidden="true"><use href="#icon-chart"></use></svg> Tổng quan</a></li>
@@ -933,13 +958,18 @@
               </div>
             </div>
             <div class="card-body">
-              <!-- Ngày đang xem: đổi ngày thì cả sơ đồ đổi theo – setMapDate() trong app.js -->
+              <!-- Ngày đang xem: đổi ngày thì cả sơ đồ đổi theo – setMapDate() trong hotel-map.js -->
               <div class="map-date">
                 <label for="inp-map-date">Xem ngày</label>
                 <button type="button" id="btn-day-prev" class="btn" aria-label="Ngày trước">‹</button>
                 <div class="form-row"><input type="date" id="inp-map-date" /></div>
                 <button type="button" id="btn-day-next" class="btn" aria-label="Ngày sau">›</button>
                 <strong id="map-summary" role="status"></strong>
+                <!-- Lọc sơ đồ theo loại phòng – setMapType() trong hotel-map.js -->
+                <div class="form-row map-type">
+                  <label for="inp-map-type">Loại phòng</label>
+                  <select id="inp-map-type"><option value="">Tất cả</option></select>
+                </div>
               </div>
 
               <!-- LOG-03: tìm phòng liền kề, kết quả tô sáng trên sơ đồ -->
@@ -971,7 +1001,7 @@
                 <h2>Lịch sử đặt phòng</h2>
                 <p>Bấm vào một dòng để sửa thông tin khách, đổi phòng hoặc hủy</p>
               </div>
-              <!-- ADM-02: Nhóm nút sắp xếp theo giá – id="btn-sort-*" gắn sự kiện trong app.js -->
+              <!-- ADM-02: Nhóm nút sắp xếp theo giá – id="btn-sort-*" gắn sự kiện trong history.js -->
               <div class="segmented" role="group" aria-label="Sắp xếp theo giá">
                 <button type="button" id="btn-sort-default" class="active">Mới nhất</button>
                 <button type="button" id="btn-sort-asc">Giá tăng</button>
@@ -1396,16 +1426,21 @@
 
 
 <script src="js/room-types.js" defer></script>   <!-- Tám loại phòng, sơ đồ Tầng → Dãy → Phòng -->
-<script src="js/models.js" defer></script>  <!-- Room, Customer, BookingSystem -->
-<script src="js/utils.js"  defer></script>  <!-- formatCurrency, filter/reduce, đệ quy, localStorage -->
+<script src="js/models.js" defer></script>         <!-- Class Room, Customer, Promotion -->
+<script src="js/booking-system.js" defer></script> <!-- Class BookingSystem -->
+<script src="js/utils.js" defer></script>          <!-- Tiền, ngày, phòng liền kề, đệ quy -->
+<script src="js/stats.js" defer></script>          <!-- Thống kê filter/reduce/map, sort -->
+<script src="js/storage.js" defer></script>        <!-- localStorage -->
 <script src="js/room-detail.js" defer></script>  <!-- Khung xem mặt bằng, hướng cửa sổ -->
 <script src="js/motion.js" defer></script>       <!-- Hiện chữ, ảnh và chuyển động theo cuộn -->
 <script src="js/film.js" defer></script>         <!-- Phim mở đầu, bật tắt tiếng -->
 <script src="js/slides.js" defer></script>       <!-- Bộ ảnh khách sạn bấm qua lại -->
 <script src="js/rewind.js" defer></script>       <!-- Tua phim về đầu trang -->
+<script src="js/rewind-sound.js" defer></script> <!-- Âm thanh của đoạn tua phim -->
 <script src="js/footer.js" defer></script>       <!-- Màn kết ở chân trang -->
 <script src="js/loyalty.js" defer></script>      <!-- Điểm, hạng khách, mã giảm giá -->
-<script src="js/booking.js" defer></script>      <!-- Ngày ở, số khách, giỏ phòng -->
+<script src="js/stay.js" defer></script>         <!-- Số khách, ngày ở, lịch -->
+<script src="js/booking.js" defer></script>      <!-- Giỏ phòng -->
 <script src="js/validate.js" defer></script>     <!-- Kiểm tra ô nhập -->
 <script src="js/room-filter.js" defer></script>  <!-- Bộ lọc, phòng gợi ý -->
 <script src="js/demo-data.js" defer></script>    <!-- Lượt đặt mẫu, hai đêm hết phòng -->
@@ -1413,7 +1448,10 @@
 <script src="js/dashboard.js" defer></script>    <!-- Số liệu và biểu đồ trang Quản trị -->
 <script src="js/customers.js" defer></script>    <!-- Mục Khách hàng của trang Quản trị -->
 <script src="js/booking-edit.js" defer></script> <!-- Khung sửa, đổi phòng, hủy đặt phòng -->
-<script src="js/app.js"    defer></script>  <!-- renderHotelMap, handleBookingSubmit, renderHistory... -->
+<script src="js/hotel-map.js" defer></script>    <!-- Sơ đồ phòng, tìm phòng liền kề -->
+<script src="js/history.js" defer></script>      <!-- Bảng lịch sử đặt phòng -->
+<script src="js/navigation.js" defer></script>   <!-- Chuyển trang khách ↔ Quản trị -->
+<script src="js/app.js" defer></script>          <!-- Khởi tạo, nhận form đặt phòng -->
 <script src="js/tier-page.js" defer></script>    <!-- Thẻ và trang từng loại phòng -->
 
 </body>

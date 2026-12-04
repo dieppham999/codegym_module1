@@ -2,7 +2,7 @@
    tier-page.js  –  Các thẻ loại phòng ở trang chủ và trang giới thiệu từng loại
    Một khung HTML (#view-tier) dùng chung cho tám loại, nội dung lấy từ ROOM_TYPES.
    Địa chỉ dạng index.html#phong-terrace → nút Quay lại của trình duyệt dùng được.
-   Tải sau motion.js (prepareReveals) và app.js (system, switchView).
+   Tải sau motion.js (prepareReveals) và app.js (system), navigation.js (switchView).
    ============================================================ */
 
 var homeScroll = 0;    // vị trí cuộn của trang chủ trước khi mở trang khác
@@ -94,7 +94,7 @@ function openTierPage(type) {
   var page = document.getElementById("view-tier");
   page.classList.remove("active");
   void page.offsetWidth;
-  switchView("tier");     // hàm trong app.js
+  switchView("tier");     // hàm trong navigation.js
   prepareReveals(page);   // hàm trong motion.js
   requestProgress();
 }
@@ -115,7 +115,7 @@ function handleRoute() {
   if (onHome) homeScroll = window.scrollY; // nhớ chỗ đang xem để bấm Quay lại thì về đúng đó
 
   if (hash.startsWith("quan-tri")) {
-    showAdminPanel(hash.replace(/^quan-tri-?/, "")); // hàm trong app.js
+    showAdminPanel(hash.replace(/^quan-tri-?/, "")); // hàm trong navigation.js
   } else if (isBooking) {
     switchView("booking");
     if (ROOM_TYPES[type]) {
