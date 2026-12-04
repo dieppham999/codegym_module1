@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Câu 3 – Quản lý sổ tiết kiệm</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="js/SOTIETKIEM.js" defer></script> <!-- Lớp sổ tiết kiệm -->
+  <script src="js/validate.js" defer></script>   <!-- Kiểm tra dữ liệu nhập -->
+  <script src="js/app.js" defer></script>        <!-- Hiển thị, thêm, xóa -->
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Quản lý sổ tiết kiệm</h1>
+      <div class="actions">
+        <button type="button" id="open-add">Thêm sổ</button>
+        <button type="button" id="open-delete" class="danger">Xóa sổ</button>
+      </div>
+    </header>
+
+    <p id="notice" role="status"></p>
+
+    <div class="table-box">
+      <table>
+        <thead>
+          <tr>
+            <th>Mã sổ</th>
+            <th>Loại tiết kiệm</th>
+            <th>Họ tên khách hàng</th>
+            <th>CMND</th>
+            <th>Ngày mở sổ</th>
+            <th class="money">Số tiền gửi</th>
+          </tr>
+        </thead>
+        <tbody id="book-list"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- Cửa sổ thêm sổ -->
+  <dialog id="add-dialog" aria-labelledby="add-title">
+    <form id="add-form" novalidate>
+      <h2 id="add-title">Thêm sổ tiết kiệm</h2>
+
+      <label for="maSo">Mã sổ</label>
+      <input id="maSo" type="text" placeholder="Tối đa 5 ký tự, ví dụ S0004" autocomplete="off">
+      <p class="error" id="maSo-error"></p>
+
+      <label for="loaiTietKiem">Loại tiết kiệm</label>
+      <input id="loaiTietKiem" type="text" placeholder="Tối đa 10 ký tự, ví dụ 6 tháng" autocomplete="off">
+      <p class="error" id="loaiTietKiem-error"></p>
+
+      <label for="hoTen">Họ tên khách hàng</label>
+      <input id="hoTen" type="text" placeholder="Tối đa 30 ký tự" autocomplete="off">
+      <p class="error" id="hoTen-error"></p>
+
+      <label for="cmnd">Chứng minh nhân dân</label>
+      <input id="cmnd" type="text" inputmode="numeric" placeholder="9 hoặc 12 chữ số" autocomplete="off">
+      <p class="error" id="cmnd-error"></p>
+
+      <label for="ngayMoSo">Ngày mở sổ</label>
+      <input id="ngayMoSo" type="text" placeholder="dd/mm/yyyy, ví dụ 25/12/2025" autocomplete="off">
+      <p class="error" id="ngayMoSo-error"></p>
+
+      <label for="soTienGui">Số tiền gửi (VNĐ)</label>
+      <input id="soTienGui" type="text" inputmode="numeric" placeholder="Ví dụ 5000000" autocomplete="off">
+      <p class="error" id="soTienGui-error"></p>
+
+      <div class="actions">
+        <button type="button" class="secondary" data-close>Đóng</button>
+        <button type="submit">Thêm</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Cửa sổ xóa sổ -->
+  <dialog id="delete-dialog" aria-labelledby="delete-title">
+    <form id="delete-form" novalidate>
+      <h2 id="delete-title">Xóa sổ tiết kiệm</h2>
+
+      <label for="delete-code">Mã sổ cần xóa</label>
+      <input id="delete-code" type="text" autocomplete="off">
+      <p class="error" id="delete-code-error"></p>
+
+      <div class="actions">
+        <button type="button" class="secondary" data-close>Đóng</button>
+        <button type="submit" class="danger">Xóa</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

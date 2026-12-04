@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Câu 1 – Lọc số nguyên tố</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Lọc số nguyên tố từ mảng</h1>
+
+    <form id="add-form" novalidate>
+      <label for="number-input">Nhập số nguyên, nhiều số thì cách nhau bằng dấu phẩy hoặc khoảng trắng</label>
+      <div class="row">
+        <input id="number-input" type="text" placeholder="Ví dụ: 7 hoặc 2, 4, 11" autocomplete="off">
+        <button type="submit">Thêm</button>
+        <button type="button" id="clear-button" class="secondary">Xóa hết</button>
+      </div>
+      <p id="error" role="alert"></p>
+    </form>
+
+    <section>
+      <h2>Mảng a (<span id="count-a">0</span>/50 phần tử)</h2>
+      <p id="array-a" class="array"></p>
+    </section>
+
+    <section>
+      <h2>Mảng b – các số nguyên tố (<span id="count-b">0</span> phần tử)</h2>
+      <p id="array-b" class="array"></p>
+    </section>
+  </main>
+</body>
+</html>

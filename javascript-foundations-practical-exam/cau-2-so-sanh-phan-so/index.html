@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Câu 2 – So sánh hai phân số</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>So sánh hai phân số</h1>
+
+    <form id="fraction-form" novalidate>
+      <div class="fractions">
+        <fieldset>
+          <legend>Phân số 1</legend>
+          <input id="numerator-1" type="text" aria-label="Tử số 1" placeholder="Tử số" autocomplete="off">
+          <hr>
+          <input id="denominator-1" type="text" aria-label="Mẫu số 1" placeholder="Mẫu số" autocomplete="off">
+        </fieldset>
+
+        <fieldset>
+          <legend>Phân số 2</legend>
+          <input id="numerator-2" type="text" aria-label="Tử số 2" placeholder="Tử số" autocomplete="off">
+          <hr>
+          <input id="denominator-2" type="text" aria-label="Mẫu số 2" placeholder="Mẫu số" autocomplete="off">
+        </fieldset>
+      </div>
+
+      <button type="submit">Kiểm tra</button>
+      <p id="result" role="status"></p>
+    </form>
+  </main>
+</body>
+</html>
